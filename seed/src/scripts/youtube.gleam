@@ -32,7 +32,8 @@ pub fn script() -> Script {
 
 /// The characters a YouTube ID is made of, and nothing else. Base64url, which is why `-` and `_`
 /// are in and `+` and `/` are not.
-const id_characters = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
+const id_characters =
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
 /// How long a YouTube ID is. Eleven, always, and checking it is what stops a truncated paste from
 /// becoming a link to nothing.
