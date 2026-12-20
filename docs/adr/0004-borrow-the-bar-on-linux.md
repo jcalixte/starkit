@@ -1,4 +1,10 @@
+---
+status: proposed, shelved
+---
+
 # Borrow the bar on Linux
+
+Shelved with the port it decides for, before any of it was built: see `DESIGN.md` §12.
 
 On Pond, a niri desktop, the **Shelf** draws no window of its own. niri owns the chord and runs
 `starkit summon`, which pokes the resident **Shelf**. The **Shelf** then runs fuzzel and talks to it

@@ -1055,6 +1055,12 @@ this system that is silent by construction.
 
 ## 12. The Pond cascade
 
+> **Shelved 2026-12-20.** Of the **Scripts** in use, only `clean` is wanted on the Pond machine:
+> `work` belongs to a work machine and this one is personal, and `monitor` has nothing to do where
+> both screens never move. One **Script** does not pay for a second **Shelf**, so `clean` lives in
+> the dotfiles as a zsh script over `niri msg`. Resume when a second **Script** is wanted on Linux;
+> budget row 1 below is still the first thing to check.
+
 Starkit on Pond, an Arch-based distribution running the niri compositor, alongside the Mac rather
 than in place of it. The approach taken is the thin one: a **Shelf** with no window of its own, the
 bar borrowed from a dmenu-style launcher and the chord from niri's own key bindings. §1–§11 stay the
