@@ -8,9 +8,11 @@ exists to replace the parts of Script Kit that get used, and nothing else.
 ### The two halves
 
 **Shelf**:
-The always-running macOS application: the summoning key, the bar, and the only thing in the
-system permitted to touch macOS.
-_Avoid_: launcher, palette, app, host
+The half of Starkit that lives on the machine: the only thing permitted to touch it, the one that
+gathers the **Context** and performs the **Effects**. It brings its own bar and chord where the
+machine has none to lend, and borrows them where it has. Defined by the boundary it guards, not by
+the window it draws.
+_Avoid_: launcher, palette, app, host, daemon
 
 **Script**:
 One Gleam module, addressed by name, that turns an **Input** and a **Context** into
@@ -30,12 +32,13 @@ _Avoid_: async, promise-returning, remote. Those describe the mechanism; this na
 ### What crosses the boundary
 
 **Summon**:
-To bring the **Shelf** on screen with its one key binding. The **Shelf** is never summoned by
+To bring the **Shelf**'s bar on screen with its one key binding, whoever draws that bar. The **Shelf** is never summoned by
 clicking, and never appears unasked.
 _Avoid_: open, show, invoke, trigger
 
 **Dismiss**:
-To put the **Shelf** away without running anything: ⌃⌘K again, Escape, or a click outside it. The
+To put the **Shelf**'s bar away without running anything: the chord again, Escape, or a click
+outside it. The
 person **Dismisses**; a **Script** never does, and neither does an **Effect** that happens to
 activate another application while the bar is up.
 _Avoid_: close, cancel, hide. `hide` is AppKit's word for hiding the *application*, which is how
@@ -149,8 +152,10 @@ _Avoid_: arrange, position, place, move, layout. And not **Extend**, which is th
 are not mirrored rather than the side one sits on.
 
 **Notify**:
-Tell the person why a **Script** did nothing, in the **Shelf** itself, while it is still on
-screen. Not a system notification, because nothing Starkit says is worth keeping.
+Tell the person why a **Script** did nothing, wherever the **Shelf** can show it and never anywhere
+it is kept, because nothing Starkit says is worth keeping. In its own bar while that is still on
+screen; where the bar is borrowed and has already gone, in a notification that expires and leaves
+no history.
 _Avoid_: warn, alert, toast, notification
 
 ### Around the edges
@@ -206,6 +211,11 @@ _Avoid_: processes, open apps
 - "script" meant both the Gleam source file and the thing that runs. Resolved: a **Script**
   is the module. Its compiled form is an **Artefact**; there is no third word for a single
   execution, because nothing in Starkit outlives one.
+- "the **Shelf**" named three things at once — the chord, the bar, and the boundary with the
+  machine — which held only while one program owned all three. On a machine whose bar and chord
+  are lent by something else, pressing the chord would not have **Summoned** anything. Resolved:
+  the **Shelf** is the boundary, and the bar and chord are its own or borrowed, as the **Toolchain**
+  is borrowed. No second word, because no **Script** author ever writes either.
 - "context" is overloaded against `CONTEXT.md` itself, which is a glossary and not a **Context**.
   Kept anyway: **Context** is the right domain word, and the collision is only in file naming.
 - "shortcut" was used for both a typed alias and a per-**Script** global key chord. Resolved:
@@ -255,7 +265,8 @@ _Avoid_: processes, open apps
   LaunchServices the same question for a **Kill** that it already asked for an **Open**. What a
   **Script** compares on its own side has no such help: a keep list in `clean.gleam` is matched
   against a **Running Apps** **Context**, which is made of displayed names, so *Calculatrice* is the
-  spelling that spares it.
+  spelling that spares it. A second machine changed nothing in the word: "the name you see" is still
+  what a **Script** writes, and where there is no Finder it is the name the applications menu shows.
 - **Copy** was nearly not a word at all, because **Paste** already leaves its text on the clipboard
   (T6) and the two therefore differ by one keystroke. Resolved as a word, on what each one needs
   rather than on what each one leaves behind: a **Paste** needs Accessibility and needs to know
