@@ -1,7 +1,7 @@
 # Starkit
 
 A keyboard-summoned launcher for a handful of personal automations, written in Gleam. Starkit
-exists to replace the parts of Script Kit that get used, and nothing else.
+exists to replace only the parts of Script Kit that get used.
 
 ## Language
 
@@ -10,8 +10,8 @@ exists to replace the parts of Script Kit that get used, and nothing else.
 **Shelf**:
 The half of Starkit that lives on the machine: the only thing permitted to touch it, the one that
 gathers the **Context** and performs the **Effects**. It brings its own bar and chord where the
-machine has none to lend, and borrows them where it has. Defined by the boundary it guards, not by
-the window it draws.
+machine has none to lend, and borrows them where it has. It is defined by the boundary it guards,
+whoever draws the window.
 _Avoid_: launcher, palette, app, host, daemon
 
 **Script**:
@@ -32,8 +32,9 @@ _Avoid_: async, promise-returning, remote. Those describe the mechanism; this na
 ### What crosses the boundary
 
 **Summon**:
-To bring the **Shelf**'s bar on screen with its one key binding, whoever draws that bar. The **Shelf** is never summoned by
-clicking, and never appears unasked.
+To bring the **Shelf**'s bar on screen with its one key binding, whoever draws that bar. That
+binding is the only way the bar comes on screen: a click cannot **Summon** it, and it never appears
+unasked.
 _Avoid_: open, show, invoke, trigger
 
 **Dismiss**:
@@ -51,8 +52,8 @@ for one, declared so the **Shelf** knows before it runs, or **Decides** without.
 _Avoid_: argument, query, prompt, parameter
 
 **Context**:
-The slices of the world a **Script** declares it needs; the **Shelf** gathers exactly those
-and no others.
+The slices of the world a **Script** declares it needs; the **Shelf** gathers only
+those.
 _Avoid_: environment, state, world, ambient data
 
 **Keyword**:
@@ -73,20 +74,20 @@ _Avoid_: default, prefill, autofill
 **Asks** / **Decides**:
 What a **Script** declares about the **Input**. One that **Asks** carries the question it asks
 ("YouTube URL") and gets a stage in the bar to ask it in, **Seeded** and selected. One that
-**Decides** works from its **Context** alone and runs on the first ↩. Declared rather than
-discovered, because the bar has to know before the **Script** runs.
+**Decides** works from its **Context** alone and runs on the first ↩. It is a declaration because
+the bar has to know which before the **Script** runs.
 _Avoid_: prompt, ask for input, interactive. And _do not_ call it a **Need**, which is a slice of
 the machine the **Shelf** gathers; an **Input** comes from the person.
 
 **Effect**:
-One thing a **Script** asks the **Shelf** to do to the machine. A **Script** cannot act; it
-can only ask.
+One thing a **Script** asks the **Shelf** to do to the machine. A **Script** can only ask,
+and the **Shelf** does the acting.
 _Avoid_: command, action, side effect, intent
 
 **Manifest**:
 What a **Script** declares about itself, as against what it decides: its **Keywords**, the name
-shown in the **Shelf**, and the **Context** slices it needs. Everything the **Shelf** must know
-to list a **Script** and gather for it, and nothing that requires building or running one,
+shown in the **Shelf**, and the **Context** slices it needs. It holds everything the **Shelf** must
+know to list a **Script** and gather for it, all of it readable without building or running one,
 which is why a **Script** that no longer compiles still has a name in the bar. Declared in Gleam
 and compile-checked, so it cannot drift from the **Script** it describes.
 _Avoid_: metadata, header, descriptor, frontmatter, config
@@ -103,13 +104,13 @@ _Avoid_: error, failure, rejection
 **Vocabulary**:
 Every name a **Script** author must learn from Starkit and could not have guessed from Gleam
 itself: the **Effects**, the **Context** slices, and the `script` contract. Standard Gleam does
-not count against it. The **Vocabulary** is closed but not frozen. It may grow, each addition is a
-design decision, and what matters is the baseline it grows from.
+not count against it. The **Vocabulary** is closed and may still grow: each addition is a design
+decision, and what matters is the baseline it grows from.
 _Avoid_: API, surface, framework, helpers, globals
 
 ### The Effect vocabulary
 
-Deliberately closed and small. Adding a word here is a design decision.
+The list is deliberately closed and small, and adding a word to it is a design decision.
 
 **Open**:
 Bring an application to the foreground, launching it if needed.
@@ -117,7 +118,7 @@ Bring an application to the foreground, launching it if needed.
 **Browse**:
 Hand a URL to the machine, which opens it with whatever registered the scheme: a browser for
 `https://`, an application for its own, like `obsidian://`. **Open** names an application and
-**Browse** names an address, which is why they are two words and not one with two spellings — the
+**Browse** names an address. They stay two words instead of one with two spellings because the
 machine answers them by different mechanisms and fails them for different reasons. A **Script** that
 fetched the URL is trusting where it came from, exactly as a person clicking a link is.
 _Avoid_: open, visit, launch, url. And not **Link**, which is the name of a **Script**.
@@ -128,11 +129,11 @@ _Avoid_: quit, close, terminate. Those imply the application is asked and may re
 prompt. **Kill** never asks, and that is a choice: speed is worth the risk.
 
 **Copy**:
-Put text on the clipboard and stop there. Nothing is typed anywhere, so nothing depends on what was
-in front, and no Accessibility grant is involved. What a **Script** reaches for when the result is
-worth keeping and there is nowhere to put it yet.
-_Avoid_: clipboard, pasteboard, yank, stash. And do not call it a silent **Paste**: a **Paste** with
-its keystroke removed is a different act, not a quieter one.
+Put text on the clipboard and stop there. Because it types nothing, it works whatever was in front
+and needs no Accessibility grant. It is what a **Script** reaches for when the result is worth
+keeping and there is nowhere to put it yet.
+_Avoid_: clipboard, pasteboard, yank, stash. And do not call it a silent **Paste**: removing the
+keystroke from a **Paste** makes a different act.
 
 **Paste**:
 Replace the selection in whatever application was frontmost before the **Shelf** appeared, and
@@ -143,26 +144,26 @@ _Avoid_: type, insert, set selected text
 
 **Seat**:
 Put the screen that is not the main one on a side of the one that is, as dragging it in Displays
-does. Names where a screen *is*, not where a window goes — the machine answers it through the
-display configuration and refuses it for display reasons: nothing attached beside the main screen,
-or several things attached and no way to tell which was meant. Centres are aligned along the shared
+does. It names where a screen *is* and says nothing about where a window goes, so the machine
+answers it through the display configuration and refuses it for display reasons: nothing attached
+beside the main screen, or several things attached and no way to tell which was meant. Centres are aligned along the shared
 edge, because a side on its own does not say where along it. macOS remembers the arrangement per set
 of screens, so a **Seat** is done once for a screen rather than once per plug.
 _Avoid_: arrange, position, place, move, layout. And not **Extend**, which is the mode where screens
 are not mirrored rather than the side one sits on.
 
 **Notify**:
-Tell the person why a **Script** did nothing, wherever the **Shelf** can show it and never anywhere
-it is kept, because nothing Starkit says is worth keeping. In its own bar while that is still on
-screen; where the bar is borrowed and has already gone, in a notification that expires and leaves
+Tell the person why a **Script** did nothing, somewhere the **Shelf** can show it that keeps no
+record, because nothing Starkit says is worth keeping. That is its own bar while the bar is still on
+screen and, where the bar is borrowed and has already gone, a notification that expires and leaves
 no history.
 _Avoid_: warn, alert, toast, notification
 
 ### Around the edges
 
 **Toolchain**:
-The `gleam` and `bun` that Starkit borrows from the machine rather than shipping. Starkit never
-chooses a version: it uses whatever the login shell reports, so upgrading one is not an event.
+The `gleam` and `bun` that Starkit borrows from the machine rather than shipping. Starkit uses
+whatever version the login shell reports, so upgrading one is not an event.
 _Avoid_: runtime, dependencies, environment
 
 ### Freshness
@@ -194,7 +195,8 @@ _Avoid_: processes, open apps
 - A **Script** emits zero or more **Effects**, in order
 - Every **Effect** is performed by the **Shelf**; a **Script** performs none of them
 - Every **Script** has exactly one **Manifest**, and the **Shelf** knows them all without building
-- A **Refusal** comes from Starkit, a **Notify** comes from a **Script**, and nothing else reports
+- Only two things report: a **Refusal**, which comes from Starkit, and a **Notify**, which comes
+  from a **Script**
 
 ## Example dialogue
 
@@ -204,24 +206,25 @@ _Avoid_: processes, open apps
 >
 > **Dev:** "And then Clean closes them?"
 > **Julien:** "Clean decides *which*. It emits a **Kill** per app and the **Shelf** does it.
-> **Kill**, not quit. I don't want a save dialog standing between me and an empty screen."
+> **Kill** rather than quit, because I don't want a save dialog standing between me and an empty
+> screen."
 
 ## Flagged ambiguities
 
 - "script" meant both the Gleam source file and the thing that runs. Resolved: a **Script**
   is the module. Its compiled form is an **Artefact**; there is no third word for a single
   execution, because nothing in Starkit outlives one.
-- "the **Shelf**" named three things at once — the chord, the bar, and the boundary with the
-  machine — which held only while one program owned all three. On a machine whose bar and chord
+- "the **Shelf**" named three things at once (the chord, the bar, and the boundary with the
+  machine), which held only while one program owned all three. On a machine whose bar and chord
   are lent by something else, pressing the chord would not have **Summoned** anything. Resolved:
   the **Shelf** is the boundary, and the bar and chord are its own or borrowed, as the **Toolchain**
-  is borrowed. No second word, because no **Script** author ever writes either.
+  is borrowed. There is no second word, because no **Script** author ever writes either.
 - "context" is overloaded against `CONTEXT.md` itself, which is a glossary and not a **Context**.
   Kept anyway: **Context** is the right domain word, and the collision is only in file naming.
 - "shortcut" was used for both a typed alias and a per-**Script** global key chord. Resolved:
   only the typed one exists, and it is called a **Keyword**. There is exactly one key chord in
   Starkit and it **Summons** the **Shelf**.
-- **A second name for a **Script** was asked for as a "shortcut", `yt` for `youtube`.** Resolved
+- A second name for a **Script** was asked for as a "shortcut", `yt` for `youtube`. Resolved
   *without* a new word: by the definition above it is a **Keyword**, so what was wrong was the
   cardinality rather than the vocabulary, and the invariant moved from "exactly one **Keyword**"
   to "exactly one canonical **Keyword**, and any number more". The ban on "alias" therefore holds,
@@ -255,7 +258,7 @@ _Avoid_: processes, open apps
   those two words are enough; the shape needs no name of its own.
 - A **Script** was briefly called pure, which is wrong. Youtube and Link from URL fetch over HTTP,
   and the response decides the **Effects**, so the network cannot be a **Context** slice. The line
-  is not purity: a **Script** owns the network, the **Shelf** owns the machine.
+  is drawn by ownership: a **Script** owns the network and the **Shelf** owns the machine.
 - "the name of an application" turned out to be two names, and only a machine that is not in English
   can tell you. **Open** says "the name you see in the Finder", and on this one that is
   *Calculatrice* while the bundle on disk is *Calculator.app*, so `Kill("Calculator")` found nothing
@@ -272,10 +275,10 @@ _Avoid_: processes, open apps
   rather than on what each one leaves behind: a **Paste** needs Accessibility and needs to know
   which application the bar took the keyboard from, and it types into that application whether or
   not it was a text field. A **Script** whose result is worth keeping and has nowhere to go had only
-  the destructive one of the two. The **Effector** shows the split — `copy` cannot fail, and every
+  the destructive one of the two. The **Effector** shows the split: `copy` cannot fail, and every
   way a **Paste** can is downstream of the clipboard write.
 
   Writing the clipboard *before* the Accessibility check came out of the same reading: the
   **Refusal** for a missing grant ends "the text is on the clipboard; ⌘V pastes it by hand", and
   until this change it was written before the clipboard had been touched. A denied grant now costs
-  the run its keystroke and nothing more.
+  the run only its keystroke.
