@@ -35,8 +35,8 @@ enum Carambola {
         }
     }
 
-    /// Centred on its ink, because Tabler's fruit sits low and slightly left inside its 24-unit
-    /// box.
+    /// Centred on its ink instead of on its box, because Tabler's fruit sits low and slightly left
+    /// inside its 24-unit box.
     private static func centred(_ path: NSBezierPath, in box: CGFloat) -> NSBezierPath {
         let ink = path.bounds
         path.transform(

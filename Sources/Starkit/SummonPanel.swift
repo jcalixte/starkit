@@ -237,7 +237,8 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         NSApp.activate()
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(field)
-        // Must come after the field editor exists: the caret belongs to the editor.
+        // Must come after the field editor exists: the caret belongs to the editor and the field
+        // has none of its own.
         (panel.fieldEditor(false, for: field) as? NSTextView)?.insertionPointColor = Palette.accent
 
         report("⌃⌘K: on screen after \(milliseconds(since: start))")
@@ -397,7 +398,8 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         narrow()
     }
 
-    /// Bounded by what is shown, so ↩ cannot run a **Script** whose name is off screen.
+    /// Bounded by what is shown instead of by what matched, so ↩ cannot run a **Script** whose
+    /// name is off screen.
     private func move(by step: Int) {
         let shown = min(choices.count, Self.mostRows)
         guard shown > 0 else { return }
@@ -586,8 +588,8 @@ extension SummonPanel {
         report("   \(matches.count) of \(catalogue.count) Scripts in \(milliseconds(since: start))")
     }
 
-    /// Matched on the selector Cocoa names for the key, because ⌃N and ⌃P are `moveDown:` and
-    /// `moveUp:` in macOS's own key bindings.
+    /// Matched on the selector Cocoa names for the key instead of on the key itself, because ⌃N
+    /// and ⌃P are `moveDown:` and `moveUp:` in macOS's own key bindings.
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
         switch selector {
         case #selector(NSResponder.insertNewline(_:)): accept()
@@ -623,7 +625,8 @@ private final class Mark: NSView {
         spinner.style = .spinning
         spinner.controlSize = .small
         spinner.frame = NSRect(x: (box - wheel) / 2, y: (box - wheel) / 2, width: wheel, height: wheel)
-        // Forced light in both appearances, because it sits on the periwinkle chip.
+        // Forced light in both appearances, because it sits on the periwinkle chip and the
+        // window's appearance says nothing about that.
         spinner.appearance = NSAppearance(named: .darkAqua)
         spinner.isDisplayedWhenStopped = false
         addSubview(spinner)
@@ -694,7 +697,7 @@ private final class MessageView: NSView {
         setFrameSize(NSSize(width: frame.width, height: (height + Self.padding * 2).rounded(.up)))
 
         symbol.isHidden = !inStarkitsVoice
-        // Centred on the first line of the block.
+        // Centred on the first line. Centring on the whole block would drop it between lines.
         let glyph: CGFloat = 16
         let line = (sentence.font?.ascender ?? glyph) - (sentence.font?.descender ?? 0)
         symbol.frame = NSRect(
@@ -826,7 +829,8 @@ private final class RowView: NSView {
             in: frame.height
         )
 
-        // The row is the element, because the selection is a property of the row.
+        // The row is the element instead of its two labels, because the selection is a property
+        // of the row.
         setAccessibilityElement(true)
         setAccessibilityRole(.row)
     }

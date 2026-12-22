@@ -51,8 +51,9 @@ struct Scaffolder {
             .filter { FileManager.default.fileExists(atPath: $0.path) }
     }
 
-    /// Moved to the Trash, because `~/.starkit` is not a repository and a **Script** may exist only
-    /// there. The **Artefact** under `build/` and the entry in `built.json` are left behind.
+    /// Moved to the Trash instead of `unlink`ed, because `~/.starkit` is not a repository and a
+    /// **Script** may exist only there. The **Artefact** under `build/` and the entry in
+    /// `built.json` are left behind.
     func trash(_ keyword: String) throws(Refusal) -> [URL] {
         guard FileManager.default.fileExists(atPath: file(for: keyword).path) else {
             throw Refusal(

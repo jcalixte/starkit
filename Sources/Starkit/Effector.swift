@@ -251,7 +251,8 @@ struct Effector {
                 ))
         }
 
-        // Read back, because macOS snaps an arrangement to leave no gap between screens.
+        // Read back instead of taken from the request, because macOS snaps an arrangement to leave
+        // no gap between screens.
         let landed = CGDisplayBounds(other)
         return .success(
             "\(name(of: other)) is \(side.said) \(name(of: main)) "

@@ -1,8 +1,8 @@
 import Foundation
 
 public enum Keyword {
-    /// A **Keyword** typed alone yields an empty **Input**, because `entry.gleam`'s decoder expects
-    /// one to be present.
+    /// A **Keyword** typed alone yields an empty **Input** instead of none, because `entry.gleam`'s
+    /// decoder expects one to be present.
     public static func split(_ typed: String) -> (keyword: String, input: String) {
         let text = typed.drop(while: \.isWhitespace)
         guard let space = text.firstIndex(where: \.isWhitespace) else {

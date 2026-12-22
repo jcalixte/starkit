@@ -7,7 +7,7 @@ import StarkitCore
 /// both get `noErr`, so losing the chord cannot be detected.
 @MainActor
 final class HotKey {
-    /// A key position, so the chord follows the physical key across layouts.
+    /// A key position instead of a letter, so the chord follows the physical key across layouts.
     private static let key = UInt32(kVK_ANSI_K)
     private static let modifiers = UInt32(controlKey | cmdKey)
 

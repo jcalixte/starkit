@@ -32,7 +32,7 @@ extension Toolchain {
 
         func locate(_ tool: String) throws(Refusal) -> URL {
             if let path = overridden[tool] {
-                // Checked at launch: DESIGN.md §8 rank 5.
+                // Checked at launch instead of at first use: DESIGN.md §8 rank 5.
                 guard FileManager.default.isExecutableFile(atPath: path) else {
                     throw Refusal(
                         "The Toolchain is misconfigured: starkit.toml points \(tool) at \(path), "
@@ -72,7 +72,7 @@ extension Toolchain {
     /// The shell comes from the password database, because a login-launched app may have no
     /// `$SHELL`.
     private static func loginShellReport(for tools: [String]) -> [String: String] {
-        // Not escaped, because the names are compile-time constants from `tools`.
+        // Not escaped, because the names are compile-time constants from `tools`, never user input.
         let script = tools
             .map { #"printf '%s\t%s\n' \#($0) "$(command -v \#($0) || true)""# }
             .joined(separator: "; ")

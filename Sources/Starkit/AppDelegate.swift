@@ -221,7 +221,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 MainActor.assumeIsolated {
                     guard let self else { return }
                     report(String(format: "Saved, rebuilt in %.1f ms", elapsed))
-                    // Read here, so it is whatever the bar is listing now.
+                    // Read here instead of captured, so it is whatever the bar is listing now.
                     self.settle(outcome, listing: self.panel.catalogue)
                 }
             }
