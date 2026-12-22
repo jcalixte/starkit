@@ -66,7 +66,7 @@ generate_notes() {
 
 # Everything that can be refused before anything is built, tagged or uploaded: a release that fails
 # halfway leaves a tag with no download behind it.
-command -v "$GH" >/dev/null || die "gh is not on PATH — set GH=/path/to/gh, or brew install gh."
+command -v "$GH" >/dev/null || die "gh is not on PATH. Set GH=/path/to/gh, or brew install gh."
 [ -z "$NOTES" ] || [ -s "$NOTES" ] || die "$NOTES is empty or not there."
 [ -f "$CASK" ] || die "No cask at $CASK. Set STARKIT_TAP to your homebrew-tap checkout."
 
@@ -75,7 +75,7 @@ command -v "$GH" >/dev/null || die "gh is not on PATH — set GH=/path/to/gh, or
 git fetch --tags --quiet origin
 git rev-parse --verify --quiet "refs/tags/$TAG" >/dev/null && die "$TAG already exists."
 [ "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)" ] ||
-	die "HEAD is not origin/main — push the version bump first."
+	die "HEAD is not origin/main. Push the version bump first."
 
 IN_PLIST="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Resources/Info.plist)"
 [ "$IN_PLIST" = "$VERSION" ] ||
@@ -108,7 +108,7 @@ fi
 "$GH" release create "$TAG" "$ZIP" --repo "$REPO" \
 	--title "Starkit $VERSION" --notes-file "$NOTES"
 
-# Hashed from what GitHub serves, not from the file on this disk: a wrong sha256 fails at
+# Hashed from what GitHub serves, because a wrong sha256 fails at
 # `brew install` on someone else's machine.
 SERVED="$WORK/served.zip"
 curl -fsSL -o "$SERVED" "https://github.com/$REPO/releases/download/$TAG/Starkit-$VERSION.zip"
@@ -123,11 +123,11 @@ sed -i.bak -E \
 	"$CASK"
 rm -f "$CASK.bak"
 grep -q "\"$VERSION\"" "$CASK" && grep -q "$SHA" "$CASK" ||
-	die "The cask did not take the bump — $CASK is edited but not committed."
+	die "The cask did not take the bump: $CASK is edited but not committed."
 
 git -C "$TAP" add Casks/starkit.rb
 git -C "$TAP" commit -m "starkit $VERSION"
 git -C "$TAP" push
 
-echo "✓ Starkit $VERSION — https://github.com/$REPO/releases/tag/$TAG"
+echo "✓ Starkit $VERSION: https://github.com/$REPO/releases/tag/$TAG"
 echo "  brew upgrade --cask starkit reads $SHA"

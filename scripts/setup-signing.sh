@@ -37,10 +37,10 @@ authorise_codesign() {
 	if security set-key-partition-list \
 		-S apple-tool:,apple:,codesign: \
 		-s -k "$keychain_password" "$KEYCHAIN" >/dev/null 2>&1; then
-		echo "✓ codesign is authorised to use the key — no prompt on first build."
+		echo "✓ codesign is authorised to use the key, so the first build shows no prompt."
 	else
 		echo "! Could not set the partition list; the password may have been wrong."
-		echo "  The first build will show a keychain prompt instead — click Always Allow."
+		echo "  The first build will show a keychain prompt instead. Click Always Allow."
 	fi
 	unset keychain_password
 }

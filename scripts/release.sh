@@ -5,7 +5,7 @@
 # profile (STARKIT_NOTARY_PROFILE, default starkit-notary).
 #
 #   ./scripts/release.sh                  build, sign, submit, wait, staple
-#   ./scripts/release.sh --staple-only    staple what is already in build/, and nothing else
+#   ./scripts/release.sh --staple-only    staple what is already in build/, without rebuilding
 #
 # An accepted build must not be rebuilt in order to be stapled: a rebuild re-signs with a new
 # timestamp, which changes the hash the ticket was issued against.
@@ -62,14 +62,14 @@ fi
 ./scripts/build.sh "$CONFIGURATION"
 
 # Refused here rather than by Apple after a five-minute round trip.
-# -dvvv, not -dv: the Authority lines only appear at verbose=4.
+# -dvvv, because the Authority lines only appear at verbose=4.
 AUTHORITY="$(codesign -dvvv "$APP" 2>&1 | sed -n 's/^Authority=//p' | head -1)"
 case "$AUTHORITY" in
 "Developer ID Application:"*) ;;
 *)
 	echo "! $APP is signed by '${AUTHORITY:-nothing that names an authority}', which" >&2
 	echo "  notarization will not accept. A Developer ID Application certificate has to be in" >&2
-	echo "  the keychain — see build.sh." >&2
+	echo "  the keychain (see build.sh)." >&2
 	exit 1
 	;;
 esac

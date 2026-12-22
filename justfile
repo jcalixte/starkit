@@ -4,7 +4,7 @@ _default:
     @just --list
 
 # The registry is generated and never committed, so the seed does not typecheck until it has been
-# written — the same order install.sh and CI use.
+# written. install.sh and CI use the same order.
 
 # The pure rules, in Swift and in Gleam, then the contract between them.
 test:

@@ -11,7 +11,7 @@ cd "$(dirname "$0")/.."
 
 IDENTITY="${STARKIT_IDENTITY:-}"
 if [ -z "$IDENTITY" ]; then
-	# `find-identity -v`, not `find-certificate`: it lists only trusted identities, which a Developer
+	# `find-identity -v`, because it lists only trusted identities, which a Developer
 	# ID is and the self-signed certificate is not.
 	found="$(security find-identity -v -p codesigning 2>/dev/null |
 		sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p')"
@@ -61,12 +61,12 @@ rm -rf "$ICONSET"
 
 if security find-certificate -c "$IDENTITY" >/dev/null 2>&1; then
 	codesign --force --sign "$IDENTITY" --identifier "$BUNDLE_ID" "${SIGN_OPTIONS[@]}" "$APP"
-	echo "✓ Signed with '$IDENTITY' — the Accessibility grant survives rebuilds."
+	echo "✓ Signed with '$IDENTITY', so the Accessibility grant survives rebuilds."
 else
 	codesign --force --sign - --identifier "$BUNDLE_ID" "$APP"
 	echo "! No '$IDENTITY' certificate found, so this build is signed ad-hoc."
 	echo "  Every rebuild changes the signature, so the grant stops matching and Paste stops"
-	echo "  working — and re-ticking the box does not bring it back."
+	echo "  working, and re-ticking the box does not bring it back."
 	echo "  Run scripts/setup-signing.sh once to fix that."
 fi
 
