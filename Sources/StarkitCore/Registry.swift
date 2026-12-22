@@ -1,17 +1,9 @@
 import Foundation
 
-/// The one list Gleam cannot derive for itself: Gleam has no runtime reflection, so "every **Script**
-/// the **Shelf** knows about" has to exist as source.
-///
-/// Byte-identical output for the same input is the point, not tidiness. `registry.gleam` is one of
-/// C5's shared modules, so a file rewritten with the same contents would move its mtime, change
-/// nothing, and mark every **Script** **Stale** — see `Staleness` and ADR 0002. That is also why the
-/// text below is already `gleam format`-clean.
+/// Output must be byte-identical for the same input and already `gleam format`-clean: a changed
+/// `registry.gleam` marks every **Script** **Stale** (ADR 0002).
 public enum Registry {
-    /// Sorted by UTF-8 bytes rather than by `<`, which is what `LC_ALL=C sort` did when this rule
-    /// lived in a shell script — the two agree for every valid Gleam module name and stop agreeing
-    /// outside them, and a **Keyword** outside them is a build error naming the file rather than
-    /// something to hide here.
+    /// Sorted by UTF-8 bytes, as `LC_ALL=C sort` does.
     public static func source(for keywords: [String]) -> String {
         let sorted = keywords.sorted { Array($0.utf8).lexicographicallyPrecedes(Array($1.utf8)) }
 
@@ -21,14 +13,13 @@ public enum Registry {
             "//// Add a Script by creating src/scripts/<keyword>.gleam; it appears here on the next save.",
             "",
         ]
-        // Alphabetical, and `starkit` last because every `scripts/…` sorts before it — the order
-        // `gleam format` would impose anyway.
+        // `starkit` sorts after every `scripts/…`: the order `gleam format` imposes.
         lines += sorted.map { "import scripts/\($0)" }
         lines += ["import starkit", "", "/// Every Script the Shelf knows about.", "pub fn all() -> List(starkit.Script) {"]
 
         if sorted.isEmpty {
-            // `[]` on its own does not typecheck: Gleam cannot infer the element type of an empty
-            // list, and the annotation has to go on a binding rather than on the literal.
+            // Gleam cannot infer the element type of a bare `[]`; the annotation has to go on a
+            // binding.
             lines += ["  let scripts: List(starkit.Script) = []", "  scripts"]
         } else {
             lines += ["  ["] + sorted.map { "    \($0).script()," } + ["  ]"]

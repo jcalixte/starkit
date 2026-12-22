@@ -1,9 +1,8 @@
 import Foundation
 
 public enum Keyword {
-    /// Splits on the first run of whitespace; leading whitespace is dropped and the **Input** keeps
-    /// its own spacing verbatim. A **Keyword** typed on its own yields an empty **Input** rather
-    /// than none — `entry.gleam`'s decoder is written for exactly that.
+    /// A **Keyword** typed alone yields an empty **Input**, never none: `entry.gleam`'s decoder
+    /// expects exactly that.
     public static func split(_ typed: String) -> (keyword: String, input: String) {
         let text = typed.drop(while: \.isWhitespace)
         guard let space = text.firstIndex(where: \.isWhitespace) else {
@@ -12,12 +11,6 @@ public enum Keyword {
         return (String(text[..<space]), String(text[space...].drop(while: \.isWhitespace)))
     }
 
-    /// The **Manifests** a typed prefix selects, case-insensitively, best first. Nothing typed selects
-    /// everything.
-    ///
-    /// Four bands, in this order: the canonical **Keyword** exactly, one of the others exactly, the
-    /// canonical **Keyword** by prefix, one of the others by prefix. A **Keyword** typed in full always
-    /// wins, and the canonical one wins over the rest.
     public static func matches(_ keyword: String, in catalogue: [Manifest]) -> [Manifest] {
         guard !keyword.isEmpty else { return catalogue }
         let typed = keyword.lowercased()
@@ -30,9 +23,7 @@ public enum Keyword {
         return (0...3).flatMap { band in ranked.filter { $0.1 == band }.map(\.0) }
     }
 
-    /// Which band a **Manifest** falls in for an already-lowercased `typed`. Lower is better; `nil`
-    /// does not match at all. A **Script** is ranked once however many of its **Keywords** match, so a
-    /// second name can never put the same row on screen twice.
+    /// Lower is better; `nil` is no match. `typed` must already be lowercased.
     static func band(of manifest: Manifest, matching typed: String) -> Int? {
         let keyword = manifest.keyword.lowercased()
         let others = manifest.otherKeywords.map { $0.lowercased() }
@@ -43,31 +34,19 @@ public enum Keyword {
         return nil
     }
 
-    /// What a word typed at a terminal means.
     public enum Resolution: Equatable, Sendable {
-        /// The canonical **Keyword** to build and run — the module name, whichever of a **Script**'s
-        /// names was typed.
+        /// The canonical **Keyword**.
         case one(String)
 
-        /// No **Script** in the **Catalogue** answers to it. The caller carries on with what was
-        /// typed rather than refusing here: a **Catalogue** is a cache, and an empty or stale one must
-        /// not be the thing that decides a **Script** does not exist.
+        /// Not a refusal: the **Catalogue** is a cache and may be stale, so the caller carries on
+        /// with what was typed.
         case unknown
 
-        /// More than one **Script** answers to it, by the same band. Named rather than picked.
         case several([String])
     }
 
-    /// The canonical **Keyword** behind a word typed at a terminal, so `Starkit run yt` reaches the
-    /// **Script** whose module is `youtube.gleam` — everything downstream is addressed by the canonical
-    /// one.
-    ///
-    /// Exact only, where the bar also takes prefixes: the bar shows you the row it selected before ↩
-    /// reaches it, where a terminal shows nothing between a typed word and the **Effects**, and
-    /// `Starkit run c` meaning Clean is every application on the machine force-quit by an abbreviation.
-    ///
-    /// Ambiguity is reported *within* a band, never across: a `yt.gleam` and a `youtube` declaring `yt`
-    /// is not a tie, because band 0 beats band 1.
+    /// Exact matches only, unlike the bar: a terminal shows nothing between the typed word and the
+    /// **Effects**, so a prefix must not select a **Script**.
     public static func resolve(_ typed: String, in catalogue: [Manifest]) -> Resolution {
         guard !typed.isEmpty else { return .unknown }
         let typed = typed.lowercased()

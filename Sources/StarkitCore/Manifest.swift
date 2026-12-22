@@ -1,24 +1,16 @@
 import Foundation
 
-/// The Swift half of `starkit.gleam`'s `Script` minus the deciding — everything needed to *list* a
-/// **Script**, and nothing that needs building or running one.
 public struct Manifest: Equatable, Sendable, Codable {
     public let keyword: String
     public let name: String
 
-    /// Deliberately not decoded into `Need` here: a `manifests.json` naming a slice this binary has
-    /// never heard of would fail the *listing* and empty the bar of every **Script** in it. The word
-    /// is carried as written and refused later by `Need.all`, which can name the **Script**.
+    /// Kept as written, not decoded into `Need`: an unknown word must not fail the whole listing.
+    /// `Need.all` refuses it later.
     public let needs: [String]
 
-    /// The question this **Script** asks, or `nil` if it decides on its own.
-    ///
-    /// Must stay decoding-optional: a `manifests.json` cached before this field existed has no
-    /// `asks` key, and a cache that fails to decode is an empty bar on the launch after an upgrade.
+    /// The question this **Script** asks; `nil` if it asks none.
     public let asks: String?
 
-    /// The further **Keywords** this **Script** answers to — `["yt"]` for `youtube`. Not file names:
-    /// only the canonical `keyword` is, because a **Script** is a Gleam module.
     public let otherKeywords: [String]
 
     public init(
@@ -35,17 +27,13 @@ public struct Manifest: Equatable, Sendable, Codable {
         self.otherKeywords = otherKeywords
     }
 
-    /// `other_keywords` on the wire, because `entry.gleam` writes the **Vocabulary**'s own snake_case
-    /// and the two halves of one field must not be spelled differently in the same system.
     enum CodingKeys: String, CodingKey {
         case keyword, name, needs, asks
         case otherKeywords = "other_keywords"
     }
 
-    /// Written out rather than synthesised, because Swift's generated decoder cannot default a field
-    /// that is not optional — and every field added here has to arrive absent from a `manifests.json`
-    /// some older Starkit wrote. `keyword` and `name` are the two that may not: a **Script** with
-    /// neither is not a **Script**, and a cache missing them is corrupt rather than old.
+    /// Hand-written so that fields added later decode when absent: a `manifests.json` cached by an
+    /// older Starkit must still load.
     public init(from decoder: any Decoder) throws {
         let fields = try decoder.container(keyedBy: CodingKeys.self)
         keyword = try fields.decode(String.self, forKey: .keyword)
@@ -57,8 +45,6 @@ public struct Manifest: Equatable, Sendable, Codable {
 }
 
 extension Manifest {
-    /// Reads what `describe` answered. A bare array, unlike `run`'s reply: listing cannot **Refuse**
-    /// from inside, so there is no second shape for this to arrive in.
     public static func all(
         reply: Data,
         diagnostics: String?,
