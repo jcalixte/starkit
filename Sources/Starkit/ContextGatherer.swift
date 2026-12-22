@@ -11,8 +11,8 @@ struct ContextGatherer {
         )
     }
 
-    /// The first read of `runningApplications` in a process costs 2.8–7.8 ms, every later one
-    /// 0.006–0.016 ms.
+    /// The first read of `runningApplications` in a process costs 2.8-7.8 ms, every later one
+    /// 0.006-0.016 ms.
     static func warm() {
         _ = runningApps()
     }

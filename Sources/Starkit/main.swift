@@ -70,7 +70,7 @@ private func command(_ arguments: [String]) -> Int32 {
         keyword = typed
     case .several(let candidates):
         report("\"\(typed)\" is a Keyword of \(candidates.joined(separator: " and ")).")
-        report("Name the one you mean — a Script's own Keyword is its module name and always unique.")
+        report("Name the one you mean. A Script's own Keyword is its module name and always unique.")
         return 2
     }
 

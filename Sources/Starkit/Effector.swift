@@ -31,8 +31,8 @@ struct Effector {
     }
 
     /// AppKit is read on the main thread. Inline when already there: a hop would be the thread
-    /// waiting on itself. Not `MainActor.assumeIsolated`, whose result must be `Sendable`:
-    /// `NSRunningApplication` is not.
+    /// waiting on itself. `MainActor.assumeIsolated` is ruled out because its result must be
+    /// `Sendable`, and `NSRunningApplication` is not.
     private func onMain<T>(_ read: () -> T) -> T {
         if Thread.isMainThread { return read() }
         return DispatchQueue.main.sync(execute: read)
@@ -70,10 +70,11 @@ struct Effector {
                     + "\(target.scheme.map { "\($0)://" } ?? "that scheme")."
             )
         }
-        report("   Browse — \(url)")
+        report("   Browse: \(url)")
     }
 
-    /// `forceTerminate`, never `terminate()`: no save dialog, no refusal, no Accessibility grant.
+    /// `forceTerminate`, because an application can answer `terminate()` with a save dialog or a
+    /// refusal. It needs no Accessibility grant.
     ///
     /// Matched by bundle URL as well as by name: `localizedName` is in the machine's language, so
     /// the English name alone may match nothing.
@@ -101,7 +102,7 @@ struct Effector {
         }
 
         guard !targets.isEmpty else {
-            report("   Kill — nothing called \"\(app)\" is running.")
+            report("   Kill: nothing called \"\(app)\" is running.")
             return
         }
 
@@ -113,14 +114,14 @@ struct Effector {
                 )
             }
         }
-        report("   Kill — \(app)\(targets.count > 1 ? " (\(targets.count) of them)" : "")")
+        report("   Kill: \(app)\(targets.count > 1 ? " (\(targets.count) of them)" : "")")
     }
 
     private func copy(_ text: String) {
         let board = NSPasteboard.general
         board.clearContents()
         board.setString(text, forType: .string)
-        report("   Copy — \(text.count) characters to the clipboard")
+        report("   Copy: \(text.count) characters to the clipboard")
     }
 
     /// Focus goes back before the keystroke: the **Shelf** had to activate to be typed into, so ⌘V
@@ -139,15 +140,15 @@ struct Effector {
             AXIsProcessTrustedWithOptions(ask as CFDictionary)
             throw Refusal(
                 "Starkit needs Accessibility before it can paste.",
-                detail: "System Settings → Privacy & Security → Accessibility → Starkit. "
+                detail: "System Settings > Privacy & Security > Accessibility > Starkit. "
                     + "The text is on the clipboard; ⌘V pastes it by hand in the meantime."
             )
         }
 
         handFocusBack()
 
-        // `.privateState`, not `.combinedSessionState`: the combined state carries the modifiers
-        // physically held, and ⌃⌘K may still be down, which would post ⌃⌘V.
+        // `.privateState`, because `.combinedSessionState` carries the modifiers physically held,
+        // and ⌃⌘K may still be down, which would post ⌃⌘V.
         let source = CGEventSource(stateID: .privateState)
         guard
             let down = CGEvent(
@@ -167,14 +168,14 @@ struct Effector {
 
         let into = onMain { NSWorkspace.shared.frontmostApplication?.localizedName }
         report(
-            "   Paste — \(text.count) characters into \(into ?? "whatever is in front")"
+            "   Paste: \(text.count) characters into \(into ?? "whatever is in front")"
                 + String(format: " in %.1f ms", (CFAbsoluteTimeGetCurrent() - start) * 1000)
         )
     }
 
     private func seat(_ side: Side) throws(Refusal) {
         switch onMain({ Effector.reseat(side) }) {
-        case .success(let where_): report("   Seat — \(where_)")
+        case .success(let where_): report("   Seat: \(where_)")
         case .failure(let refusal): throw refusal
         }
     }
@@ -250,8 +251,7 @@ struct Effector {
                 ))
         }
 
-        // Read back, not taken from the request: macOS snaps an arrangement to leave no gap between
-        // screens.
+        // Read back, because macOS snaps an arrangement to leave no gap between screens.
         let landed = CGDisplayBounds(other)
         return .success(
             "\(name(of: other)) is \(side.said) \(name(of: main)) "
@@ -291,13 +291,12 @@ struct Effector {
         onMain { _ = previous.activate() }
         if arrived.wait(timeout: .now() + 0.3) == .timedOut {
             let name = onMain { previous.localizedName }
-            report("   \(name ?? "It") did not come back in 300 ms — pasting anyway.")
+            report("   \(name ?? "It") did not come back in 300 ms. Pasting anyway.")
         }
     }
 }
 
-/// Must be sampled as it happens, never read at **Paste** time: by then the frontmost application is
-/// Starkit.
+/// Must be sampled as it happens: by **Paste** time the frontmost application is Starkit.
 @MainActor
 final class Focus {
     private(set) var previous: NSRunningApplication?

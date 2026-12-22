@@ -12,8 +12,8 @@ enum Carambola {
         return image
     }
 
-    /// `NSImage(size:flipped:drawingHandler:)`, not `lockFocus`, so the glyph is redrawn at the
-    /// backing scale of the screen it lands on.
+    /// `NSImage(size:flipped:drawingHandler:)` redraws the glyph at the backing scale of the screen
+    /// it lands on, which `lockFocus` does not.
     static func image(box: CGFloat, colour: NSColor) -> NSImage {
         // Tabler strokes at 2 units in a 24-unit box; 1.6 matches the weight of the menu bar's own
         // glyphs.
@@ -35,8 +35,8 @@ enum Carambola {
         }
     }
 
-    /// Centred on its ink, not on its box: Tabler's fruit sits low and slightly left inside its
-    /// 24-unit box.
+    /// Centred on its ink, because Tabler's fruit sits low and slightly left inside its 24-unit
+    /// box.
     private static func centred(_ path: NSBezierPath, in box: CGFloat) -> NSBezierPath {
         let ink = path.bounds
         path.transform(

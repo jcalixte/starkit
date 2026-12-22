@@ -89,7 +89,8 @@ func bench(keyword: String, input: String, samples: Int) -> Int32 {
     print("")
     print("↩ path (F4 + staleness, F6, F5): \(Clock.milliseconds(path))")
 
-    // `print`, not `report`: stderr is unbuffered and would arrive ahead of the table.
+    // `print`, because `report` writes to stderr, which is unbuffered and would arrive ahead of the
+    // table.
     if let lastRefusal {
         print("")
         print("\(refusals) of \(samples) runs Refused, the last of them:")
@@ -139,7 +140,7 @@ private struct Clock {
             + cells.map { $0.leftPadded(to: 10) }.joined()
     }
 
-    /// Three decimals under a millisecond: a warm gather takes 0.006–0.016 ms.
+    /// Three decimals under a millisecond: a warm gather takes 0.006-0.016 ms.
     static func milliseconds(_ value: Double?) -> String {
         guard let value else { return "—" }
         return String(format: value < 1 ? "%.3f" : "%.1f", value)

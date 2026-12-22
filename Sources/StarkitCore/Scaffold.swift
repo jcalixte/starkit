@@ -16,7 +16,7 @@ public enum Scaffold {
     /// Must compile as written: it is built as soon as it lands on disk.
     public static func source(for keyword: String) -> String {
         """
-        //// \(name(for: keyword)) — created by Starkit. Say what it does here.
+        //// \(name(for: keyword)), created by Starkit. Say what it does here.
 
         import starkit.{type Script, Decides, Script}
 

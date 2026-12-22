@@ -15,7 +15,8 @@ struct Scaffolder {
 
         if !FileManager.default.fileExists(atPath: destination.path) {
             do {
-                // `.withoutOverwriting`, not `.atomic`: Foundation traps when the two are combined.
+                // `.withoutOverwriting` without `.atomic`, because Foundation traps when the two
+                // are combined.
                 // It also covers a file created between the check above and this write.
                 try Data(Scaffold.source(for: keyword).utf8)
                     .write(to: destination, options: .withoutOverwriting)
@@ -50,7 +51,7 @@ struct Scaffolder {
             .filter { FileManager.default.fileExists(atPath: $0.path) }
     }
 
-    /// The Trash, never `unlink`: `~/.starkit` is not a repository, so a **Script** may exist only
+    /// Moved to the Trash, because `~/.starkit` is not a repository and a **Script** may exist only
     /// there. The **Artefact** under `build/` and the entry in `built.json` are left behind.
     func trash(_ keyword: String) throws(Refusal) -> [URL] {
         guard FileManager.default.fileExists(atPath: file(for: keyword).path) else {

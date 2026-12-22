@@ -41,6 +41,6 @@ public struct Payload: Equatable, Sendable, Codable {
 extension Payload: CustomStringConvertible {
     public var description: String {
         guard let runningApps else { return "Context()" }
-        return "Context(running_apps: \(runningApps.count) — \(runningApps.joined(separator: ", ")))"
+        return "Context(\(runningApps.count) running_apps: \(runningApps.joined(separator: ", ")))"
     }
 }

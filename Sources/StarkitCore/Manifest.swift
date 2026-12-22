@@ -4,8 +4,8 @@ public struct Manifest: Equatable, Sendable, Codable {
     public let keyword: String
     public let name: String
 
-    /// Kept as written, not decoded into `Need`: an unknown word must not fail the whole listing.
-    /// `Need.all` refuses it later.
+    /// Kept as written, because decoding into `Need` would let an unknown word fail the whole
+    /// listing. `Need.all` refuses it later.
     public let needs: [String]
 
     /// The question this **Script** asks; `nil` if it asks none.

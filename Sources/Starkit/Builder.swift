@@ -24,7 +24,7 @@ struct Builder {
         process.standardOutput = output
         process.standardError = output
 
-        // Not `waitUntilExit()`: it polls, and costs 63–68 ms however quickly the child exits.
+        // `waitUntilExit()` polls, and costs 63-68 ms however quickly the child exits.
         let exited = DispatchSemaphore(value: 0)
         process.terminationHandler = { _ in exited.signal() }
 

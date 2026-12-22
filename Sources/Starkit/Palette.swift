@@ -12,8 +12,8 @@ enum Palette {
             : NSColor(white: 1, alpha: 0.5)
     }
 
-    /// Not `secondaryLabelColor`: over this bar's backing that measures 3.9:1 against a bright
-    /// desktop at 13pt. This is near 5:1.
+    /// `secondaryLabelColor` over this bar's backing measures 3.9:1 against a bright desktop at
+    /// 13pt. This is near 5:1.
     static let aside = NSColor(name: "starkit.aside") { appearance in
         appearance.isDark
             ? NSColor(white: 1, alpha: 0.75)

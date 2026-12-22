@@ -5,7 +5,7 @@ import Foundation
 public enum Overrides {
     public static func read(_ text: String, keys: [String]) -> [String: String] {
         var found: [String: String] = [:]
-        // `isNewline`, not `separator: "\n"`: CRLF is a single Character that is not `"\n"`.
+        // `isNewline`, because CRLF is a single Character that is not `"\n"`.
         for line in text.split(omittingEmptySubsequences: false, whereSeparator: \.isNewline) {
             let trimmed = line.trimmingCharacters(in: .whitespaces)
             guard !trimmed.hasPrefix("#"), let equals = trimmed.firstIndex(of: "=") else { continue }

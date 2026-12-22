@@ -2,12 +2,12 @@ import AppKit
 import Carbon.HIToolbox
 import StarkitCore
 
-/// `RegisterEventHotKey`, not a `CGEventTap`: a tap needs an Accessibility grant that macOS can
+/// `RegisterEventHotKey`, because a `CGEventTap` needs an Accessibility grant that macOS can
 /// revoke on its own. Carbon does not arbitrate between applications: two processes asking for ⌃⌘K
 /// both get `noErr`, so losing the chord cannot be detected.
 @MainActor
 final class HotKey {
-    /// A key position, not a letter: the chord follows the physical key across layouts.
+    /// A key position, so the chord follows the physical key across layouts.
     private static let key = UInt32(kVK_ANSI_K)
     private static let modifiers = UInt32(controlKey | cmdKey)
 

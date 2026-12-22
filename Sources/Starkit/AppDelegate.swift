@@ -157,7 +157,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func patientBuild(toolchain: Toolchain, home: URL, listing cached: [Manifest]) {
         status.set("Building the Scripts…", for: .scripts)
-        report("Building the Scripts — a seeded or upgraded home resolves dependencies, so this is slow.")
+        report("Building the Scripts. A seeded or upgraded home resolves dependencies, so this is slow.")
 
         Task.detached { [weak self] in
             let outcome = Self.rebuild(toolchain: toolchain, home: home)
@@ -220,8 +220,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             DispatchQueue.main.async {
                 MainActor.assumeIsolated {
                     guard let self else { return }
-                    report(String(format: "Saved — rebuilt in %.1f ms", elapsed))
-                    // Read here, not captured: whatever the bar is listing now.
+                    report(String(format: "Saved, rebuilt in %.1f ms", elapsed))
+                    // Read here, so it is whatever the bar is listing now.
                     self.settle(outcome, listing: self.panel.catalogue)
                 }
             }
@@ -239,7 +239,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func scaffold(_ keyword: String) {
         do throws(Refusal) {
             let file = try Scaffolder(home: Toolchain.home).create(keyword)
-            report("Created \(file.path) — Zed has it, and C6 will build it.")
+            report("Created \(file.path). Zed has it, and C6 will build it.")
         } catch {
             note(error, as: .scripts)
         }
@@ -258,7 +258,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         do throws(Refusal) {
             let trashed = try Scaffolder(home: Toolchain.home).trash(manifest.keyword)
             report(
-                "Deleted \(manifest.keyword) — in the Trash: "
+                "Deleted \(manifest.keyword), now in the Trash: "
                     + trashed.map(\.lastPathComponent).joined(separator: ", ")
             )
         } catch {
@@ -308,7 +308,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 ).perform(effects)
                 refusal = nil
                 report(
-                    "↩ \(manifest.keyword) — \(effects.count) Effects in "
+                    "↩ \(manifest.keyword): \(effects.count) Effects in "
                         + String(format: "%.1f ms", (CFAbsoluteTimeGetCurrent() - start) * 1000)
                 )
             } catch {

@@ -16,8 +16,8 @@ public struct SharedModule: Equatable, Sendable {
     var changed: Bool { asBuilt != source }
 }
 
-/// Compares content, never mtimes, as Gleam's incremental build does: `touch` then `gleam build`
-/// recompiles nothing and leaves the **Artefact**'s mtime where it was.
+/// Compares content, as Gleam's incremental build does. An mtime would mislead: `touch` then
+/// `gleam build` recompiles nothing and leaves the **Artefact**'s mtime where it was.
 /// See [ADR 0002](../../docs/adr/0002-one-project-with-per-script-staleness.md).
 public enum Staleness: Equatable, Sendable {
     case current

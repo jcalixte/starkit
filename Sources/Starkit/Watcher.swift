@@ -42,8 +42,8 @@ struct Watcher {
 }
 
 extension Watcher {
-    /// Watches all of `src/`, not just `src/scripts/`: an install vendors the shared modules into
-    /// it.
+    /// Watches all of `src/`, because an install vendors the shared modules into it, outside
+    /// `src/scripts/`.
     final class Stream {
         /// FSEvents' own latency window is unusable: at 100 ms the first save after a pause arrived
         /// up to 509 ms late. `NoDefer` is documented to report the first event of a quiet period
@@ -60,7 +60,8 @@ extension Watcher {
         /// Only ever touched on `queue`.
         private var burst = 0
 
-        /// Called on `queue`, never the main thread: everything it leads to spawns a process.
+        /// Called on `queue`, because everything it leads to spawns a process, which the main
+        /// thread must not wait on.
         private let changed: () -> Void
 
         init(changed: @escaping () -> Void) {

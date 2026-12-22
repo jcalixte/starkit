@@ -4,7 +4,7 @@ import StarkitCore
 /// A fresh `bun` per run: the cold spawn guarantees a fresh module cache, so an edited **Script** is
 /// always the one that runs.
 struct Runner {
-    /// Enforced with `SIGKILL`, never `terminate()`, which is `SIGTERM` and can be ignored.
+    /// Enforced with `SIGKILL`, because `terminate()` sends `SIGTERM`, which can be ignored.
     static let deadline: DispatchTimeInterval = .seconds(5)
 
     let toolchain: Toolchain
@@ -42,7 +42,7 @@ struct Runner {
     ) throws(Refusal) -> (reply: Data, diagnostics: String?, status: Int32) {
         let process = Process()
         process.executableURL = toolchain.bun
-        // `run.mjs`, never `gleam run`: see the shim.
+        // `run.mjs` stands in for `gleam run`: see the shim.
         process.arguments = arguments
         process.currentDirectoryURL = home
 

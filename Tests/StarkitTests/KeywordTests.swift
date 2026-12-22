@@ -62,7 +62,7 @@ struct KeywordTests {
         )
     }
 
-    @Test("a second Keyword finds the Script — yt is Youtube")
+    @Test("a second Keyword finds the Script: yt is Youtube")
     func shorthandMatches() {
         #expect(Keyword.matches("yt", in: catalogue).map(\.keyword) == ["youtube"])
     }

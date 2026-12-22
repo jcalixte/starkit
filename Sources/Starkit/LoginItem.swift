@@ -22,7 +22,7 @@ enum LoginItem {
         }
 
         var menuTitle: String {
-            note.map { "Start at Login — \($0)" } ?? "Start at Login"
+            note.map { "Start at Login (\($0))" } ?? "Start at Login"
         }
     }
 
@@ -46,7 +46,7 @@ enum LoginItem {
             }
         } catch {
             report(
-                "Start at Login: could not turn it \(enabled ? "on" : "off") — "
+                "Start at Login: could not turn it \(enabled ? "on" : "off"). "
                     + error.localizedDescription
             )
         }

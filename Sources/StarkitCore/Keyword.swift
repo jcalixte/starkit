@@ -1,8 +1,8 @@
 import Foundation
 
 public enum Keyword {
-    /// A **Keyword** typed alone yields an empty **Input**, never none: `entry.gleam`'s decoder
-    /// expects exactly that.
+    /// A **Keyword** typed alone yields an empty **Input**, because `entry.gleam`'s decoder expects
+    /// one to be present.
     public static func split(_ typed: String) -> (keyword: String, input: String) {
         let text = typed.drop(while: \.isWhitespace)
         guard let space = text.firstIndex(where: \.isWhitespace) else {
@@ -15,7 +15,7 @@ public enum Keyword {
         guard !keyword.isEmpty else { return catalogue }
         let typed = keyword.lowercased()
 
-        // Partitioned, not sorted: `sorted(by:)` is not documented to be stable, and inside a band the
+        // Partitioned, because `sorted(by:)` is not documented to be stable, and inside a band the
         // order is the catalogue's own.
         let ranked = catalogue.compactMap { manifest in
             band(of: manifest, matching: typed).map { (manifest, $0) }

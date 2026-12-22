@@ -34,7 +34,7 @@ final class MenuBarStatus: NSObject, NSMenuDelegate {
     private var reasons: [String] { Concern.allCases.compactMap { problems[$0] } }
 
     private func apply() {
-        let description = reasons.isEmpty ? "Starkit" : "Starkit — " + reasons.joined(separator: " ")
+        let description = reasons.isEmpty ? "Starkit" : "Starkit: " + reasons.joined(separator: " ")
         item.button?.image =
             reasons.isEmpty
             ? Carambola.template(accessibilityDescription: description)

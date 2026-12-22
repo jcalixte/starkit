@@ -9,8 +9,7 @@ enum AppIcon {
     private static let plate: CGFloat = 824 / 1024
     private static let corner: CGFloat = 185.4 / 824
 
-    /// Share of the plate the fruit fills. Filled, not stroked: at Finder's 16 pixels a stroke
-    /// smears.
+    /// Share of the plate the fruit fills. Filled, because at Finder's 16 pixels a stroke smears.
     private static let fruit: CGFloat = 0.74
 
     /// The names `iconutil` demands. Two pairs are pixel-identical (`16x16@2x` and `32x32`,
@@ -73,7 +72,7 @@ enum AppIcon {
         return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
     }
 
-    /// A circular corner, not a continuous one: AppKit exposes that curve on `CALayer` only.
+    /// A circular corner, because AppKit exposes the continuous curve on `CALayer` only.
     private static func draw(box: CGFloat) {
         let side = box * plate
         let radius = side * corner

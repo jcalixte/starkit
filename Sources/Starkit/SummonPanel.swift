@@ -237,10 +237,10 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         NSApp.activate()
         panel.makeKeyAndOrderFront(nil)
         panel.makeFirstResponder(field)
-        // Must come after the field editor exists: the caret is the editor's, not the field's.
+        // Must come after the field editor exists: the caret belongs to the editor.
         (panel.fieldEditor(false, for: field) as? NSTextView)?.insertionPointColor = Palette.accent
 
-        report("⌃⌘K — on screen after \(milliseconds(since: start))")
+        report("⌃⌘K: on screen after \(milliseconds(since: start))")
     }
 
     /// `NSApp.hide`, not just ordering the panel out: an `.accessory` application left active with no
@@ -317,16 +317,16 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
 
     func notify(_ message: String, for run: Int) {
         guard run == runs, working else {
-            report("   Notify — \(message) — dropped, the bar it was for has gone.")
+            report("   Notify: \(message) (dropped, because the bar it was for has gone)")
             return
         }
-        report("   Notify — \(message)")
+        report("   Notify: \(message)")
         say(message, inStarkitsVoice: false)
     }
 
     func settled(_ refusal: String?, for run: Int) {
         guard run == runs, working else {
-            if let refusal { report("   \(refusal) — the bar it was for has gone.") }
+            if let refusal { report("   \(refusal) (the bar it was for has gone)") }
             return
         }
         stopWorking()
@@ -338,12 +338,13 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
             return
         }
 
-        // The caret is coloured after the editor exists again — locking the field took it away.
+        // The caret is coloured after the editor exists again, because locking the field took the
+        // editor away.
         panel.makeFirstResponder(field)
         (panel.fieldEditor(false, for: field) as? NSTextView)?.insertionPointColor = Palette.accent
     }
 
-    /// `inStarkitsVoice`: a **Refusal**, not a **Notify**.
+    /// `inStarkitsVoice` marks a **Refusal**. A **Notify** is in the **Script**'s voice.
     private func say(_ sentence: String, inStarkitsVoice: Bool) {
         spoke = true
         message = sentence
@@ -379,11 +380,11 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         list.present([], selected: nil)
         fit()
 
-        report("   \(manifest.keyword) asks for \(question) — Seeded with \(seed.count) characters")
+        report("   \(manifest.keyword) asks for \(question). Seeded with \(seed.count) characters")
     }
 
-    /// The caret goes to the end, not a selection, so the **Keyword** does not vanish on the next
-    /// keystroke.
+    /// The caret goes to the end with nothing selected, so the **Keyword** does not vanish on the
+    /// next keystroke.
     private func stopAsking() {
         guard case .input = stage else { return }
         stage = .keyword
@@ -396,8 +397,7 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         narrow()
     }
 
-    /// Bounded by what is shown, not by what matched: ↩ must not run a **Script** whose name is off
-    /// screen.
+    /// Bounded by what is shown, so ↩ cannot run a **Script** whose name is off screen.
     private func move(by step: Int) {
         let shown = min(choices.count, Self.mostRows)
         guard shown > 0 else { return }
@@ -521,7 +521,7 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         return shown == 0 ? 0 : CGFloat(shown) * Self.row + Self.footer
     }
 
-    /// Explicit, not `autoresizingMask`, which splits a delta between everything flexible.
+    /// Explicit, because `autoresizingMask` splits a delta between everything flexible.
     private func layOut() {
         guard let content = panel.contentView else { return }
         head.frame = NSRect(
@@ -586,7 +586,7 @@ extension SummonPanel {
         report("   \(matches.count) of \(catalogue.count) Scripts in \(milliseconds(since: start))")
     }
 
-    /// The selector Cocoa names for the key, never the key itself: ⌃N and ⌃P are `moveDown:` and
+    /// Matched on the selector Cocoa names for the key, because ⌃N and ⌃P are `moveDown:` and
     /// `moveUp:` in macOS's own key bindings.
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
         switch selector {
@@ -623,7 +623,7 @@ private final class Mark: NSView {
         spinner.style = .spinning
         spinner.controlSize = .small
         spinner.frame = NSRect(x: (box - wheel) / 2, y: (box - wheel) / 2, width: wheel, height: wheel)
-        // Forced light in both appearances: what it sits on is the periwinkle chip, not the window.
+        // Forced light in both appearances, because it sits on the periwinkle chip.
         spinner.appearance = NSAppearance(named: .darkAqua)
         spinner.isDisplayedWhenStopped = false
         addSubview(spinner)
@@ -694,7 +694,7 @@ private final class MessageView: NSView {
         setFrameSize(NSSize(width: frame.width, height: (height + Self.padding * 2).rounded(.up)))
 
         symbol.isHidden = !inStarkitsVoice
-        // Centred on the first line, not on the block.
+        // Centred on the first line of the block.
         let glyph: CGFloat = 16
         let line = (sentence.font?.ascender ?? glyph) - (sentence.font?.descender ?? 0)
         symbol.frame = NSRect(
@@ -826,7 +826,7 @@ private final class RowView: NSView {
             in: frame.height
         )
 
-        // The row, not its two labels: the selection is a property of the row.
+        // The row is the element, because the selection is a property of the row.
         setAccessibilityElement(true)
         setAccessibilityRole(.row)
     }

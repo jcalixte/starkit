@@ -5,8 +5,8 @@ import StarkitCore
 /// outlast the deadline; and every pipe concurrently, so one cannot deadlock another by filling its
 /// 64 KB buffer.
 final class Drain {
-    /// Written by the queue `drain` starts; read only after `DispatchGroup.wait` has returned. That
-    /// is the whole of the synchronisation.
+    /// Written by the queue `drain` starts and read only after `DispatchGroup.wait` has returned,
+    /// which is all the synchronisation it has.
     private(set) var data = Data()
 
     var text: String? {

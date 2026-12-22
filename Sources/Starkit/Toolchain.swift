@@ -32,7 +32,7 @@ extension Toolchain {
 
         func locate(_ tool: String) throws(Refusal) -> URL {
             if let path = overridden[tool] {
-                // Checked at launch, not at first use: DESIGN.md §8 rank 5.
+                // Checked at launch: DESIGN.md §8 rank 5.
                 guard FileManager.default.isExecutableFile(atPath: path) else {
                     throw Refusal(
                         "The Toolchain is misconfigured: starkit.toml points \(tool) at \(path), "
@@ -62,16 +62,17 @@ extension Toolchain {
 
     static func editor(in home: URL) -> String? { overrides(in: home)["editor"] }
 
-    /// `command -v`, not a `PATH` search: it follows shims, functions and aliases. `|| true` so an
-    /// absent tool still prints its name with an empty path.
+    /// `command -v` follows shims, functions and aliases, which a `PATH` search would miss.
+    /// `|| true` so an absent tool still prints its name with an empty path.
     ///
-    /// `-ilc`, not `-lc`: a login shell that is not interactive never reads `~/.zshrc`, where
-    /// `~/.bun/bin` is added, and under `SMAppService` the app starts from a clean environment.
+    /// `-ilc`, because under `-lc` the login shell is not interactive and never reads `~/.zshrc`,
+    /// where `~/.bun/bin` is added, and under `SMAppService` the app starts from a clean
+    /// environment.
     ///
-    /// The shell comes from the password database, not `$SHELL`, which a login-launched app may
-    /// not have.
+    /// The shell comes from the password database, because a login-launched app may have no
+    /// `$SHELL`.
     private static func loginShellReport(for tools: [String]) -> [String: String] {
-        // Not escaped: the names are compile-time constants from `tools`, never user input.
+        // Not escaped, because the names are compile-time constants from `tools`.
         let script = tools
             .map { #"printf '%s\t%s\n' \#($0) "$(command -v \#($0) || true)""# }
             .joined(separator: "; ")
