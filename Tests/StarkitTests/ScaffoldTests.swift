@@ -40,8 +40,6 @@ struct ScaffoldTests {
         #expect(source.contains("needs: [],"))
         #expect(source.contains("asks: Decides,"))
         #expect(source.contains("      []\n"))
-        // Exactly one trailing newline: a file `gleam format` would rewrite is a file whose mtime
-        // moves later, and this one is about to be opened in an editor that formats on save.
         #expect(source.hasSuffix("}\n"))
         #expect(!source.hasSuffix("}\n\n"))
     }

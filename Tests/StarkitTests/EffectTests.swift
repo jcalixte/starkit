@@ -19,10 +19,9 @@ struct EffectTests {
 
     // MARK: - The words of the Vocabulary
 
-    /// The other end of this exact string is
-    /// `seed/test/entry_test.gleam`'s `every_effect_crosses_the_wire_under_its_own_field_name_test`,
-    /// which asserts that `entry.encode` writes it character for character. Nothing generates either
-    /// half from the other, so the two literals *are* the contract: change one and change the other.
+    /// Must stay in sync with `every_effect_crosses_the_wire_under_its_own_field_name_test` in
+    /// `seed/test/entry_test.gleam`: nothing generates either half, so the two literals are the
+    /// contract.
     @Test("each Effect arrives under the field name the Vocabulary gave it")
     func everyKind() throws {
         let reply = """
@@ -44,9 +43,7 @@ struct EffectTests {
         )
     }
 
-    /// The other end is `every_side_crosses_the_wire_as_its_own_word_test`. A Side is the one value
-    /// in the Vocabulary that is a closed set of words rather than free text, so the four spellings
-    /// are as much of the contract as the field name is.
+    /// Must stay in sync with `every_side_crosses_the_wire_as_its_own_word_test`.
     @Test("each Side arrives as its own word")
     func everySide() throws {
         let reply = """
@@ -60,9 +57,6 @@ struct EffectTests {
         )
     }
 
-    // A side Starkit does not know is the same kind of drift as an Effect it does not know, and has
-    // to fail the same way: the reply is refused whole, so a Seat is never performed on a guess at
-    // which way "leftt" was meant to point.
     @Test("a side that is not one of the four is a Refusal, not a default")
     func unknownSide() {
         let refusal = #expect(throws: Refusal.self) {
@@ -71,9 +65,6 @@ struct EffectTests {
         #expect(refusal?.reason == "Starkit could not read what \"work\" answered.")
     }
 
-    // Open and Browse both name something to bring up and both carry one string, so a Browse that
-    // arrived spelled like an Open would otherwise decode to a URL of "Slack" and be found out only
-    // when a browser opened on it. The field name is the second lock behind the kind.
     @Test("a Browse spelled like an Open is a Refusal, not a URL called Slack")
     func browseWantsAURL() {
         let refusal = #expect(throws: Refusal.self) {
@@ -116,12 +107,9 @@ struct EffectTests {
         let reply = #"{"refusal":"No Script answers to the Keyword \"wrok\"."}"#
         let refusal = #expect(throws: Refusal.self) { try read(reply) }
         #expect(refusal?.reason == "No Script answers to the Keyword \"wrok\".")
-        // Passed through untouched: entry.gleam already said which and why.
         #expect(refusal?.detail == nil)
     }
 
-    // run.mjs reports a Refusal in both the reply and the exit code. Reading the status as failure
-    // would turn every Refusal into "the Script crashed" and lose the sentence explaining it.
     @Test("a non-zero exit with a good reply is the Refusal, not a crash")
     func refusalExitsNonZero() {
         let reply = #"{"refusal":"The payload for \"work\" is not the shape the Shelf promised."}"#
@@ -182,7 +170,6 @@ struct EffectTests {
         #expect("\(Effect.copy(text: "kept"))" == #"Copy("kept")"#)
         #expect("\(Effect.notify(message: "offline"))" == #"Notify("offline")"#)
         #expect("\(Effect.paste(text: "two\nlines"))" == #"Paste("two\nlines")"#)
-        // `Seat(Left)`, as it is written in Gleam — not `Seat("left")`, which is only how it travels.
         #expect("\(Effect.seat(side: .left))" == "Seat(Left)")
         #expect("\(Effect.seat(side: .bottom))" == "Seat(Bottom)")
     }

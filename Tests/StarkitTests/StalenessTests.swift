@@ -3,8 +3,7 @@ import Testing
 
 @testable import StarkitCore
 
-/// The four cases ADR 0002 turns on. The hashes are stand-ins: the rule only ever asks whether two
-/// of them are equal.
+/// The hashes are stand-ins: the rule only ever asks whether two of them are equal.
 struct StalenessTests {
     private let built = "aaaa"
     private let edited = "bbbb"
@@ -40,8 +39,6 @@ struct StalenessTests {
         )
     }
 
-    // A file touched rather than edited hashes the same, so it is current — where an mtime rule would
-    // see an edit and refuse the Script permanently, since a rebuild never moves the Artefact's mtime.
     @Test("a source touched but not changed is current")
     func touchedNotEdited() {
         #expect(Staleness.of(source: built, asBuilt: built, artefactExists: true) == .current)

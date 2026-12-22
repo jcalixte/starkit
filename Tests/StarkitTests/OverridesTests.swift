@@ -30,7 +30,6 @@ struct OverridesTests {
 
     @Test("a file written on Windows does not name a path with a carriage return on the end")
     func carriageReturns() {
-        // Left in, this is a path to nothing and the Toolchain Refuses with a name that looks right.
         #expect(read("bun = \"/bin/bun\"\r\ngleam = \"/bin/gleam\"\r\n")["bun"] == "/bin/bun")
         #expect(read("bun = /bin/bun\r\n")["bun"] == "/bin/bun")
     }
@@ -46,7 +45,6 @@ struct OverridesTests {
 
     @Test("an empty value is a line half-written, not an override")
     func emptyValue() {
-        // The Toolchain falls back to the login shell rather than Refusing with a path of "".
         #expect(read("bun = \"\"").isEmpty)
         #expect(read("bun =").isEmpty)
     }

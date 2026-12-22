@@ -3,8 +3,6 @@ import Testing
 
 @testable import StarkitCore
 
-/// The generated module, pinned as text: `gleam build` fails loudly on it, but C5's staleness check
-/// fails *silently* — a byte that moves for no reason marks every **Script** **Stale**.
 struct RegistryTests {
     @Test("the whole module, for the Scripts the seed ships")
     func seededScripts() {
@@ -69,16 +67,13 @@ struct RegistryTests {
         #expect(one.contains("import scripts/clean\nimport scripts/work\nimport scripts/youtube\n"))
     }
 
-    // `_` is 0x5F and every letter is above it, so `link_check` sorts before `linkedin` — the answer
-    // `LC_ALL=C sort` gave when this rule was a shell script.
+    // `_` is 0x5F and every lowercase letter is above it.
     @Test("an underscore sorts before a letter, as it did under LC_ALL=C")
     func underscoreSortsByByte() {
         let source = Registry.source(for: ["linkedin", "link_check"])
         #expect(source.contains("import scripts/link_check\nimport scripts/linkedin\n"))
     }
 
-    // The trailing newline is load-bearing for the same reason everything else here is: a file
-    // ending without one is a file `gleam format` rewrites.
     @Test("the module ends with exactly one newline")
     func trailingNewline() {
         let source = Registry.source(for: ["work"])

@@ -17,8 +17,6 @@ struct ManifestTests {
             """
         )
         #expect(scripts.map(\.keyword) == ["work", "clean"])
-        // Absent is the same answer as `Decides`, so an older cache lists Youtube and runs it on one
-        // ↩ until the first `describe` replaces the file.
         #expect(scripts.allSatisfy { $0.asks == nil })
     }
 
@@ -34,8 +32,6 @@ struct ManifestTests {
         #expect(scripts[1].asks == nil)
     }
 
-    // The Gleam half writes null rather than "" for exactly this reason: a Script may ask a question
-    // with no label, and "" meaning "no question" would run it without asking.
     @Test("an empty question is a question, not the absence of one")
     func emptyQuestionIsStillAQuestion() throws {
         let scripts = try read(#"[{"keyword":"work","name":"Work","needs":[],"asks":""}]"#)
@@ -48,9 +44,6 @@ struct ManifestTests {
         #expect(scripts[0].otherKeywords.isEmpty)
     }
 
-    // Pins the wire name as well as the value: the Gleam half writes the Vocabulary's snake_case, and
-    // a Swift property renamed without its CodingKey would silently decode to none — which is a bar
-    // where `yt` stops finding anything and nothing reports why.
     @Test("other Keywords cross the wire in the order the Script declared them")
     func otherKeywordsCrossTheWire() throws {
         let scripts = try read(
