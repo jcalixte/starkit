@@ -1,21 +1,18 @@
 import Foundation
 import StarkitCore
 
-/// C4 — run one **Artefact** and collect what it decided.
-///
-/// A fresh `bun` per run, nothing kept between runs. The cold spawn guarantees a fresh module cache,
-/// so an edited **Script** is always the one that runs.
+/// A fresh `bun` per run: the cold spawn guarantees a fresh module cache, so an edited **Script** is
+/// always the one that runs.
 struct Runner {
-    /// F14. Enforced with `SIGKILL`, never `terminate()`: that is `SIGTERM`, which is a request, and
-    /// a request is not a guarantee.
+    /// Enforced with `SIGKILL`, never `terminate()`, which is `SIGTERM` and can be ignored.
     static let deadline: DispatchTimeInterval = .seconds(5)
 
     let toolchain: Toolchain
     let home: URL
 
     func run(keyword: String, payload: Payload) throws(Refusal) -> [Effect] {
-        // One `argv` element with no shell in between, so an **Input** containing quotes, spaces or
-        // a semicolon needs no escaping and cannot be read as anything but data.
+        // One `argv` element with no shell in between, so an **Input** needs no escaping and is only
+        // ever data.
         let (reply, diagnostics, status) = try execute(
             ["run.mjs", "run", keyword, try encoded(payload)],
             called: "The Script \"\(keyword)\""
@@ -28,8 +25,8 @@ struct Runner {
         )
     }
 
-    /// Runs no **Script**: `describe` reads the registry, so it still answers for **Scripts** that
-    /// would **Refuse** if they were reached for — which is what keeps a broken one listed (F2).
+    /// Runs no **Script**: `describe` reads the registry, so a **Script** that would **Refuse** is
+    /// still listed.
     func describe() throws(Refusal) -> [Manifest] {
         let (reply, diagnostics, status) = try execute(
             ["run.mjs", "describe"],
@@ -38,20 +35,19 @@ struct Runner {
         return try Manifest.all(reply: reply, diagnostics: diagnostics, exitStatus: status)
     }
 
-    /// - Parameter called: how this invocation is named in a **Refusal** about it, already worded to
-    ///   start a sentence.
+    /// `called` names this invocation in a **Refusal**, worded to start a sentence.
     private func execute(
         _ arguments: [String],
         called what: String
     ) throws(Refusal) -> (reply: Data, diagnostics: String?, status: Int32) {
         let process = Process()
         process.executableURL = toolchain.bun
-        // `run.mjs`, never `gleam run` — the reasoning is in the shim itself.
+        // `run.mjs`, never `gleam run`: see the shim.
         process.arguments = arguments
         process.currentDirectoryURL = home
 
-        // Kept apart: stdout is the protocol, so a warning bun printed on the way through must never
-        // be parsed as a reply.
+        // Kept apart: stdout is the protocol, so a warning bun prints must never be parsed as a
+        // reply.
         let reply = Pipe()
         let diagnostics = Pipe()
         process.standardOutput = reply
@@ -68,7 +64,6 @@ struct Runner {
             )
         }
 
-        // Both pipes drain off this thread, with the deadline waited on separately — see `Drain`.
         let answered = Drain()
         let said = Drain()
         let drained = DispatchGroup()
@@ -86,9 +81,7 @@ struct Runner {
         return (answered.data, said.text, process.terminationStatus)
     }
 
-    /// Encoding cannot fail for a `Payload` — every field is a `String` or a list of them — so the
-    /// **Refusal** below is unreachable, kept only because the alternative is a `try!` that would
-    /// take the whole application with it if that stopped being true.
+    /// Unreachable in practice: every field of a `Payload` is a `String` or a list of them.
     private func encoded(_ payload: Payload) throws(Refusal) -> String {
         guard let json = try? JSONEncoder().encode(payload) else {
             throw Refusal("Starkit could not encode the payload it gathered.")

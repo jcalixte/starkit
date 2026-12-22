@@ -16,11 +16,6 @@ struct Seeder {
         }
     }
 
-    /// The seed content inside the running bundle.
-    ///
-    /// `Bundle.main` rather than a path relative to the executable: `install.sh` invokes the copy in
-    /// `/Applications` for exactly this reason, and a **Cask** has nothing else to invoke. Running the
-    /// bare binary out of `.build/` has no resources and **Refuses** here.
     static func vendored() throws(Refusal) -> URL {
         guard let resources = Bundle.main.resourceURL else {
             throw Refusal("Starkit is not running from a bundle, so it carries no seed content.")
@@ -36,9 +31,6 @@ struct Seeder {
         return seed
     }
 
-    /// Apply the rule to every file under `source`, and say what happened to each.
-    ///
-    /// `report` rather than `print`: stdout carries **Effects** and nothing else.
     func seed(from source: URL, verbose: Bool = true) throws(Refusal) -> Summary {
         var summary = Summary()
         let manager = FileManager.default
@@ -62,9 +54,7 @@ struct Seeder {
                 summary.seeded += 1
 
             case .vendor:
-                // Compared before writing, so an identical file keeps its mtime. No longer
-                // load-bearing — the **Stale** rule compares content now (ADR 0002) — but kept so an
-                // install does not touch what it did not change.
+                // Compared before writing, so an install does not touch what it did not change.
                 if exists, let old = try? Data(contentsOf: to), let new = try? Data(contentsOf: from),
                     old == new
                 {
@@ -79,8 +69,7 @@ struct Seeder {
         return summary
     }
 
-    /// Every file under `source`, as paths relative to it, with no leading `./`. Directories are not
-    /// listed: one is created when the file inside it is written.
+    /// Files only, as paths relative to `source` with no leading `./`.
     private static func contents(of source: URL) throws(Refusal) -> [String] {
         guard
             let walker = FileManager.default.enumerator(
@@ -112,8 +101,7 @@ struct Seeder {
                 at: to.deletingLastPathComponent(),
                 withIntermediateDirectories: true
             )
-            // Removed first: `copyItem` refuses onto an existing file, and this is the vendoring path
-            // where replacing is the whole point.
+            // `copyItem` refuses onto an existing file.
             if manager.fileExists(atPath: to.path) { try manager.removeItem(at: to) }
             try manager.copyItem(at: from, to: to)
         } catch {

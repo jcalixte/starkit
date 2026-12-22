@@ -1,8 +1,8 @@
 import AppKit
 import StarkitCore
 
-// Must stay ahead of every line below: given arguments Starkit is a command, and a command must not
-// put an item in the menu bar, take an activation policy, or start a run loop it will never turn.
+// Must stay ahead of every line below: a command must not put an item in the menu bar, take an
+// activation policy, or start a run loop.
 if CommandLine.arguments.count > 1 {
     exit(command(Array(CommandLine.arguments.dropFirst())))
 }
@@ -11,12 +11,12 @@ let application = NSApplication.shared
 // `NSApplication.delegate` is a weak reference, so the delegate has to be kept alive here.
 let delegate = MainActor.assumeIsolated { AppDelegate() }
 application.delegate = delegate
-// Set here as well as via `LSUIElement` in Info.plist, because the executable is also run directly
-// from a terminal during development, where no bundle is involved.
+// Also set by `LSUIElement` in Info.plist; needed here because the executable is also run directly,
+// with no bundle.
 application.setActivationPolicy(.accessory)
 application.run()
 
-/// One run, from a terminal. Exit code 1 for a **Refusal**, 2 for being asked the wrong thing.
+/// Exit code 1 for a **Refusal**, 2 for bad usage.
 private func command(_ arguments: [String]) -> Int32 {
     var dryRun = false
     var samples: Int?
@@ -57,17 +57,15 @@ private func command(_ arguments: [String]) -> Int32 {
         return 2
     }
     let typed = words[1]
-    // Rejoined with the spaces the shell ate, so this path and the bar (C2) hand a **Script** the
-    // same string.
+    // Rejoined with the spaces the shell ate, so the bar and the terminal hand a **Script** the same
+    // string.
     let input = words.dropFirst(2).joined(separator: " ")
 
     let keyword: String
     switch Keyword.resolve(typed, in: Catalogue(home: Toolchain.home).cached()) {
     case .one(let canonical):
         keyword = canonical
-        // Only when they differ, and to stderr, where stdout still carries the **Effects** alone.
         if canonical != typed { report("→ \(typed) is \(canonical)") }
-    // Carried through as typed: the sentence saying a **Script** does not exist is C5's to write.
     case .unknown:
         keyword = typed
     case .several(let candidates):
@@ -76,8 +74,8 @@ private func command(_ arguments: [String]) -> Int32 {
         return 2
     }
 
-    // Before everything below, and not a variation on it: `--bench` resolves and builds on its own
-    // clock, and it must reach neither the `--dry-run` print nor the **Effector**.
+    // Before everything below: `--bench` must reach neither the `--dry-run` print nor the
+    // **Effector**.
     if let samples { return bench(keyword: keyword, input: input, samples: samples) }
 
     do throws(Refusal) {
@@ -86,8 +84,7 @@ private func command(_ arguments: [String]) -> Int32 {
         try Builder(toolchain: toolchain, home: home).ensureCurrent(keyword)
 
         let runner = Runner(toolchain: toolchain, home: home)
-        // A **Keyword** no **Manifest** answers to declares nothing and the run goes ahead —
-        // the sentence saying it does not exist is `entry.gleam`'s to write.
+        // An unknown **Keyword** declares nothing and the run goes ahead: `entry.gleam` reports it.
         let needs = try Catalogue(home: home).manifest(for: keyword, using: runner)?.needs ?? []
         let gathered = CFAbsoluteTimeGetCurrent()
         let payload = try ContextGatherer().payload(input: input, keyword: keyword, needs: needs)
@@ -108,17 +105,12 @@ private func command(_ arguments: [String]) -> Int32 {
     }
 }
 
-/// A **Refusal** at a terminal: the sentence, then whatever came with it, then the exit code every
-/// verb here answers a **Refusal** with. Both lines go to stderr, where stdout still carries the
-/// **Effects** alone.
 private func refused(_ refusal: Refusal) -> Int32 {
     report(refusal.reason)
     if let detail = refusal.detail { report(detail) }
     return 1
 }
 
-/// `Starkit create <keyword>` — C11 from a terminal. Writes and opens exactly as the bar does, and
-/// performs no build: C6 does that, or `registry` does it by hand when nothing is watching.
 private func create(_ words: [String]) -> Int32 {
     guard let keyword = words.first, words.count == 1 else {
         report("usage: Starkit create <keyword>")
@@ -141,7 +133,6 @@ private func create(_ words: [String]) -> Int32 {
     }
 }
 
-/// `Starkit edit <keyword>` — open a **Script** in the editor, the same way ⌥↩ in the bar does.
 private func edit(_ words: [String]) -> Int32 {
     guard let keyword = words.first, words.count == 1 else {
         report("usage: Starkit edit <keyword>")
@@ -156,7 +147,6 @@ private func edit(_ words: [String]) -> Int32 {
     }
 }
 
-/// `Starkit delete <keyword>` — move a **Script** to the Trash, the same way ⌃D twice in the bar does.
 private func delete(_ words: [String]) -> Int32 {
     guard let keyword = words.first, words.count == 1 else {
         report("usage: Starkit delete <keyword>")
@@ -172,8 +162,6 @@ private func delete(_ words: [String]) -> Int32 {
     }
 }
 
-/// `Starkit icon <directory.iconset>` — draw the app icon's PNGs where `iconutil` can pack them, so
-/// `build.sh` can put an icon in the bundle without an asset catalog.
 private func icon(_ words: [String]) -> Int32 {
     guard let directory = words.first, words.count == 1 else {
         report("usage: Starkit icon <directory.iconset>")
@@ -188,16 +176,12 @@ private func icon(_ words: [String]) -> Int32 {
     }
 }
 
-/// `Starkit registry` — write `src/registry.gleam` from the **Scripts** on disk, once.
-///
-/// C6 does this on every save; this verb is for the moments no Watcher is running, chiefly
-/// `install.sh`, which needs a registry *before* its first `gleam build`.
+/// For when no Watcher is running, chiefly `install.sh`, which needs a registry before its first
+/// `gleam build`.
 private func registry() -> Int32 {
     let home = Toolchain.home
     do throws(Refusal) {
         let changed = try Watcher.regenerate(home: home)
-        // "unchanged" is the interesting answer: every **Artefact** is still valid, where a rewrite
-        // would have marked them all **Stale**.
         print("\(changed ? "→" : "=") \(Watcher.registry(in: home).path)\(changed ? "" : " unchanged")")
         return 0
     } catch {
@@ -205,12 +189,8 @@ private func registry() -> Int32 {
     }
 }
 
-/// `Starkit describe` — ask the **Scripts** what they are, through the same decoder the bar reads
-/// them with, and refresh `manifests.json` with the answer.
-///
-/// The contract between the two halves, checkable without a **Summon**: `entry.gleam` writes the
-/// **Manifests** and nothing generates its spelling from `Manifest`'s, so a field renamed on one side
-/// fails here. That is why CI runs it — everything else in the suite decodes a string a person typed.
+/// CI runs this as the contract check between the two halves: nothing generates `entry.gleam`'s
+/// spelling from `Manifest`'s, so a field renamed on one side fails here.
 private func describe() -> Int32 {
     let home = Toolchain.home
     do throws(Refusal) {
@@ -227,8 +207,6 @@ private func describe() -> Int32 {
     }
 }
 
-/// `Starkit seed` — set up `$STARKIT_HOME` from the seed content this bundle carries. Safe to run
-/// again and again.
 private func seed() -> Int32 {
     let home = Toolchain.home
     do throws(Refusal) {
@@ -240,11 +218,8 @@ private func seed() -> Int32 {
     }
 }
 
-/// `Starkit start-at-login [on|off]` — C9 from a terminal, since the registration belongs to the
-/// *bundle* this executable sits in and not to the running instance.
-///
-/// Always prints the state macOS reports *after* the request, never what was requested. Exit 1 when
-/// those differ, so a caller can tell without parsing the sentence.
+/// Prints the state macOS reports after the request, and exits 1 when it differs from what was
+/// asked.
 private func startAtLogin(_ words: [String]) -> Int32 {
     var wanted: Bool?
     switch words.first {

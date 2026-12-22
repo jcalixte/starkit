@@ -2,18 +2,13 @@ import Foundation
 import StarkitCore
 
 struct Watcher {
-    /// Where the **Keywords** live. The **Artefacts** Gleam writes go under `build/`, so a build
-    /// cannot make this directory change and re-trigger the stream.
+    /// Gleam writes the **Artefacts** under `build/`, so a build cannot re-trigger the stream.
     static func scripts(in home: URL) -> URL { home.appending(path: "src/scripts") }
 
     static func registry(in home: URL) -> URL { home.appending(path: "src/registry.gleam") }
 
-    /// Rewrite `registry.gleam` from whatever is in `src/scripts/`, and report whether the file
-    /// actually changed.
-    ///
-    /// Writes only on a difference: the file is one of C5's shared modules, so an identical rewrite
-    /// would move its mtime, invalidate every **Artefact**, and cost a full rebuild on every save of
-    /// anything.
+    /// Returns whether the file changed. Writes only on a difference: the file is inside the watched
+    /// tree, so every write starts another rebuild pass.
     @discardableResult
     static func regenerate(home: URL) throws(Refusal) -> Bool {
         let directory = Self.scripts(in: home)
@@ -46,28 +41,23 @@ struct Watcher {
     }
 }
 
-/// The stream half: watch `src/`, and call back once per burst of saves.
 extension Watcher {
-    /// The whole of `src/` and not just `src/scripts/`, because `starkit.gleam`, `entry.gleam` and
-    /// `text.gleam` are vendored *into* the watched tree by an install, and C5 treats those three as
-    /// shared modules.
+    /// Watches all of `src/`, not just `src/scripts/`: an install vendors the shared modules into
+    /// it.
     final class Stream {
-        /// FSEvents' own latency window is not usable here: with it set to 100 ms, the first save
-        /// after a pause arrived up to 509 ms late, while later saves in the same burst arrived in 80.
-        /// `NoDefer` is documented to report the first event of a quiet period immediately and does
-        /// not, so the window is asked for 0 and the coalescing is done below.
+        /// FSEvents' own latency window is unusable: at 100 ms the first save after a pause arrived
+        /// up to 509 ms late. `NoDefer` is documented to report the first event of a quiet period
+        /// immediately and does not, so the coalescing is done in `coalesce()`.
         private static let latency = 0.0
 
-        /// An editor save is several filesystem events: Zed writes a sibling temporary and renames it
-        /// over the target, which measured as two rebuild passes at zero latency. 50 ms is far longer
-        /// than the gap between those two events and far shorter than the budget.
+        /// An editor save is several events: Zed writes a sibling temporary and renames it over the
+        /// target. 50 ms is far longer than the gap between them.
         private static let debounce = 0.05
 
         private var stream: FSEventStreamRef?
         private let queue = DispatchQueue(label: "dev.apoena.starkit.watcher")
 
-        /// Which burst is current. Only ever touched on `queue`, so a burst of events cannot race the
-        /// count that discards it.
+        /// Only ever touched on `queue`.
         private var burst = 0
 
         /// Called on `queue`, never the main thread: everything it leads to spawns a process.
@@ -77,10 +67,8 @@ extension Watcher {
             self.changed = changed
         }
 
-        /// Let the last event of a burst win.
-        ///
-        /// A rebuild runs *on* `queue`, so events arriving while one is under way are not lost: they
-        /// wait, and start another burst behind it.
+        /// The last event of a burst wins. A rebuild runs on `queue`, so events arriving during one
+        /// wait and start another burst behind it.
         private func coalesce() {
             burst += 1
             let mine = burst
@@ -90,9 +78,8 @@ extension Watcher {
             }
         }
 
-        /// Give the stream back before this object goes. The C callback below holds an unretained
-        /// pointer to `self`, so a stream still running after a deallocation would dispatch into
-        /// freed memory. Invalidating first is what guarantees no callback is in flight or to come.
+        /// The C callback holds an unretained pointer to `self`: invalidating first guarantees no
+        /// callback is in flight or to come.
         deinit {
             guard let stream else { return }
             FSEventStreamStop(stream)
@@ -101,8 +88,6 @@ extension Watcher {
         }
 
         func watch(_ directory: URL) throws(Refusal) {
-            // Passed unretained rather than captured: the C callback carries no context of its own,
-            // and `deinit` above invalidates the stream before this object could go.
             var context = FSEventStreamContext(
                 version: 0,
                 info: Unmanaged.passUnretained(self).toOpaque(),
@@ -124,9 +109,8 @@ extension Watcher {
                     [directory.path] as CFArray,
                     FSEventStreamEventId(kFSEventStreamEventIdSinceNow),
                     Self.latency,
-                    // `FileEvents` for per-file granularity rather than "something under src/ changed".
-                    // `NoDefer` is kept even though it did not deliver what it promises, because with a
-                    // zero window it is the flag that asks for the event now rather than at the end of one.
+                    // `NoDefer` does not deliver what it promises (see `latency`), but stays as the
+                    // flag that asks for the event now.
                     UInt32(kFSEventStreamCreateFlagFileEvents | kFSEventStreamCreateFlagNoDefer)
                 )
             else {

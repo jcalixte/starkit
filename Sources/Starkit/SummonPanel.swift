@@ -193,10 +193,9 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
             }
         }
 
-        // An **Open** a **Script** performs deactivates Starkit exactly like a person leaving, so a
-        // run in flight is not a **Dismissal** — nor is a bar still holding a message, since
-        // `NSWorkspace` activates an application when its *launch* finishes, which can land long after
-        // the run that asked for it settled.
+        // Neither a run in flight nor a bar holding a message is a **Dismissal**: an **Open**
+        // deactivates Starkit like a person leaving, and `NSWorkspace` activates an application when
+        // its launch finishes, which can be long after the run settled.
         NotificationCenter.default.addObserver(
             forName: NSApplication.didResignActiveNotification,
             object: nil,
@@ -211,10 +210,9 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         }
     }
 
-    /// Put the panel on screen once, invisibly: the window server, the material and the first
-    /// activation each charge once, and the first **Summon** of a session should not pay for them.
-    ///
-    /// Transparent *and* off screen: either alone risks a frame of a bar appearing at launch.
+    /// Shown once, invisibly, so the first **Summon** does not pay for the window server, the
+    /// material and the first activation. Transparent and off screen: either alone risks a frame
+    /// of a bar at launch.
     private func warm() {
         let alpha = panel.alphaValue
         panel.alphaValue = 0
@@ -245,13 +243,8 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         report("⌃⌘K — on screen after \(milliseconds(since: start))")
     }
 
-    /// Put the bar away and give the keyboard back to whoever had it.
-    ///
     /// `NSApp.hide`, not just ordering the panel out: an `.accessory` application left active with no
-    /// window on screen holds the keyboard away from the application the person was actually using.
-    ///
-    /// The field is emptied *after* the panel is off screen — clearing it narrows back to the whole
-    /// **Catalogue**.
+    /// window on screen holds the keyboard away from the application the person was using.
     func dismiss() {
         summonedAt = 0
         stopWatchingForClicksElsewhere()
@@ -267,17 +260,14 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         narrow()
     }
 
-    /// Watch for the click that means the bar is not what is being reached for.
-    ///
-    /// A **global** monitor sees only what is on its way to *another* application, so a click on the
-    /// bar itself never arrives here. Installed only while the bar is up, to keep Starkit out of the
-    /// path of every click on the machine.
+    /// A global monitor sees only clicks on their way to another application. Installed only while
+    /// the bar is up.
     private func watchForClicksElsewhere() {
         guard clicksElsewhere == nil else { return }
         clicksElsewhere = NSEvent.addGlobalMonitorForEvents(
             matching: [.leftMouseDown, .rightMouseDown, .otherMouseDown]
         ) { _ in
-            // Delivered on the main run loop, which is the only thread this class exists on.
+            // Delivered on the main run loop.
             MainActor.assumeIsolated { [weak self] in self?.dismiss() }
         }
     }
@@ -296,7 +286,6 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
             guard let selected, choices.indices.contains(selected) else { return }
             switch choices[selected] {
             case .create(let keyword):
-                // Away first: what happens next is a file opening in the editor.
                 dismiss()
                 create?(keyword)
 
@@ -314,9 +303,7 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         }
     }
 
-    /// The bar, working: the mark becomes a spinner and the field stops taking keys.
-    ///
-    /// - Returns: the run started, which is the only one that may speak into this bar.
+    /// Returns the run started: the only one that may speak into this bar.
     private func began() -> Int {
         runs += 1
         working = true
@@ -356,9 +343,7 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         (panel.fieldEditor(false, for: field) as? NSTextView)?.insertionPointColor = Palette.accent
     }
 
-    /// Put a sentence where the list was, and grow the bar to hold it.
-    ///
-    /// - Parameter inStarkitsVoice: a **Refusal** rather than a **Notify**.
+    /// `inStarkitsVoice`: a **Refusal**, not a **Notify**.
     private func say(_ sentence: String, inStarkitsVoice: Bool) {
         spoke = true
         message = sentence
@@ -397,8 +382,8 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         report("   \(manifest.keyword) asks for \(question) — Seeded with \(seed.count) characters")
     }
 
-    /// Back to the **Keyword** stage, with what was typed still in the field. The caret goes to the
-    /// end rather than selecting, so the **Keyword** does not vanish on the next keystroke.
+    /// The caret goes to the end, not a selection, so the **Keyword** does not vanish on the next
+    /// keystroke.
     private func stopAsking() {
         guard case .input = stage else { return }
         stage = .keyword
@@ -411,15 +396,14 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         narrow()
     }
 
-    /// Move the selection one row, bounded by what is *shown* rather than by what matched: a
-    /// selection past `mostRows` would let ↩ run a **Script** whose name is not on screen.
+    /// Bounded by what is shown, not by what matched: ↩ must not run a **Script** whose name is off
+    /// screen.
     private func move(by step: Int) {
         let shown = min(choices.count, Self.mostRows)
         guard shown > 0 else { return }
 
         guard let selected else {
-            // ↓ enters the list at the top; ↑ leaves it alone, because arriving on a row by pressing
-            // *up* is an accident.
+            // ↓ enters the list at the top; ↑ does not.
             guard step > 0 else { return }
             self.selected = 0
             list.select(0)
@@ -428,16 +412,14 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
 
         let next = min(max(selected + step, 0), shown - 1)
         guard next != selected else { return }
-        // Before the selection moves: a confirm naming one **Script** must not survive onto another.
+        // A confirm naming one **Script** must not survive onto another.
         disarm()
         self.selected = next
         list.select(next)
     }
 
-    /// Into the editor, whether or not the file is there to open yet.
-    ///
-    /// The offer to write a **Script** is reachable without a selection; a **Script** is not, because
-    /// with an empty field nothing is selected and the first row is whatever sorts first.
+    /// Without a selection only the offer to create is reachable: with an empty field the first row
+    /// is whatever sorts first.
     private func openOrCreate() {
         guard !working else { return }
         switch selected.flatMap({ choices.indices.contains($0) ? choices[$0] : nil }) ?? offer {
@@ -459,25 +441,20 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         return choices.first
     }
 
-    /// ⌃D once arms the selected **Script**, ⌃D again moves it to the Trash. `armed` holds a
-    /// **Keyword**, so a selection that moved or a list that narrowed in between disarms rather than
-    /// retargets.
-    ///
-    /// - Returns: whether the bar took the key. `false` in the **Input** stage only, where the field
-    ///   holds an answer and forward-delete belongs to the text.
+    /// `armed` holds a **Keyword**, so a selection that moved disarms and never retargets. Returns
+    /// whether the bar took the key: `false` in the **Input** stage, where forward-delete belongs
+    /// to the text.
     private func armOrDelete() -> Bool {
         guard case .keyword = stage else { return false }
 
-        // Ignored while a run is in flight and on the offer to *create* a **Script** — there is no
-        // file behind either, and letting the key through would edit the field instead.
+        // Swallowed while a run is in flight and on the offer to create: letting the key through
+        // would edit the field.
         guard !working, let selected, choices.indices.contains(selected),
             case .script(let manifest) = choices[selected]
         else { return true }
 
         if armed == manifest.keyword {
             armed = nil
-            // Away before the file moves: what is left on screen would be a question about a
-            // **Script** that no longer exists.
             dismiss()
             delete?(manifest)
         } else {
@@ -493,8 +470,7 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
 
     private func narrow() {
         message = nil
-        // A new **Catalogue** from C6 can move a **Script** out from under the cursor, so narrowing
-        // disarms.
+        // A new **Catalogue** can move a **Script** out from under the cursor.
         armed = nil
         let keyword = Keyword.split(field.stringValue).keyword
         matches = Keyword.matches(keyword, in: catalogue)
@@ -505,9 +481,7 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
             selected = nil
         } else {
             choices = matches.map(Choice.script)
-            // Nothing typed lists the whole **Catalogue** and selects nothing: the first row is
-            // whatever sorts first, which is `clean` — the one **Script** whose **Effects** cannot be
-            // taken back.
+            // Nothing typed selects nothing: the first row is whatever sorts first, which is `clean`.
             selected = keyword.isEmpty ? nil : 0
         }
 
@@ -526,8 +500,8 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         list.present(Array(choices.prefix(Self.mostRows)), selected: selected)
     }
 
-    /// Grow the panel downwards, keeping its top edge where it was. An `NSWindow` frame is measured
-    /// from its bottom-left, so the origin moves to compensate for the height.
+    /// Grows downwards: an `NSWindow` frame is measured from its bottom-left, so the origin moves to
+    /// keep the top edge still.
     private func fit() {
         let height = Self.header + under()
         list.isHidden = message != nil
@@ -547,9 +521,7 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         return shown == 0 ? 0 : CGFloat(shown) * Self.row + Self.footer
     }
 
-    /// The head at the top, whatever the bar is showing under it filling what is left. Explicit
-    /// rather than by `autoresizingMask`, which splits a delta between everything flexible instead of
-    /// giving it to the one that asked.
+    /// Explicit, not `autoresizingMask`, which splits a delta between everything flexible.
     private func layOut() {
         guard let content = panel.contentView else { return }
         head.frame = NSRect(
@@ -588,9 +560,8 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         )
     }
 
-    /// Centred, a fifth of the way down, on the screen being looked at. The *top* edge is what sits
-    /// a fifth of the way down, so the bar lands in the same place whether it lists five **Scripts**
-    /// or none.
+    /// The top edge sits a fifth of the way down, so the bar lands in the same place however many
+    /// rows it lists.
     private func place() {
         guard let screen = NSScreen.main ?? NSScreen.screens.first else { return }
         let area = screen.visibleFrame
@@ -615,17 +586,16 @@ extension SummonPanel {
         report("   \(matches.count) of \(catalogue.count) Scripts in \(milliseconds(since: start))")
     }
 
-    /// The selector Cocoa names for the key, never the key itself — ⌃N and ⌃P are `moveDown:` and
-    /// `moveUp:` in macOS's own key bindings, so they arrive here for free.
+    /// The selector Cocoa names for the key, never the key itself: ⌃N and ⌃P are `moveDown:` and
+    /// `moveUp:` in macOS's own key bindings.
     func control(_ control: NSControl, textView: NSTextView, doCommandBy selector: Selector) -> Bool {
         switch selector {
         case #selector(NSResponder.insertNewline(_:)): accept()
         case #selector(NSResponder.moveUp(_:)): move(by: -1)
         case #selector(NSResponder.moveDown(_:)): move(by: 1)
-        // ⌃D — and the forward-delete key, which Cocoa gives the same name. Taking it means neither
-        // deletes a character in this field any more; the **Input** stage hands it back.
+        // ⌃D, and the forward-delete key, which Cocoa gives the same selector.
         case #selector(NSResponder.deleteForward(_:)): return armOrDelete()
-        // ⌥↩ *and* ⌃O, both of which macOS binds to this one selector.
+        // ⌥↩ and ⌃O: macOS binds both to this one selector.
         case #selector(NSResponder.insertNewlineIgnoringFieldEditor(_:)): openOrCreate()
         default: return false
         }
@@ -658,8 +628,6 @@ private final class Mark: NSView {
         spinner.isDisplayedWhenStopped = false
         addSubview(spinner)
 
-        // Decoration. The fruit says nothing, and the spinner says what the field being locked
-        // already says — read out, the pair is two interruptions for no information.
         setAccessibilityElement(false)
         glyph.setAccessibilityElement(false)
         spinner.setAccessibilityElement(false)
@@ -703,8 +671,7 @@ private final class MessageView: NSView {
         symbol.contentTintColor = Palette.aside
         addSubview(symbol)
 
-        // One element rather than a label beside a symbol: what is read out should be the sentence
-        // and who is saying it, in that order, and not two announcements that arrive apart.
+        // One element, so the sentence and who is saying it are read out together.
         setAccessibilityElement(true)
         setAccessibilityRole(.staticText)
     }
@@ -716,20 +683,18 @@ private final class MessageView: NSView {
 
     func show(_ text: String, inStarkitsVoice: Bool) {
         sentence.stringValue = text
-        // Whose voice it is, said rather than drawn: the warning symbol is the only thing that tells
-        // a **Refusal** from a **Notify** on screen, and a symbol reads as nothing.
+        // The warning symbol is the only thing on screen that tells a **Refusal** from a **Notify**,
+        // so the label says it.
         setAccessibilityLabel(inStarkitsVoice ? "Starkit refused. \(text)" : text)
         let room = frame.width - leading - margin
-        // The cell is asked how tall it needs to be *at this width* — a label's intrinsic size is a
-        // single line unless something tells it what width it has.
+        // A label's intrinsic size is a single line unless it is told what width it has.
         let space = NSRect(x: 0, y: 0, width: room, height: .greatestFiniteMagnitude)
         let height = (sentence.cell?.cellSize(forBounds: space).height ?? Self.padding).rounded(.up)
         sentence.frame = NSRect(x: leading, y: Self.padding, width: room, height: height)
         setFrameSize(NSSize(width: frame.width, height: (height + Self.padding * 2).rounded(.up)))
 
         symbol.isHidden = !inStarkitsVoice
-        // Centred on the *first line* rather than on the block, so a sentence that wraps to two
-        // lines still starts where the symbol says it does.
+        // Centred on the first line, not on the block.
         let glyph: CGFloat = 16
         let line = (sentence.font?.ascender ?? glyph) - (sentence.font?.descender ?? 0)
         symbol.frame = NSRect(
@@ -781,8 +746,8 @@ private final class KeywordChip: NSView {
     }
 }
 
-/// The rows under the field, one per matched **Manifest**. Flipped, so a row's y is its distance
-/// from the field rather than from the bottom of a panel whose height changes with every keystroke.
+/// Flipped, so a row's y is its distance from the field, not from the bottom of a panel whose height
+/// changes with every keystroke.
 private final class ListView: NSView {
     private let rows: [RowView]
 
@@ -842,15 +807,13 @@ private final class RowView: NSView {
     init(frame: NSRect, leading: CGFloat, margin: CGFloat) {
         super.init(frame: frame)
 
-        // `labelColor` for the name, not the palette — see `Palette`.
         name.font = .systemFont(ofSize: 15)
         name.textColor = .labelColor
         keyword.font = .monospacedSystemFont(ofSize: 13, weight: .regular)
         keyword.textColor = Palette.aside
         keyword.alignment = .right
         name.lineBreakMode = .byTruncatingTail
-        // From the *head*, unlike the name: the canonical **Keyword** is last in the column and is
-        // the one that must survive a row too narrow for all of them.
+        // From the head: the canonical **Keyword** is last and must survive truncation.
         keyword.lineBreakMode = .byTruncatingHead
         for label in [name, keyword] { addSubview(label) }
 
@@ -863,8 +826,7 @@ private final class RowView: NSView {
             in: frame.height
         )
 
-        // The row and not its two labels: a row read out as "Youtube" and then "yt, youtube" is two
-        // things where there is one, and the selection is a property of the row.
+        // The row, not its two labels: the selection is a property of the row.
         setAccessibilityElement(true)
         setAccessibilityRole(.row)
     }
@@ -907,8 +869,8 @@ private final class RowView: NSView {
     }
 }
 
-/// Give a label a frame exactly one line of its own font tall, and centre that frame. An unbezeled
-/// `NSTextField` draws its text at the *top* of its frame, so a taller frame puts the text high.
+/// One line of the label's own font tall: an unbezeled `NSTextField` draws its text at the top of
+/// its frame.
 private func centre(_ field: NSTextField, x: CGFloat, width: CGFloat, in height: CGFloat) {
     let line = (field.font?.ascender ?? 0) - (field.font?.descender ?? 0)
     field.frame = NSRect(
@@ -919,19 +881,15 @@ private func centre(_ field: NSTextField, x: CGFloat, width: CGFloat, in height:
     )
 }
 
-/// The cream over the blur and the outline around it, resolved against whichever appearance is
-/// current at the moment of drawing. Both fills go *over* the material rather than replacing it:
-/// `.hudWindow` is what makes the bar sit in front of a desktop instead of on top of it.
 private final class Wash: NSView {
     override func draw(_ dirtyRect: NSRect) {
-        // Inset by half the stroke, so the outline lands inside the panel instead of being clipped
-        // in half by the corner radius it is tracing.
+        // Inset by half the stroke, so the corner radius does not clip the outline.
         let outline = NSBezierPath(
             roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5),
             xRadius: 15.5,
             yRadius: 15.5
         )
-        // Backing first, then the cream over it: the first decides how dark the bar is.
+        // Backing first: it decides how dark the bar is.
         Palette.backing.setFill()
         outline.fill()
         Palette.wash.setFill()
@@ -945,8 +903,7 @@ private final class Wash: NSView {
 /// A borderless panel that can still take the keyboard: `NSWindow.canBecomeKey` is false without a
 /// titlebar.
 private final class KeyablePanel: NSPanel {
-    /// What Escape does. Held on the window because the field editor passes `cancelOperation:` up
-    /// the responder chain when it has nothing of its own to cancel.
+    /// Escape: the field editor passes `cancelOperation:` up the responder chain.
     var cancel: (() -> Void)?
 
     override var canBecomeKey: Bool { true }

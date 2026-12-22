@@ -6,17 +6,11 @@ struct Builder {
     let toolchain: Toolchain
     let home: URL
 
-    /// A change to the *contents* of any one of these invalidates every **Artefact**. Vendoring a
-    /// byte-identical file over one, which `install.sh` does on every install, does not.
+    /// A change to the contents of any one of these invalidates every **Artefact**.
     static let sharedModules = ["starkit.gleam", "entry.gleam", "registry.gleam"]
 
-    /// F14's sibling, for the compiler rather than for a **Script**. A build is spawned from the
-    /// **Watcher**'s queue and from the ↩ path, and neither has anywhere to put a wait that never
-    /// ends: the bar would spin for as long as the machine stayed on, and every later save would
-    /// queue up behind it.
-    ///
-    /// Two minutes rather than the five seconds a run gets, because the slowest legitimate build is
-    /// the one behind a seeded home, which resolves the dependency tree over the network.
+    /// Two minutes: the slowest legitimate build is behind a seeded home, which resolves the
+    /// dependency tree over the network.
     static let deadline: DispatchTimeInterval = .seconds(120)
 
     func build() throws(Refusal) {
@@ -25,15 +19,12 @@ struct Builder {
         process.arguments = ["build"]
         process.currentDirectoryURL = home
 
-        // One pipe for both streams: Gleam writes progress to stdout and diagnostics to stderr, and
-        // interleaving them is what makes a compile error read as one message.
+        // One pipe for both streams, so progress and diagnostics interleave as one message.
         let output = Pipe()
         process.standardOutput = output
         process.standardError = output
 
-        // Not `waitUntilExit()`. Measured at T1.4: it costs 63–68 ms however quickly the child
-        // exits, even when the pipe has already reached EOF — it is a polling loop, and the overhead
-        // alone exceeds F4's 40 ms budget. `terminationHandler` fires on notification and is free.
+        // Not `waitUntilExit()`: it polls, and costs 63–68 ms however quickly the child exits.
         let exited = DispatchSemaphore(value: 0)
         process.terminationHandler = { _ in exited.signal() }
 
@@ -66,11 +57,8 @@ struct Builder {
         }
     }
 
-    /// Call only after `build()` returns without **Refusing**: at that instant every **Artefact** on
-    /// disk matches the source beside it, and this records *which* source that was.
-    ///
-    /// A failure to write is deliberately not a **Refusal** — it costs only that the next failed
-    /// build over-refuses, which is the safe direction, and the next successful build fixes it.
+    /// Call only after `build()` succeeds. A failed write is not a **Refusal**: the next failed
+    /// build over-refuses, and the next successful one repairs it.
     func remember() {
         var built: [String: String] = [:]
         for name in Self.sharedModules {
@@ -84,12 +72,10 @@ struct Builder {
         try? data.write(to: record)
     }
 
-    /// Bring the **Artefact** up to date, and **Refuse** only when it is *this* **Script**'s problem
-    /// — see [ADR 0002](../../docs/adr/0002-one-project-with-per-script-staleness.md).
+    /// **Refuses** only when the failure is this **Script**'s: see
+    /// [ADR 0002](../../docs/adr/0002-one-project-with-per-script-staleness.md).
     func ensureCurrent(_ keyword: String) throws(Refusal) {
-        // Held rather than thrown: a project that does not compile is only *this* **Script**'s
-        // problem if this **Script** changed since the project last compiled, and that question has
-        // not been asked yet.
+        // Held, not thrown: a failed build is this **Script**'s problem only if it is **Stale**.
         var failed: Refusal?
         do {
             try build()
@@ -108,9 +94,8 @@ struct Builder {
 
         throw Refusal(
             "Starkit cannot run \"\(keyword)\": \(why).",
-            // With no compile error the build succeeded and the **Artefact** is still not where
-            // Starkit looks — a layout Gleam never promised to keep (DESIGN.md §9) — so name the
-            // path rather than report this as a missing **Script**.
+            // No compile error and still no **Artefact**: Gleam moved its build layout
+            // (DESIGN.md §9).
             detail: failed?.detail ?? "Expected it at \(artefact(of: keyword).path)."
         )
     }
@@ -133,8 +118,7 @@ struct Builder {
         )
     }
 
-    /// Gleam's build layout, mirroring `src/`. Not a documented interface, and the single reference to
-    /// it on the Swift side.
+    /// Gleam's build layout: not a documented interface.
     func artefact(of keyword: String) -> URL {
         home.appending(path: "build/dev/javascript/starkit/scripts/\(keyword).mjs")
     }
@@ -143,16 +127,14 @@ struct Builder {
         home.appending(path: "src/scripts/\(keyword).gleam")
     }
 
-    /// Starkit's own bookkeeping, beside `manifests.json` rather than inside Gleam's `build/`, so
-    /// that `gleam clean` and Gleam's own layout have nothing to do with it.
+    /// Beside `manifests.json`, outside Gleam's `build/`, so `gleam clean` leaves it alone.
     private var record: URL { home.appending(path: "built.json") }
 
     private func remembered() -> [String: String] {
         guard let data = try? Data(contentsOf: record),
             let built = try? JSONSerialization.jsonObject(with: data) as? [String: String]
         else {
-            // Fails closed: every hash then compares against `nil` and every **Script** is
-            // **Stale**. The alternative is running an **Artefact** that might not match its source.
+            // Fails closed: every **Script** is then **Stale**.
             return [:]
         }
         return built
@@ -166,8 +148,6 @@ struct Builder {
             .map { String($0.dropLast(".gleam".count)) }
     }
 
-    /// SHA-256 of the bytes, or `nil` when there is no file to read. A hash and not an mtime because
-    /// it is the same question Gleam asks of the same file — see `Staleness`.
     private func hash(_ url: URL) -> String? {
         guard let data = try? Data(contentsOf: url) else { return nil }
         return SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined()

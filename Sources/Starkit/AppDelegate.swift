@@ -14,9 +14,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private let focus = Focus()
 
-    /// The chord and the bar first, then everything they will eventually need: resolving the
-    /// **Toolchain** costs 510 ms on this thread and nothing else runs while it does, so registering
-    /// after it would leave ⌃⌘K dead for half a second after every login.
+    /// The chord and the bar before `prepare()`: resolving the **Toolchain** blocks this thread for
+    /// about half a second.
     func applicationDidFinishLaunching(_ notification: Notification) {
         status = MenuBarStatus()
         allowEditing()
@@ -42,17 +41,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             let names = files.map(\.lastPathComponent).joined(separator: " and ")
             return "Delete “\(manifest.name)”? ⌃D again moves \(names) to the Trash. Escape keeps it."
         }
-        // Before `prepare`, because after this line nobody is waiting: the chord is taken and the
-        // bar is built.
         ContextGatherer.warm()
         prepare()
     }
 
-    /// A main menu nobody will ever see, so that ⌘V works in the bar.
-    ///
-    /// AppKit dispatches ⌘V as a menu key equivalent, not as a key the field handles, so with no main
-    /// menu ⌘V, ⌘C, ⌘X, ⌘A and ⌘Z are all dead in the one field Starkit has. An `LSUIElement`
-    /// application never draws a menu bar, so this adds nothing to the screen.
+    /// AppKit dispatches ⌘V, ⌘C, ⌘X, ⌘A and ⌘Z as menu key equivalents, so the bar's field only gets
+    /// them if a main menu exists. An `LSUIElement` application never draws it.
     private func allowEditing() {
         let editing = NSMenu()
         editing.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
@@ -74,13 +68,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.mainMenu = main
     }
 
-    /// Take ⌃⌘K, or go red saying it could not be taken. Registering says nothing about whether the
-    /// chord will ever arrive — another application's event tap can eat it upstream and macOS reports
-    /// that to no one.
     private func listen() {
         hotKey = HotKey { [weak self] in
-            // Safe to reach the panel even though it is built after the chord is registered: Carbon
-            // dispatches on the run loop, which is not turning until this method has returned.
+            // `panel` is built after this registers, safely: Carbon dispatches on the run loop, which
+            // is not turning until `applicationDidFinishLaunching` returns.
             self?.panel.toggle()
         }
         do {
@@ -91,11 +82,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Say a **Refusal** in both places it belongs: the menu bar item, which holds one sentence, and
-    /// the log, which also gets whatever came with it.
-    ///
-    /// - Parameter concern: which **Concern** this replaces. They are kept apart because they fail
-    ///   independently, so writing one must never erase another.
     private func note(_ refusal: Refusal, as concern: MenuBarStatus.Concern) {
         status.set(refusal.reason, for: concern)
         report(refusal.reason)
@@ -104,7 +90,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func prepare() {
         let home = Toolchain.home
-        // Before the Catalogue is read, because on a first launch there is no home to read one from.
+        // Before the Catalogue is read: on a first launch there is no home to read one from.
         let patient = setUpHome(home)
         let cached = Catalogue(home: home).cached()
         panel.catalogue = cached
@@ -116,16 +102,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             report("Toolchain: bun \(toolchain.bun.path), gleam \(toolchain.gleam.path)")
 
             if patient {
-                // Off this thread, and only when the seeding above changed something: a build behind a
-                // seeded or upgraded home may resolve the dependency tree, and blocking the main actor
-                // through it would leave the menu bar item present and the bar dead.
+                // Off the main actor: a build behind a seeded or upgraded home may resolve the
+                // dependency tree.
                 patientBuild(toolchain: toolchain, home: home, listing: cached)
                 return
             }
 
             settle(Self.rebuild(toolchain: toolchain, home: home), listing: cached)
-            // Only once the **Toolchain** resolved: every step a save leads to needs `gleam` and
-            // `bun`, so watching without them would report the same **Refusal** on every keystroke.
             watch(home: home, using: toolchain)
         } catch {
             note(error, as: .scripts)
@@ -135,23 +118,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Whether this bundle is one somebody installed, rather than one somebody just built.
-    /// `/Applications` is where both paths put it: `install.sh` dittos it there, and a **Cask** links
-    /// it there.
     private static var isInstalled: Bool {
         Bundle.main.bundleURL.standardizedFileURL.path.hasPrefix("/Applications/")
     }
 
-    /// Bring `$STARKIT_HOME` up to what this bundle carries, and say whether the build after it can
-    /// be slow.
-    ///
-    /// Every launch, exactly as `install.sh` does on every run: **Shelf**-owned files are replaced
-    /// whenever they differ, and a **Cask** has no install script, so a launch that only seeded
-    /// *absent* homes would leave every upgraded `starkit.gleam` unapplied.
-    ///
-    /// The **Shelf**'s own half being absent is what "empty" means rather than a marker file — a home
-    /// someone deleted `src/starkit.gleam` out of needs the same first-launch treatment as one that
-    /// never existed.
+    /// Returns whether the build that follows may be slow. Runs on every launch: a **Cask** has no
+    /// install script, so this is what applies an upgraded seed.
     private func setUpHome(_ home: URL) -> Bool {
         let vocabulary = home.appending(path: "src/starkit.gleam")
         let wasEmpty = !FileManager.default.fileExists(atPath: vocabulary.path)
@@ -162,18 +134,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 report("\(wasEmpty ? "Set up" : "Upgraded") \(home.path): \(summary.line)")
             }
 
-            // True for an upgrade as well as an empty home: a vendored `gleam.toml` resolves the
-            // dependency tree just as a first one does.
+            // A vendored `gleam.toml` resolves the dependency tree just as a first one does.
             let patient = wasEmpty || summary.vendored > 0
 
             guard wasEmpty else { return patient }
 
-            // Asked for once, on the launch that found nothing: asking on every launch would overrule
-            // someone who had just turned Start at Login off from the menu.
-            //
-            // Only from an installed bundle: `SMAppService` registers whichever bundle the calling
-            // executable sits in, keyed by bundle identifier, so a copy in `build/` would take the
-            // registration away from the installed one.
+            // Only on the first launch: asking every time would overrule someone who turned Start at
+            // Login off. Only from an installed bundle: `SMAppService` registers the calling bundle
+            // by identifier, so a copy in `build/` would take the registration from the installed
+            // one.
             if Self.isInstalled {
                 LoginItem.set(true)
             } else {
@@ -192,29 +161,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
         Task.detached { [weak self] in
             let outcome = Self.rebuild(toolchain: toolchain, home: home)
-            // Resolved here rather than inside the hop: a weak `self` captured by the inner closure
-            // is a var two closures share, which Swift 6 reads as a data race and refuses.
+            // Resolved before the hop: a weak `self` captured by the inner closure is a var two
+            // closures share, which Swift 6 refuses as a data race.
             guard let self else { return }
             await MainActor.run {
                 self.settle(outcome, listing: cached)
-                // Only once the Scripts are real: watching before this would report the same Refusal
-                // for every file the first build writes.
+                // After the build: watching earlier would fire for every file the first build
+                // writes.
                 self.watch(home: home, using: toolchain)
             }
         }
     }
 
-    /// What a launch and a save both do: make the **Artefacts** match the source, and write down what
-    /// the bar may list.
-    ///
     /// `nonisolated` so the watcher's queue can run it without a hop.
     private nonisolated static func rebuild(
         toolchain: Toolchain,
         home: URL
     ) -> Result<[Manifest], Refusal> {
         do throws(Refusal) {
-            // The registry first: a **Script** that has just appeared is not in it yet, and the build
-            // compiles what the registry imports.
+            // The registry first: the build compiles what the registry imports.
             if try Watcher.regenerate(home: home) {
                 report("registry.gleam rewritten.")
             }
@@ -247,12 +212,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private func watch(home: URL, using toolchain: Toolchain) {
         let stream = Watcher.Stream { [weak self] in
             let started = CFAbsoluteTimeGetCurrent()
-            // Already off the main thread — the stream's own queue — because `gleam build` and the
-            // `bun` spawn both block.
-            //
-            // Writing `registry.gleam` is itself a change inside the watched tree, so adding or removing
-            // a **Script** costs one extra pass. It terminates because the second pass finds the file
-            // already correct and writes nothing.
+            // Rewriting `registry.gleam` is itself a change in the watched tree, so adding or removing
+            // a **Script** costs a second pass, which finds the file correct and writes nothing.
             let outcome = Self.rebuild(toolchain: toolchain, home: home)
             let elapsed = (CFAbsoluteTimeGetCurrent() - started) * 1000
 
@@ -260,7 +221,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 MainActor.assumeIsolated {
                     guard let self else { return }
                     report(String(format: "Saved — rebuilt in %.1f ms", elapsed))
-                    // Read here rather than captured: it is whatever the bar is listing *now*.
+                    // Read here, not captured: whatever the bar is listing now.
                     self.settle(outcome, listing: self.panel.catalogue)
                 }
             }
@@ -271,14 +232,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             watcher = stream
             report("Watching \(home.appending(path: "src").path).")
         } catch {
-            // Not `.scripts`: overwriting that **Concern** would hide a real compile error behind a
-            // watcher problem.
             note(error, as: .watcher)
         }
     }
 
-    /// ↩ on `Create "<keyword>"` — C11 writes the file, and nothing here makes it real: C6 is
-    /// watching `src/`, so the file appearing *is* the **Script** appearing.
     private func scaffold(_ keyword: String) {
         do throws(Refusal) {
             let file = try Scaffolder(home: Toolchain.home).create(keyword)
@@ -309,14 +266,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// ↩ in the bar: bring the **Artefact** up to date, run it, and perform what it decided.
-    ///
-    /// Must stay off the main thread: a single **Open** blocks until the launch is under way — up to
-    /// several seconds for a cold Electron application — and `gleam build` and the `bun` spawn block
-    /// too.
-    ///
-    /// Everything returning to the main thread is tagged with the run it was started for, so a bar
-    /// **Dismissed** in the meantime lets the run finish unheard.
+    /// The work must stay off the main thread: an **Open** blocks until the launch is under way, and
+    /// `gleam build` and the `bun` spawn block too. Everything coming back carries `run`, so a bar
+    /// **Dismissed** in the meantime ignores it.
     private func perform(_ manifest: Manifest, input: String, started run: Int) {
         guard let toolchain, let builder else {
             let reason = "Cannot run \"\(manifest.keyword)\": the Toolchain never resolved."
@@ -325,12 +277,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        // Read here, not inside the run: this is the last moment the answer is still about the bar
-        // that was just **Dismissed**.
+        // Read before the hop: later it no longer describes the bar that was just **Dismissed**.
         let previous = focus.previous
 
-        // On this thread for the same reason, plus one: `NSWorkspace`'s list is AppKit's own and the
-        // main actor is where AppKit is read.
+        // On the main actor: `NSWorkspace`'s list is AppKit's.
         let payload: Payload
         do throws(Refusal) {
             payload = try ContextGatherer()

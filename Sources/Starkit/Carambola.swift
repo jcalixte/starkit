@@ -1,12 +1,10 @@
 import AppKit
 
-/// The star fruit, drawn rather than loaded. The shape is Tabler's `carambola` (MIT).
-///
-/// Transcribed as a path because `NSImage` cannot read an SVG unless it comes out of a compiled
-/// asset catalog, and this bundle is assembled by hand in `build.sh` with no `actool` step.
+/// The shape is Tabler's `carambola` (MIT). Transcribed as a path: `NSImage` reads an SVG only out
+/// of a compiled asset catalog, and `build.sh` has no `actool` step.
 enum Carambola {
-    /// 18pt inside a 24pt bar: the outline fills about four fifths of its own box, which puts the
-    /// drawn glyph at roughly the height of the system symbols beside it.
+    /// 18pt: the outline fills about four fifths of its box, which matches the height of the system
+    /// symbols beside it.
     static func template(accessibilityDescription: String) -> NSImage {
         let image = image(box: 18, colour: .black)
         image.isTemplate = true
@@ -14,11 +12,11 @@ enum Carambola {
         return image
     }
 
-    /// `NSImage(size:flipped:drawingHandler:)` rather than `lockFocus`, so the glyph is redrawn at
-    /// whatever backing scale the screen it lands on has.
+    /// `NSImage(size:flipped:drawingHandler:)`, not `lockFocus`, so the glyph is redrawn at the
+    /// backing scale of the screen it lands on.
     static func image(box: CGFloat, colour: NSColor) -> NSImage {
-        // Tabler strokes at 2 units in a 24-unit box. Thinned to 1.6, which matches the weight of
-        // the menu bar's own glyphs — at 2 the fruit reads as bolder than everything around it.
+        // Tabler strokes at 2 units in a 24-unit box; 1.6 matches the weight of the menu bar's own
+        // glyphs.
         let pen = box * 1.6 / 24
         let glyph = centred(path(in: box, pen: pen), in: box)
         return NSImage(size: NSSize(width: box, height: box), flipped: false) { _ in
@@ -28,11 +26,6 @@ enum Carambola {
         }
     }
 
-    /// The same fruit as solid ink, filling its box edge to edge — there is no stroke to leave room
-    /// for, so `pen` is zero.
-    ///
-    /// This exists for the app icon, which has to survive the 16 pixels Finder's list view asks for:
-    /// at that size an outline is a bruise, and a filled shape is still a star.
     static func fill(box: CGFloat, colour: NSColor) -> NSImage {
         let glyph = centred(path(in: box, pen: 0), in: box)
         return NSImage(size: NSSize(width: box, height: box), flipped: false) { _ in
@@ -42,8 +35,8 @@ enum Carambola {
         }
     }
 
-    /// Centre the outline on its own ink rather than on the box it was authored in: Tabler's fruit
-    /// sits low and slightly left inside its 24-unit box.
+    /// Centred on its ink, not on its box: Tabler's fruit sits low and slightly left inside its
+    /// 24-unit box.
     private static func centred(_ path: NSBezierPath, in box: CGFloat) -> NSBezierPath {
         let ink = path.bounds
         path.transform(
@@ -55,11 +48,9 @@ enum Carambola {
         return path
     }
 
-    /// Tabler's path data, verbatim in structure.
-    ///
-    /// `NSBezierPath` gained a quadratic curve only in macOS 14, so each is widened to the cubic it
-    /// is equal to — control points two thirds of the way from each end towards the quadratic's
-    /// single control point. Exact, not an approximation.
+    /// Tabler's path data. `NSBezierPath` has no quadratic curve before macOS 14, so each becomes the
+    /// cubic it is equal to: control points two thirds of the way from each end towards the
+    /// quadratic's control point.
     private static func path(in box: CGFloat, pen: CGFloat) -> NSBezierPath {
         let path = NSBezierPath()
         var cursor = CGPoint(x: 17.286, y: 21.09)
@@ -98,9 +89,8 @@ enum Carambola {
         curve(2.23, 6.802, -0.497, 6.8)
         path.close()
 
-        // SVG counts y downwards, AppKit upwards. Flip, then fit the 24-unit box into `box` with
-        // half a pen width spare on each side — a stroke centred on the outline would otherwise
-        // clip at the five points.
+        // SVG counts y downwards, AppKit upwards. Half a pen width is spared on each side so the
+        // stroke does not clip at the five points.
         var fit = AffineTransform(translationByX: pen / 2, byY: pen / 2)
         var flip = AffineTransform(scaleByX: (box - pen) / 24, byY: -(box - pen) / 24)
         flip.translate(x: 0, y: -24)

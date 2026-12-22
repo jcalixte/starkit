@@ -1,26 +1,20 @@
 import AppKit
 import StarkitCore
 
-/// Starkit's icon in Finder, drawn rather than stored, from the same `Carambola` path as the bar's
-/// mark. Written as an `.iconset` of PNGs because `iconutil` is the only thing that writes `.icns`,
-/// and it reads a directory of PNGs named its way.
+/// Written as an `.iconset` of PNGs: `iconutil`, the only thing that writes `.icns`, reads a
+/// directory of PNGs named its way.
 enum AppIcon {
     /// Apple's icon grid: an 824-wide plate inside a 1024 canvas, cornered at 185.4. The margin is
-    /// not spare room — it is where macOS expects the icon's shadow to go, so an icon drawn edge to
-    /// edge reads a tenth larger than everything beside it.
+    /// where macOS puts the icon's shadow.
     private static let plate: CGFloat = 824 / 1024
     private static let corner: CGFloat = 185.4 / 824
 
-    /// The fruit on the plate, filled rather than outlined and a little larger than the 20-on-30 the
-    /// bar's mark uses.
-    ///
-    /// The smallest size decides both: Finder's list view asks for 16 pixels, where the mark's stroke
-    /// renders as a bruise and solid ink is still recognisably a star.
+    /// Share of the plate the fruit fills. Filled, not stroked: at Finder's 16 pixels a stroke
+    /// smears.
     private static let fruit: CGFloat = 0.74
 
-    /// What `iconutil` demands, under the names it demands them under. Two pairs come out identical
-    /// (`16x16@2x` and `32x32`, `256x256@2x` and `512x512`); both files are written, because
-    /// `iconutil` fails on an incomplete set rather than inferring the one it was not given.
+    /// The names `iconutil` demands. Two pairs are pixel-identical (`16x16@2x` and `32x32`,
+    /// `256x256@2x` and `512x512`); both are written, because `iconutil` fails on an incomplete set.
     private static let sizes: [(name: String, pixels: Int)] = [
         ("icon_16x16.png", 16),
         ("icon_16x16@2x.png", 32),
@@ -54,9 +48,8 @@ enum AppIcon {
         return directory
     }
 
-    /// One PNG, `pixels` on a side. sRGB is named rather than left to the device, for the reason
-    /// `Palette` gives its hexes in sRGB: a bitmap tagged with the drawing Mac's display space would
-    /// put a different periwinkle in the file depending on which Mac ran the build.
+    /// sRGB is named explicitly: the display's own space would change the colours with the Mac that
+    /// ran the build.
     private static func png(pixels: Int) -> Data? {
         guard
             let space = CGColorSpace(name: CGColorSpace.sRGB),
@@ -80,8 +73,7 @@ enum AppIcon {
         return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
     }
 
-    /// The plate, then the fruit on it, into whichever context is current. A circular corner, not the
-    /// continuous one the bar's chip has: AppKit exposes that curve on `CALayer` only.
+    /// A circular corner, not a continuous one: AppKit exposes that curve on `CALayer` only.
     private static func draw(box: CGFloat) {
         let side = box * plate
         let radius = side * corner

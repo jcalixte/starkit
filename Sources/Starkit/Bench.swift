@@ -1,16 +1,13 @@
 import Foundation
 import StarkitCore
 
-/// `Starkit run <keyword> --bench[=N]` — the actuals behind [DESIGN.md](../../DESIGN.md) §8,
-/// measured on the machine in front of you rather than asserted in CI.
-///
-/// Performs no **Effects**: twenty iterations of `work` would otherwise open eighty applications.
+/// `Starkit run <keyword> --bench[=N]`: measures the budgets in [DESIGN.md](../../DESIGN.md) §8.
+/// Performs no **Effects**.
 func bench(keyword: String, input: String, samples: Int) -> Int32 {
     let home = Toolchain.home
     print("\(samples) samples, \"\(keyword)\" against \(home.path). No Effects are performed.")
 
-    // Capped where a sample costs a login-shell spawn that reads the whole profile: five is enough
-    // for a median, and twenty would take ten seconds to answer about something per-launch.
+    // Capped: each of these samples spawns a login shell that reads the whole profile.
     let launchSamples = min(samples, 5)
 
     var resolving = Clock("C12 resolve", "in F9's 3 s")
@@ -24,7 +21,6 @@ func bench(keyword: String, input: String, samples: Int) -> Int32 {
     var lastRefusal: Refusal?
 
     do throws(Refusal) {
-        // The first outside the loop rather than an optional inside it: one sample is always taken.
         var start = CFAbsoluteTimeGetCurrent()
         var toolchain = try Toolchain.resolve(home: home)
         resolving.sample(since: start)
@@ -37,8 +33,6 @@ func bench(keyword: String, input: String, samples: Int) -> Int32 {
         let builder = Builder(toolchain: toolchain, home: home)
         let runner = Runner(toolchain: toolchain, home: home)
 
-        // Both clocks per iteration, so the two builds are the same age. `build` is the row §8 names;
-        // `ensureCurrent` is that plus `remember` and the SHA-256 of every shared module.
         for _ in 0..<samples {
             start = CFAbsoluteTimeGetCurrent()
             try builder.build()
@@ -55,7 +49,6 @@ func bench(keyword: String, input: String, samples: Int) -> Int32 {
             describing.sample(since: start)
         }
 
-        // Read once outside the clock: this is the declaration, not the gathering.
         let needs = try Catalogue(home: home).manifest(for: keyword, using: runner)?.needs ?? []
         if needs.isEmpty {
             print(
@@ -70,8 +63,7 @@ func bench(keyword: String, input: String, samples: Int) -> Int32 {
                 .payload(input: input, keyword: keyword, needs: needs)
             gathering.sample(since: start)
 
-            // A **Refusal** is timed like anything else and the loop goes on: for a **Script** that
-            // hangs the **Refusal** *is* F14's measurement.
+            // A **Refusal** is timed too: for a **Script** that hangs, it is the measurement.
             start = CFAbsoluteTimeGetCurrent()
             do throws(Refusal) {
                 _ = try runner.run(keyword: keyword, payload: payload)
@@ -97,8 +89,7 @@ func bench(keyword: String, input: String, samples: Int) -> Int32 {
     print("")
     print("↩ path (F4 + staleness, F6, F5): \(Clock.milliseconds(path))")
 
-    // On stdout with the table, not through `report`: on stderr it would arrive out of order, since
-    // that stream is not buffered and this one is.
+    // `print`, not `report`: stderr is unbuffered and would arrive ahead of the table.
     if let lastRefusal {
         print("")
         print("\(refusals) of \(samples) runs Refused, the last of them:")
@@ -108,10 +99,7 @@ func bench(keyword: String, input: String, samples: Int) -> Int32 {
     return 0
 }
 
-/// One row of §8 and the samples taken for it.
-///
-/// The first sample is kept apart rather than averaged in: cold and warm are different numbers
-/// everywhere in this system, and a median that hides the first sample would report neither.
+/// The first sample is kept apart: cold and warm are different numbers.
 private struct Clock {
     let function: String
     let budget: String
@@ -123,22 +111,18 @@ private struct Clock {
         self.budget = budget
     }
 
-    /// Called after the work whether it returned or **Refused**: a run killed at its deadline took
-    /// the time it took.
     mutating func sample(since start: CFAbsoluteTime) {
         let milliseconds = (CFAbsoluteTimeGetCurrent() - start) * 1000
         if cold == nil { cold = milliseconds } else { warm.append(milliseconds) }
     }
 
-    /// `nil` only when a single sample was asked for, where the cold one is all there is.
     var median: Double? {
         let sorted = warm.sorted()
         guard !sorted.isEmpty else { return cold }
         return sorted[(sorted.count - 1) / 2]
     }
 
-    /// Nearest-rank, so the figure is always one that was actually measured rather than interpolated
-    /// between two that were.
+    /// Nearest-rank: always a figure that was measured, never one interpolated between two.
     private var p90: Double? {
         let sorted = warm.sorted()
         guard !sorted.isEmpty else { return nil }
@@ -155,8 +139,7 @@ private struct Clock {
             + cells.map { $0.leftPadded(to: 10) }.joined()
     }
 
-    /// Three decimals under a millisecond, because F6's warm number is 0.006–0.016 ms and one decimal
-    /// would print it as nothing at all.
+    /// Three decimals under a millisecond: a warm gather takes 0.006–0.016 ms.
     static func milliseconds(_ value: Double?) -> String {
         guard let value else { return "—" }
         return String(format: value < 1 ? "%.3f" : "%.1f", value)

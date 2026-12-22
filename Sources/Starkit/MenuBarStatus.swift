@@ -1,32 +1,21 @@
 import AppKit
 
-/// The menu bar item — the only ambient signal Starkit emits.
-///
-/// The broken state is a different *symbol*, never merely a tint: a red-tinted version of the same
-/// glyph is invisible at menu bar size and in a light menu bar.
+/// The broken state is a different symbol, never a tint: a red tint of the same glyph is invisible
+/// at menu bar size and in a light menu bar.
 @MainActor
 final class MenuBarStatus: NSObject, NSMenuDelegate {
-    /// Kept apart rather than collapsed into a single reason, because they fail independently and at
-    /// the same moment — whichever was written second would otherwise erase the first.
-    ///
-    /// `CaseIterable` so the menu is ordered by declaration and not by whatever a dictionary says.
+    /// `CaseIterable` so the menu is ordered by declaration.
     enum Concern: CaseIterable {
-        /// C3 could not take ⌃⌘K, so nothing can summon the bar.
         case hotKey
-        /// C12 or C5 gave way, so a **Script** will fail when it is reached for.
         case scripts
-        /// C6 is not watching, so a **Script** saved in Zed will not become real on its own.
         case watcher
-        /// A **Script** the person ran **Refused**. Cleared by the next run that works.
         case run
     }
 
     private let item: NSStatusItem
     private var problems: [Concern: String] = [:]
 
-    /// One menu for the life of the process, refilled rather than replaced. Replacing it is what the
-    /// first version did, and it cannot be done while the menu is on screen — which is exactly when
-    /// C9's state has to be read (`menuNeedsUpdate`).
+    /// One menu, refilled and never replaced: a menu cannot be replaced while it is on screen.
     private let menu = NSMenu()
 
     override init() {
@@ -56,15 +45,12 @@ final class MenuBarStatus: NSObject, NSMenuDelegate {
         item.button?.toolTip = description
     }
 
-    /// The menu is built when it opens and at no other time: **Start at Login** is a line about
-    /// something this process does not own — System Settings, or another process, can turn it off
-    /// without telling anyone — so building it on a state change would show a stale answer.
+    /// Built when it opens: Start at Login can be turned off elsewhere without this process being
+    /// told.
     func menuNeedsUpdate(_ menu: NSMenu) {
         fill()
     }
 
-    /// Filled from scratch rather than mutated, so the reason shown can never be a stale copy of a
-    /// problem that has since been fixed.
     private func fill() {
         menu.removeAllItems()
         for reason in reasons {

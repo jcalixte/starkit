@@ -16,8 +16,6 @@ struct Effector {
         self.notify = notify
     }
 
-    /// Stops at the first **Effect** it cannot perform, leaving the ones before it done: everything
-    /// after a failed **Effect** was decided on the assumption that it happened.
     func perform(_ effects: [Effect]) throws(Refusal) {
         for effect in effects {
             switch effect {
@@ -32,28 +30,16 @@ struct Effector {
         }
     }
 
-    /// Where AppKit is read, from wherever this was called.
-    ///
-    /// **Effects** are performed off the main thread — an **Open** blocks until a launch is under way
-    /// — but `NSWorkspace` and `NSRunningApplication` are AppKit's, and C8 gathers its **Context** on
-    /// the main actor for exactly that reason. This is the same rule, applied on the way out.
-    ///
-    /// Inline when this already *is* the main thread: the terminal path performs its **Effects**
-    /// there, and a hop would be the thread waiting on itself.
-    ///
-    /// Not `MainActor.assumeIsolated`, whose result must be `Sendable`: an `NSRunningApplication` is
-    /// not, and reading the list is most of what this exists for.
+    /// AppKit is read on the main thread. Inline when already there: a hop would be the thread
+    /// waiting on itself. Not `MainActor.assumeIsolated`, whose result must be `Sendable`:
+    /// `NSRunningApplication` is not.
     private func onMain<T>(_ read: () -> T) -> T {
         if Thread.isMainThread { return read() }
         return DispatchQueue.main.sync(execute: read)
     }
 
-    /// Bring an application to the front, launching it if it is not running.
-    ///
-    /// `fullPath(forApplication:)` is deprecated and kept deliberately: the replacement Apple names in
-    /// the warning, `urlForApplication(withBundleIdentifier:)`, answers a different question —
-    /// **Open** carries the name a person reads in the Finder, and this is LaunchServices' own
-    /// case-insensitive answer to it, wherever the application is installed.
+    /// `fullPath(forApplication:)` is deprecated and kept: its replacement takes a bundle
+    /// identifier, and **Open** carries the name shown in the Finder.
     private func open(_ app: String) throws(Refusal) {
         guard let path = onMain({ NSWorkspace.shared.fullPath(forApplication: app) }) else {
             throw Refusal(
@@ -66,11 +52,8 @@ struct Effector {
         }
     }
 
-    /// Hand a URL to LaunchServices, which gives it to whatever registered the scheme.
-    ///
-    /// `URL(string:)` accepts almost anything, including a bare `Slack`, which would then open in a
-    /// browser as a relative path and look like an **Open** that went wrong. Requiring a scheme makes
-    /// that a **Refusal** instead.
+    /// A scheme is required: `URL(string:)` accepts a bare `Slack`, which would open in a browser as
+    /// a relative path.
     private func browse(_ url: String) throws(Refusal) {
         guard let target = URL(string: url), target.scheme != nil else {
             throw Refusal(
@@ -90,17 +73,10 @@ struct Effector {
         report("   Browse — \(url)")
     }
 
-    /// End an application without asking it, and without letting it ask you.
+    /// `forceTerminate`, never `terminate()`: no save dialog, no refusal, no Accessibility grant.
     ///
-    /// `forceTerminate`, never `terminate()`: no save dialog and no chance for the application to
-    /// refuse, and it needs no Accessibility grant.
-    ///
-    /// Nothing running by that name is done, not refused — one that quit between the gather and here
-    /// has satisfied the **Kill**.
-    ///
-    /// Matched twice: `localizedName` is the name in the machine's language, so on a French system
-    /// Calculator runs as Calculatrice and `Kill("Calculator")` matched nothing. Comparing bundle URLs
-    /// as well closes that seam; the name match stays because it needs nothing from disk.
+    /// Matched by bundle URL as well as by name: `localizedName` is in the machine's language, so
+    /// the English name alone may match nothing.
     private func kill(_ app: String) throws(Refusal) {
         let targets = onMain { () -> [NSRunningApplication] in
             let bundle = NSWorkspace.shared.fullPath(forApplication: app)
@@ -111,12 +87,8 @@ struct Effector {
             }
         }
 
-        // The third lock, and the only one that holds for every **Script**: `clean.gleam` and C8 both
-        // guard names arriving from a **Context**, but any **Script** can write the word itself.
-        //
-        // Both names Starkit goes by: the application's when it is the bundle in the menu bar, and the
-        // process's on the terminal path, where the binary has no bundle. Neither is hard-coded — a
-        // guard spelling "Starkit" stops being true the day the product is renamed.
+        // Both names Starkit goes by: the bundle's in the menu bar, and the process's on the terminal
+        // path, where the binary has no bundle.
         let names = onMain {
             [NSRunningApplication.current.localizedName, ProcessInfo.processInfo.processName]
         }
@@ -144,8 +116,6 @@ struct Effector {
         report("   Kill — \(app)\(targets.count > 1 ? " (\(targets.count) of them)" : "")")
     }
 
-    /// Put the text on the clipboard and stop. It replaces whatever was there, including the **Seed**
-    /// the text may have been derived from.
     private func copy(_ text: String) {
         let board = NSPasteboard.general
         board.clearContents()
@@ -153,13 +123,9 @@ struct Effector {
         report("   Copy — \(text.count) characters to the clipboard")
     }
 
-    /// Put the text on the clipboard, give the keyboard back, then press ⌘V for the person.
-    ///
-    /// The middle step is load-bearing: the **Shelf** had to activate to be typed into, so a keystroke
-    /// synthesised while it still holds activation lands in the bar.
-    ///
-    /// The clipboard is written *before* the Accessibility check, so that the sentence the **Refusal**
-    /// ends on — press ⌘V yourself — is true when it is read.
+    /// Focus goes back before the keystroke: the **Shelf** had to activate to be typed into, so ⌘V
+    /// would land in the bar. The clipboard is written before the Accessibility check, so the
+    /// **Refusal** saying ⌘V pastes it by hand is true.
     private func paste(_ text: String) throws(Refusal) {
         let start = CFAbsoluteTimeGetCurrent()
 
@@ -168,8 +134,7 @@ struct Effector {
         board.setString(text, forType: .string)
 
         guard AXIsProcessTrusted() else {
-            // Asked for at the moment it is needed rather than at launch. The grant reaches a process
-            // already running, so the fix from here is granting it and pressing ↩ again — no relaunch.
+            // The grant reaches a process already running: no relaunch is needed.
             let ask = [kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true]
             AXIsProcessTrustedWithOptions(ask as CFDictionary)
             throw Refusal(
@@ -181,10 +146,8 @@ struct Effector {
 
         handFocusBack()
 
-        // `.privateState`, **not** `.combinedSessionState`: a source built from the combined state
-        // carries the modifiers physically held when it is built, and ⌃⌘K may still be down when a
-        // **Script** finishes — posting ⌃⌘V, which means something else in half the applications on
-        // this machine. A private state makes the flags below the only ones the event has.
+        // `.privateState`, not `.combinedSessionState`: the combined state carries the modifiers
+        // physically held, and ⌃⌘K may still be down, which would post ⌃⌘V.
         let source = CGEventSource(stateID: .privateState)
         guard
             let down = CGEvent(
@@ -209,12 +172,6 @@ struct Effector {
         )
     }
 
-    /// Put the screen that is not the main one on a side of the one that is.
-    ///
-    /// Needs no grant of any kind: the arrangement belongs to the display configuration, which is
-    /// CoreGraphics', and not to Accessibility, which is what **Paste** had to ask for. Nothing that
-    /// is open is touched either — macOS reshuffles windows itself when the desktop changes shape,
-    /// exactly as it does when the screen is dragged in Displays.
     private func seat(_ side: Side) throws(Refusal) {
         switch onMain({ Effector.reseat(side) }) {
         case .success(let where_): report("   Seat — \(where_)")
@@ -222,10 +179,8 @@ struct Effector {
         }
     }
 
-    /// Read the screens, work out the origin, and write it, all on the main thread.
-    ///
-    /// On main because `NSScreen` is AppKit's — the same rule `onMain` exists for — and because a
-    /// display reconfiguration is a global one: two of them interleaved is a state neither asked for.
+    /// On the main thread: `NSScreen` is AppKit's, and two display reconfigurations must not
+    /// interleave.
     private static func reseat(_ side: Side) -> Result<String, Refusal> {
         let main = CGMainDisplayID()
         var ids = [CGDirectDisplayID](repeating: 0, count: 16)
@@ -234,8 +189,7 @@ struct Effector {
             return .failure(Refusal("Starkit could not read the screens attached to this machine."))
         }
 
-        // A mirrored screen shows another one's desktop and holds no place of its own in the
-        // arrangement, so it is neither a candidate nor a reason to refuse.
+        // A mirrored screen holds no place of its own in the arrangement.
         let others = ids.prefix(Int(found)).filter {
             $0 != main && CGDisplayMirrorsDisplay($0) == kCGNullDirectDisplay
         }
@@ -258,10 +212,8 @@ struct Effector {
                 ))
         }
 
-        // The main screen is at (0, 0) by definition, so the other one's origin *is* the whole of the
-        // offset. y grows downward in this space as it does in `CGDisplayBounds`, which is why Top is
-        // the negative one. Centres are aligned along the shared edge, because a side on its own does
-        // not say where along it.
+        // The main screen is at (0, 0), so the other one's origin is the whole offset. y grows
+        // downward, as in `CGDisplayBounds`. Centres are aligned along the shared edge.
         let its = CGDisplayBounds(other)
         let mains = CGDisplayBounds(main)
         let origin =
@@ -289,8 +241,7 @@ struct Effector {
                 ))
         }
 
-        // `.permanently`: this is the arrangement macOS remembers for this set of screens, so the
-        // same screens plugged in again arrive already seated and the Script is never needed twice.
+        // `.permanently`: macOS remembers the arrangement for this set of screens.
         guard CGCompleteDisplayConfiguration(configuration, .permanently) == .success else {
             return .failure(
                 Refusal(
@@ -299,8 +250,8 @@ struct Effector {
                 ))
         }
 
-        // Read back rather than reported from the request: macOS snaps an arrangement to leave no gap
-        // between screens, so where it landed and where it was asked to go are not always the same.
+        // Read back, not taken from the request: macOS snaps an arrangement to leave no gap between
+        // screens.
         let landed = CGDisplayBounds(other)
         return .success(
             "\(name(of: other)) is \(side.said) \(name(of: main)) "
@@ -308,7 +259,7 @@ struct Effector {
         )
     }
 
-    /// The name a person reads in Displays, which is `NSScreen`'s: CoreGraphics has only the number.
+    /// `NSScreen` has the name shown in Displays; CoreGraphics has only the number.
     private static func name(of display: CGDirectDisplayID) -> String {
         let number = NSDeviceDescriptionKey("NSScreenNumber")
         let screen = NSScreen.screens.first {
@@ -317,12 +268,7 @@ struct Effector {
         return screen?.localizedName ?? "screen \(display)"
     }
 
-    /// Wait for the application the bar took the keyboard from to have it back.
-    ///
-    /// The deadline is for the notification that never comes — pasting into the wrong window is bad,
-    /// hanging a run on a notification is worse.
-    ///
-    /// This blocks, and must never be called on the main thread: the run loop the notification arrives
+    /// Blocks, and must never be called on the main thread: the run loop the notification arrives
     /// on has to keep turning.
     private func handFocusBack() {
         guard let previous, !onMain({ previous.isActive }) else { return }
@@ -350,11 +296,8 @@ struct Effector {
     }
 }
 
-/// Who the keyboard belongs to when it is not the bar's.
-///
 /// Must be sampled as it happens, never read at **Paste** time: by then the frontmost application is
-/// Starkit. Pinning it when the **Shelf** becomes active also keeps a **Script** that **Opens** and
-/// then **Pastes** from pasting into the application it just launched.
+/// Starkit.
 @MainActor
 final class Focus {
     private(set) var previous: NSRunningApplication?
@@ -380,8 +323,8 @@ final class Focus {
             MainActor.assumeIsolated { self?.latest = app }
         }
 
-        // Starkit becoming active *is* the moment the bar appeared — **Summon** is the only thing
-        // that activates an `.accessory` application with one window — so this needs nothing from C1.
+        // Starkit becoming active is the bar appearing: **Summon** is the only thing that activates
+        // it.
         NotificationCenter.default.addObserver(
             forName: NSApplication.didBecomeActiveNotification,
             object: nil,
