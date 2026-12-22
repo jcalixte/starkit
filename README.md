@@ -14,8 +14,8 @@ Scripts live in `~/.starkit`.
 
 ## What a Script is
 
-One Gleam module in `~/.starkit/src/scripts/`. It turns an **Input** and a **Context** into a list
-of **Effects**.
+A **Script** is one Gleam module in `~/.starkit/src/scripts/`. It turns an **Input** and a
+**Context** into a list of **Effects**.
 
 Five are seeded on install:
 
@@ -25,7 +25,7 @@ Five are seeded on install:
 | `youtube`, `yt` | Turns a YouTube link into the note a video gets written down as |
 | `clean` | Kills every running application except the ones on your keep list |
 | `monitor`, `mon` | Seats the second screen where it physically stands: `monitor left` |
-| `work` | Opens your working day — **ships empty, fill it in yourself** |
+| `work` | Opens your working day. **Ships empty, so fill it in yourself** |
 | `personal` | The same, for everything else |
 
 ## Requirements
@@ -51,18 +51,19 @@ Or [download the zip](https://github.com/jcalixte/starkit/releases/latest) and d
 
 Starkit lives in the menu bar, and the icon turns red when something is wrong.
 
-- **Accessibility** is requested the first time a Script uses `Paste`, because synthesising ⌘V needs
-  it. Nothing else does. System Settings → Privacy & Security → Accessibility → Starkit.
-  If Starkit is ticked there and asks anyway, the grant belongs to a signature this build no longer
-  has — a copy you signed yourself, before this one. Ticking the box again writes the answer without
-  replacing the requirement it is stored against, so reset it instead and grant it at the next
-  prompt:
+Accessibility is needed only to synthesise ⌘V, so it is requested the first time a Script uses
+`Paste`. Grant it under System Settings > Privacy & Security > Accessibility > Starkit.
 
-  ```sh
-  tccutil reset Accessibility dev.apoena.starkit
-  ```
-- **Start at Login** is turned on once by the app itself on a first launch
-  and can be toggled from the menu afterwards.
+If Starkit is ticked there and asks anyway, the grant belongs to an earlier copy you signed
+yourself, whose signature this build no longer has. Ticking the box again writes the answer without
+replacing the requirement it is stored against, so reset it instead and grant it at the next prompt:
+
+```sh
+tccutil reset Accessibility dev.apoena.starkit
+```
+
+Start at Login is turned on once by the app itself on a first launch and can be toggled from the
+menu afterwards.
 
 ## Using it
 
@@ -96,30 +97,22 @@ Limits, all of them deliberate:
 
 ## Documentation
 
-- [seed/SCRIPTING.md](./seed/SCRIPTING.md) — what a **Script** may do and may not, the
-  **Effects**, and the save-to-**Keyword** loop. Vendored to `~/.starkit/SCRIPTING.md`, beside the
-  **Scripts** it describes
-- [tasks/todo.md](./tasks/todo.md) — the ordered task list, with checkpoints
-- [tasks/plan.md](./tasks/plan.md) — dependency graph, verification per task, and what would change the plan
-- [SPEC.md](./SPEC.md) — build order, acceptance criteria, commands, and boundaries
-- [DESIGN.md](./DESIGN.md) — needs, measurable functions, and the trade-offs taken
-- [docs/houses/house-1-needs-functions.md](./docs/houses/house-1-needs-functions.md) — the whole
-  design on one page: what Starkit is for, what it must do to deliver that, and where the engineering
-  weight lands. First of four cascaded houses, each one's weights derived from the one above; the
-  other three carry them down into **Components**, the commands that build them, and the gates that
-  catch a regression
-- [CONTEXT.md](./CONTEXT.md) — the ubiquitous language: **Shelf**, **Script**, **Input**,
-  **Context**, **Effect**, and the closed vocabularies of each
-- [docs/adr/0001-compile-gleam-to-javascript.md](./docs/adr/0001-compile-gleam-to-javascript.md)
-  — why **Scripts** target JavaScript rather than Erlang
-- [docs/adr/0002-one-project-with-per-script-staleness.md](./docs/adr/0002-one-project-with-per-script-staleness.md)
-  — why one project, and how a broken **Script** avoids taking the others down
-- [docs/adr/0003-run-artefacts-on-bun.md](./docs/adr/0003-run-artefacts-on-bun.md) — why **Artefacts**
-  run on bun, and why the node fallback was rejected
+| Document | What it holds |
+| -------- | ------------- |
+| [seed/SCRIPTING.md](./seed/SCRIPTING.md) | What a **Script** may do and may not, the **Effects**, and the save-to-**Keyword** loop. Vendored to `~/.starkit/SCRIPTING.md`, beside the **Scripts** it describes |
+| [tasks/todo.md](./tasks/todo.md) | The ordered task list, with checkpoints |
+| [tasks/plan.md](./tasks/plan.md) | Dependency graph, verification per task, and what would change the plan |
+| [SPEC.md](./SPEC.md) | Build order, acceptance criteria, commands, and boundaries |
+| [DESIGN.md](./DESIGN.md) | Needs, measurable functions, and the trade-offs taken |
+| [docs/houses/house-1-needs-functions.md](./docs/houses/house-1-needs-functions.md) | The whole design on one page: what Starkit is for, what it must do to deliver that, and where the engineering weight lands. It is the first of four cascaded houses, each one's weights derived from the one above; the other three carry them down into **Components**, the commands that build them, and the gates that catch a regression |
+| [CONTEXT.md](./CONTEXT.md) | The ubiquitous language: **Shelf**, **Script**, **Input**, **Context**, **Effect**, and the closed vocabularies of each |
+| [docs/adr/0001-compile-gleam-to-javascript.md](./docs/adr/0001-compile-gleam-to-javascript.md) | Why **Scripts** target JavaScript rather than Erlang |
+| [docs/adr/0002-one-project-with-per-script-staleness.md](./docs/adr/0002-one-project-with-per-script-staleness.md) | Why one project, and how a broken **Script** avoids taking the others down |
+| [docs/adr/0003-run-artefacts-on-bun.md](./docs/adr/0003-run-artefacts-on-bun.md) | Why **Artefacts** run on bun, and why the node fallback was rejected |
 
 `SPEC.md`, `DESIGN.md`, `CONTEXT.md` and `tasks/` are the author's own working record, kept current
 because the project is built from them. `SCRIPTING.md` is the one written for you.
 
 ## Licence
 
-MIT — see [LICENSE](./LICENSE).
+MIT. The full text is in [LICENSE](./LICENSE).
