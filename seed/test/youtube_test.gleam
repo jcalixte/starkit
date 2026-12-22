@@ -1,3 +1,4 @@
+import gleam/option.{None, Some}
 import scripts/youtube
 
 pub fn watch_url_test() {
@@ -107,6 +108,7 @@ pub fn markdown_is_an_embed_then_a_titled_line_test() {
       "Never Gonna Give You Up",
       "Rick Astley",
       "dQw4w9WgXcQ",
+      None,
     )
     == "@[youtube](dQw4w9WgXcQ)\n\n- Never Gonna Give You Up | Rick Astley"
 }
@@ -116,6 +118,7 @@ pub fn a_title_keeps_its_own_brackets_test() {
       "[Official Video] Never",
       "Rick Astley",
       "abc_-123XYZ",
+      None,
     )
     == "@[youtube](abc_-123XYZ)\n\n- [Official Video] Never | Rick Astley"
 }
@@ -126,6 +129,58 @@ pub fn the_title_is_normalised_and_the_channel_is_not_test() {
       "Don\u{2019}t Stop",
       "Bob\u{2019}s Channel",
       "dQw4w9WgXcQ",
+      None,
     )
     == "@[youtube](dQw4w9WgXcQ)\n\n- Don't Stop | Bob\u{2019}s Channel"
+}
+
+pub fn a_shared_moment_starts_the_embed_test() {
+  assert youtube.markdown(
+      "Never Gonna Give You Up",
+      "Rick Astley",
+      "dQw4w9WgXcQ",
+      Some(1591),
+    )
+    == "@[youtube](dQw4w9WgXcQ?start=1591)\n\n- Never Gonna Give You Up | Rick Astley"
+}
+
+pub fn start_time_from_a_share_link_test() {
+  assert youtube.start_time(
+      "https://youtu.be/F2SQSV_ZRJI?si=hc3BU97s2Im12Ng7&t=1591",
+    )
+    == Some(1591)
+}
+
+pub fn start_time_in_units_test() {
+  assert youtube.start_time(
+      "https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1h2m3s",
+    )
+    == Some(3723)
+}
+
+pub fn start_time_with_a_trailing_s_test() {
+  assert youtube.start_time("https://youtu.be/dQw4w9WgXcQ?t=42s") == Some(42)
+}
+
+pub fn start_time_in_the_fragment_test() {
+  assert youtube.start_time("https://www.youtube.com/watch?v=dQw4w9WgXcQ#t=1m")
+    == Some(60)
+}
+
+pub fn start_time_of_an_embed_test() {
+  assert youtube.start_time(
+      "https://www.youtube.com/embed/dQw4w9WgXcQ?start=90",
+    )
+    == Some(90)
+}
+
+pub fn no_start_time_test() {
+  assert youtube.start_time("https://youtu.be/dQw4w9WgXcQ") == None
+  assert youtube.start_time("dQw4w9WgXcQ") == None
+}
+
+pub fn a_zero_or_unreadable_start_time_is_none_test() {
+  assert youtube.start_time("https://youtu.be/dQw4w9WgXcQ?t=0") == None
+  assert youtube.start_time("https://youtu.be/dQw4w9WgXcQ?t=soon") == None
+  assert youtube.start_time("https://youtu.be/dQw4w9WgXcQ?t=-5") == None
 }

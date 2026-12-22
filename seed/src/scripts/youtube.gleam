@@ -10,6 +10,7 @@ import gleam/int
 import gleam/javascript/promise.{type Promise}
 import gleam/json
 import gleam/list
+import gleam/option.{type Option, None, Some}
 import gleam/result
 import gleam/string
 import starkit.{type Effect, type Script, Asks, Fetching, Notify, Paste}
@@ -45,7 +46,9 @@ fn decide(input: String) -> Promise(List(Effect)) {
     Ok(id) -> {
       use found <- promise.map(video_of(id))
       case found {
-        Ok(video) -> [Paste(markdown(video.title, video.channel, id))]
+        Ok(video) -> [
+          Paste(markdown(video.title, video.channel, id, start_time(input))),
+        ]
         Error(why) -> [Notify(why)]
       }
     }
@@ -60,9 +63,84 @@ pub fn video_id(input: String) -> Result(String, Nil) {
   }
 }
 
-/// An embed, a blank line, then the title and the channel. A timestamp (`?t=42`) is dropped.
-pub fn markdown(title: String, channel: String, id: String) -> String {
-  "@[youtube](" <> id <> ")\n\n- " <> text.normalise(title) <> " | " <> channel
+/// An embed, a blank line, then the title and the channel. A shared moment (`?t=1591`) rides in
+/// the embed as `?start=1591`: Remanso's embed passes it to the player, which starts there.
+pub fn markdown(
+  title: String,
+  channel: String,
+  id: String,
+  start: Option(Int),
+) -> String {
+  let at = case start {
+    None -> ""
+    Some(seconds) -> "?start=" <> int.to_string(seconds)
+  }
+  "@[youtube]("
+  <> id
+  <> at
+  <> ")\n\n- "
+  <> text.normalise(title)
+  <> " | "
+  <> channel
+}
+
+/// Where in the video the link was shared from, in seconds, if it says.
+///
+/// `t` is what the share menu adds (`?t=1591`), `#t=` what older links carry, `start` what embeds
+/// use. Plain seconds and `1h2m3s` both count; zero and anything unreadable mean no moment.
+pub fn start_time(input: String) -> Option(Int) {
+  let #(url, fragment) = split_at(string.trim(input), "#")
+  let #(_, query) = split_at(url, "?")
+  [query, fragment]
+  |> list.flat_map(string.split(_, "&"))
+  |> list.find_map(fn(pair) {
+    case string.split_once(pair, "=") {
+      Ok(#("t", value)) | Ok(#("start", value)) -> seconds(value)
+      _ -> Error(Nil)
+    }
+  })
+  |> option.from_result
+}
+
+fn seconds(value: String) -> Result(Int, Nil) {
+  case int.parse(value) {
+    Ok(plain) -> Ok(plain)
+    Error(_) -> units(string.to_graphemes(value), "", 0)
+  }
+  |> result.try(fn(total) {
+    case total > 0 {
+      True -> Ok(total)
+      False -> Error(Nil)
+    }
+  })
+}
+
+fn units(
+  characters: List(String),
+  digits: String,
+  total: Int,
+) -> Result(Int, Nil) {
+  case characters {
+    [] if digits == "" -> Ok(total)
+    [] -> Error(Nil)
+    [character, ..rest] ->
+      case unit_size(character) {
+        Ok(size) -> {
+          use count <- result.try(int.parse(digits))
+          units(rest, "", total + count * size)
+        }
+        Error(_) -> units(rest, digits <> character, total)
+      }
+  }
+}
+
+fn unit_size(character: String) -> Result(Int, Nil) {
+  case character {
+    "h" -> Ok(3600)
+    "m" -> Ok(60)
+    "s" -> Ok(1)
+    _ -> Error(Nil)
+  }
 }
 
 fn from_url(url: String) -> Result(String, Nil) {
