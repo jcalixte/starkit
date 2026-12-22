@@ -8,7 +8,8 @@ A **Script** is one Gleam module in `src/scripts/`. It turns an **Input** and a 
 list of **Effects**. It decides *what* should happen; the **Shelf** decides *how*, and is the only
 side permitted to touch the machine.
 
-Vendored into `~/.starkit` and overwritten on every install, like `starkit.gleam` itself.
+This file is vendored into `~/.starkit` and overwritten on every install, like `starkit.gleam`
+itself.
 
 ## The shape
 
@@ -29,10 +30,10 @@ pub fn script() -> Script {
 }
 ```
 
-`pub fn script() -> Script` is the whole contract. `Starkit registry` finds it by file name and
-nothing else, so the function name and its visibility are not yours to change.
+`pub fn script() -> Script` is the whole contract. `Starkit registry` finds it by file name
+alone, so the function name and its visibility are not yours to change.
 
-Two constructors, and you want `Script` unless you reach the network:
+There are two constructors, and you want `Script` unless you reach the network:
 
 | Constructor | `run` returns | For |
 | ----------- | ------------- | --- |
@@ -47,7 +48,7 @@ Every one of them is performed by the **Shelf**, in the order you listed them.
 | ------ | ---- | ------------- |
 | `Open(app:)` | Brings an application to the front, launching it if needed | Takes the displayed name or the bundle name: `Calculatrice` or `Calculator` both work |
 | `Browse(url:)` | Hands a URL to whatever registered its scheme | A whole URL, scheme and all: `https://…`, or `obsidian://`, `mailto:`. An application by name is an `Open`, and a string without a scheme is a **Refusal** rather than a guess |
-| `Kill(app:)` | Terminates it immediately | Never asks, never lets it save. Same two spellings accepted |
+| `Kill(app:)` | Terminates it immediately | Never asks, so the application gets no chance to save. The same two spellings are accepted |
 | `Copy(text:)` | Puts the text on the clipboard | Types nothing anywhere, so it does not care what was in front. Reach for it when the result is worth keeping and there is nowhere to put it |
 | `Paste(text:)` | Puts the text on the clipboard, restores focus to the application you came from, and synthesises ⌘V | The text stays on the clipboard afterwards, so it can be pasted again by hand. Needs Accessibility; a `Copy` does not |
 | `Seat(side:)` | Puts the screen that is not the main one on a side of the one that is | `Left`, `Top`, `Right`, `Bottom`, with the two screens' centres aligned. This is the arrangement Displays remembers, so it is wanted once for a new screen and not once per plug. Needs no permission, and is **Refused** when nothing is attached beside the main screen, or when more than one thing is |
@@ -61,8 +62,8 @@ design decision. See *When the Vocabulary is not enough* below.
 
 ## What a Script can know
 
-Two channels, and both are declared in the **Manifest** instead of discovered at run time, because
-the bar has to know before your code runs.
+There are two channels, and both are declared in the **Manifest** instead of discovered at run
+time, because the bar has to know before your code runs.
 
 **The Input** is the text typed after the **Keyword**. `Asks(for: "YouTube URL")` gets a stage in
 the bar carrying that question, **Seeded** from the clipboard and arriving selected, so accepting
@@ -124,15 +125,15 @@ available. Beyond it:
 
 `text` is Shelf-owned and replaced wholesale on install, and importing it means sharing its fate:
 every **Script** that imports it goes **Stale** when it changes. That is the one exception to
-**Script** isolation, and it is why the module holds nothing but `normalise`.
+**Script** isolation, and it is why the module holds only `normalise`.
 
 Adding a dependency to `gleam.toml` is an *ask first*. The file is overwritten on every install, so
 an edit there does not survive one anyway.
 
 ## What a Script cannot do
 
-- Touch the machine. There is no filesystem access, no process control, no shelling out and no
-  AppleScript. Only **Effects**.
+- Touch the machine. Filesystem access, process control, shelling out and AppleScript are all
+  unavailable, and **Effects** are the only way to reach it.
 - Use `@external`. Zero FFI is a measured property of the design, and it is what makes
   `starkit.gleam` the whole interface.
 - Run another **Script**, or reach into one. `import scripts/other` is not a supported shape.
@@ -141,13 +142,13 @@ an edit there does not survive one anyway.
 - Write to stdout. `stdout` *is* the protocol: `io.println` lands in front of the JSON reply and
   earns you `Starkit could not read what "x" answered`. `echo` and `io.println_error` go to stderr
   and are safe, which is how you print while debugging.
-- Keep anything between runs. A fresh `bun` per run, and nothing survives it. No caches, no files on
-  the side.
+- Keep anything between runs. Each run gets a fresh `bun` and nothing survives it, which rules out
+  caches and files on the side.
 - Carry configuration outside its **Manifest**. There is no config file and no per-**Script** key
   binding; the only key binding in Starkit **Summons** the bar.
-- Use OTP, actors, or an Erlang-only Hex package. The target is JavaScript, measured at roughly
-  5x faster to start for this workload; this is not BEAM Gleam. `docs/adr/0001` in the Starkit repo
-  has the numbers.
+- Use OTP, actors, or an Erlang-only Hex package. The target is JavaScript and not the BEAM,
+  measured at roughly 5x faster to start for this workload. `docs/adr/0001` in the Starkit repo has
+  the numbers.
 
 `panic`, `todo` and an unhandled crash all become a **Refusal** naming the **Script**, with the
 stack trace as the detail, and no **Effect** is performed: the list goes out only once `run` has
@@ -183,7 +184,8 @@ about 200 ms, so a new **Script** is in the bar by the next **Summon** and an al
 never built at **Summon** time. A build that fails turns the menu bar red immediately, naming the
 error, instead of waiting for you to try running something.
 
-One project, per-**Script** freshness (`docs/adr/0002` in the Starkit repo): a **Script** whose
+There is one project, with freshness tracked per **Script** (`docs/adr/0002` in the Starkit repo):
+a **Script** whose
 **Artefact** was built from the source on disk always runs, even while the project as a whole does
 not compile. A **Script** whose source has changed since its last successful build is **Stale** and
 is **Refused** by name. Breaking `youtube.gleam` does not stop `work` from running.
