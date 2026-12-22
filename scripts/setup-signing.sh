@@ -1,19 +1,14 @@
 #!/usr/bin/env bash
 # Creates a self-signed code-signing identity in the login keychain.
 #
-# Why this exists: macOS ties the Accessibility grant to an app's code signature, and an ad-hoc
-# signature changes on every build — so without this, every rebuild silently drops the grant and
-# Paste fails until it is reset and given again. Re-ticking the box in System Settings does not do
-# it, for the reason build.sh gives. Signing with a stable identity pins the app's designated
-# requirement to this certificate, and the grant survives rebuilds.
+# macOS ties the Accessibility grant to an app's code signature, and an ad-hoc signature changes on
+# every build. A stable identity pins the designated requirement, so the grant survives rebuilds.
 #
-# The certificate is never trusted as a root and does not need to be: codesign accepts it by name
-# regardless, and TCC matches on the leaf certificate hash rather than on trust. It will not appear
-# in `security find-identity -v -p codesigning`, which lists only trusted identities — that absence
-# is expected.
+# The certificate is never trusted as a root and need not be: codesign accepts it by name, and TCC
+# matches on the leaf certificate hash. It will not appear in
+# `security find-identity -v -p codesigning`, which lists only trusted identities.
 #
-# Run once per machine, before install.sh. It is idempotent, and asks for your login keychain
-# password once (see authorise_codesign below for why).
+# Run once per machine, before install.sh. Idempotent. Asks for the login keychain password once.
 set -euo pipefail
 
 CERT_CN="Starkit Self-Signed"
@@ -23,16 +18,10 @@ OPENSSL=/usr/bin/openssl
 # `security import` fails MAC verification on password-less bundles.
 P12_PASSWORD=starkit-transient
 
-# Lets /usr/bin/codesign use the new private key without a confirmation dialog.
-#
-# `security import -A` marks the key "allow all applications", which is only half of it: macOS also
-# keeps a *partition list* per key, and codesign is not on it after an import. The result is a
-# SecurityAgent prompt on the first signing attempt — and if that dialog is not clickable (a
-# non-interactive shell, a remote session, a locked screen) codesign blocks forever rather than
-# failing, which looks exactly like a hung build.
-#
-# Setting the partition list needs the login keychain's own password, so this is the one moment the
-# setup is interactive.
+# `security import -A` is only half of it: macOS also keeps a partition list per key, and codesign
+# is not on it after an import. Without this the first signing attempt shows a SecurityAgent
+# prompt, and where that dialog cannot be clicked codesign blocks forever. Setting the partition
+# list needs the login keychain's password.
 authorise_codesign() {
 	if [ ! -t 0 ]; then
 		echo "! Not running in a terminal, so codesign cannot be authorised now."

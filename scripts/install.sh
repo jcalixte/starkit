@@ -1,30 +1,17 @@
 #!/usr/bin/env bash
 # Builds Starkit, installs it into /Applications, seeds $STARKIT_HOME (default ~/.starkit), and
-# launches it.
-#
-# Meant to be run again and again. The two halves of ~/.starkit are treated differently: Shelf-owned
-# files are vendored on every run so the Vocabulary upgrades without a hand merge, and src/scripts/ —
-# the half you write — is only ever written when a file is absent. **An install never touches a
-# Script you have edited.**
-#
-# Set STARKIT_HOME to install the Scripts somewhere else, which is also how this script gets
-# exercised against a machine that has never had Starkit without disturbing your real one.
+# launches it. Safe to run again: an install never touches a Script you have edited.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 STARKIT_HOME="${STARKIT_HOME:-$HOME/.starkit}"
-export STARKIT_HOME # `Starkit registry` reads it too, and both must agree on which home is being set up.
+export STARKIT_HOME # The Starkit commands below read it too.
 CONFIGURATION="${1:-release}"
 DEST="/Applications/Starkit.app"
 
-# Named, not just missing: a bare "command not found" from three lines down would blame the wrong
-# thing.
-#
-# Resolves from the invoking shell's PATH, which is *not* how the app does it — a login-launched app
-# gets a minimal PATH and asks the login shell instead (DESIGN.md §4, F9). The two can disagree, and
-# only the app's answer matters at Summon time; this fails the install clearly, it does not stand in
-# for C12.
+# The invoking shell's PATH, which is not how the app resolves the tools: a login-launched app asks
+# the login shell (DESIGN.md §4, F9). The two can disagree.
 for tool in gleam bun; do
 	if ! command -v "$tool" >/dev/null 2>&1; then
 		echo "! The Toolchain is incomplete: '$tool' is not on this shell's PATH." >&2
@@ -36,9 +23,7 @@ done
 
 ./scripts/build.sh "$CONFIGURATION"
 
-# A running bundle cannot be replaced underneath itself — the copy would swap out the executable
-# the kernel is paging from. Quitting first also guarantees the instance running at the end is the
-# one just installed, rather than the previous build still holding ⌃⌘K.
+# A running bundle cannot be replaced underneath itself.
 if pgrep -x Starkit >/dev/null 2>&1; then
 	echo "Quitting the running Starkit…"
 	pkill -x Starkit || true
@@ -48,42 +33,29 @@ if pgrep -x Starkit >/dev/null 2>&1; then
 	done
 fi
 
-# Removed rather than copied over: `ditto` merges directories, so a file dropped from the bundle
-# would linger in the installed copy forever. `ditto` rather than `cp -R` because it is the
-# documented way to copy a bundle with its metadata intact, and the code signature is the one thing
-# here that must survive the trip (T0.2).
+# Removed first: `ditto` merges directories, so a file dropped from the bundle would linger.
+# `ditto`, not `cp -R`: it keeps the metadata the code signature needs.
 rm -rf "$DEST"
 ditto build/Starkit.app "$DEST"
 codesign --verify --strict "$DEST"
 echo "→ $DEST (signature verified)"
 
-# Boot (F9). Asked for here rather than at first launch, because an install is the moment the whole
-# promise was asked for — where a launch that registered itself would overrule someone who had just
-# turned it off from the menu.
-#
-# Through the *installed* bundle, never build/'s copy: SMAppService registers whichever bundle the
-# calling executable sits in, and that one is a build artefact this script deletes.
+# Through the installed bundle, never build/'s copy: SMAppService registers whichever bundle the
+# calling executable sits in.
 if ! "$DEST/Contents/MacOS/Starkit" start-at-login on; then
 	echo "! Starkit is installed, but it will not come back after a reboot." >&2
 	echo "  Turn 'Start at Login' on from the menu bar item, or allow it in" >&2
 	echo "  System Settings > General > Login Items." >&2
 fi
 
-# One rule, applied by path: src/scripts/ is yours, everything else under seed/ is the Shelf's. It
-# lives in Swift rather than here so the app can reach it too — a Cask drops the .app and runs
-# nothing, so first launch has to be able to do this with no script involved.
-#
-# Through the *installed* bundle, and from the seed content inside it rather than from seed/ here:
-# that is the copy a Cask would have, so this exercises the same path anyone else's install takes.
+# From the seed content inside the installed bundle, not seed/ here: the same path a Cask install
+# takes.
 "$DEST/Contents/MacOS/Starkit" seed
 
-# Through the installed bundle, and before the first build, because a fresh $STARKIT_HOME has no
-# registry.gleam at all and `gleam build` would fail on the missing module. C6 does this on every save
-# once Starkit is running; this is the one moment nothing is watching yet.
+# Before the first build: a fresh $STARKIT_HOME has no registry.gleam, and `gleam build` fails on
+# the missing module.
 "$DEST/Contents/MacOS/Starkit" registry
 
-# The first build: the one that pays for resolving dependencies, and that proves the seeded Scripts
-# actually compile.
 echo "Building the Scripts…"
 build_status=0
 (cd "$STARKIT_HOME" && gleam build) || build_status=$?
@@ -91,8 +63,7 @@ build_status=0
 open "$DEST"
 
 if [ "$build_status" -ne 0 ]; then
-	# Installed and launched regardless: an app in the menu bar that refuses the broken Script is
-	# more useful than no app at all (DESIGN.md §4, F10). Still exits as a failed install.
+	# Installed and launched regardless (DESIGN.md §4, F10), but still a failed install.
 	echo "! Starkit is installed and running, but your Scripts do not compile — see above." >&2
 	exit 1
 fi

@@ -1,7 +1,3 @@
-# Starkit dev tasks — run `just` to list them.
-
-# The homebrew-tap checkout the cask is written to (the real `brew install` source). Defaults to the
-# sibling ../homebrew-tap; override with the STARKIT_TAP env var.
 tap := env_var_or_default("STARKIT_TAP", justfile_directory() / ".." / "homebrew-tap")
 
 _default:
@@ -31,8 +27,7 @@ release:
 staple:
     ./scripts/release.sh --staple-only
 
-# The version has to be committed in Info.plist and pushed first. The notes are written from the
-# commit subjects since the last tag; pass a file to say it yourself — see scripts/publish.sh.
+# The version has to be committed in Info.plist and pushed first.
 
 # Build, notarize, tag, release, cask: `just publish 0.4.0`.
 publish version notes="":
