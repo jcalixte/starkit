@@ -1,6 +1,4 @@
-//// Kills every running application except the ones worth keeping.
-////
-//// The only destructive path in the system. Kill never asks and never prompts, so a name missing
+//// Kills every running application except the ones in `keep`. Kill never asks, so a name missing
 //// from `keep` is an application closed with whatever was unsaved in it.
 
 import gleam/list
@@ -18,26 +16,16 @@ pub fn script() -> Script {
   )
 }
 
-/// The applications you want left running. Yours to edit — this file is seeded once and never
-/// overwritten by an install.
+/// The applications to leave running. Write the name macOS shows on this machine, in full and in
+/// its language: `Google Chrome`, not `Chrome`. Case and surrounding spaces do not matter.
 ///
-/// Write the name macOS shows, spelled in full: `Google Chrome`, not `Chrome`. Case and surrounding
-/// spaces do not matter; anything else does, **including the language**. The list the Shelf hands
-/// over is what each application calls itself on *this* machine, so on a French one it says
-/// `Calculatrice` and a keep list saying `Calculator` spares nothing.
-///
-/// Finder is a preference rather than a rule: force-terminating it only makes macOS start it again.
+/// Force-terminating Finder only makes macOS start it again.
 const keep = ["Finder"]
 
-/// Never Killed, whatever `keep` says.
-///
-/// Clean has to survive its own run — the Shelf performs Effects in order, so a Kill aimed at
-/// Starkit would end the process partway down its own list. The ContextGatherer already makes this
-/// unreachable; this is a deliberate second lock.
+/// Never Killed, whatever `keep` says: a Kill aimed at Starkit would end the run partway down its
+/// own list.
 const untouchable = ["Starkit"]
 
-/// The Kills for a Running Apps list and a keep list. Takes its keep list as an argument so the
-/// destructive decision can be tested away from anyone's actual preferences.
 pub fn kills(running_apps: List(String), keep: List(String)) -> List(Effect) {
   running_apps
   |> list.filter(fn(app) { !is_spared(app, keep) })
@@ -49,10 +37,7 @@ fn is_spared(app: String, keep: List(String)) -> Bool {
   |> list.any(same_application(_, app))
 }
 
-/// Whole names, compared without case or surrounding spaces. Both allowances lean the same way —
-/// they make keeping more likely, never less — which is the only direction an irreversible Effect
-/// may be forgiving in. Prefix or substring matching would also mean nobody can say in advance
-/// what a keep list keeps.
+/// Whole names only: prefix or substring matching would make a keep list unpredictable.
 fn same_application(one: String, other: String) -> Bool {
   normalise(one) == normalise(other)
 }

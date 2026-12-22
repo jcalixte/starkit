@@ -1,9 +1,3 @@
-//// What `youtube` gets right about a YouTube URL, and where it stops.
-////
-//// Only the pure half is tested: extracting the ID and building the markdown. The ID is what is
-//// worth pinning — every shape below is one a person actually copies, and a wrong ID pastes a link
-//// to the wrong video without ever looking like a failure.
-
 import scripts/youtube
 
 pub fn watch_url_test() {
@@ -69,8 +63,6 @@ pub fn surrounding_whitespace_test() {
     == Ok("dQw4w9WgXcQ")
 }
 
-/// The parameter that would fool a search for `v=`. `sv=` ends in `v=` and its value is not an ID,
-/// so a Script reading the query as text rather than as parameters pastes the wrong link.
 pub fn a_parameter_ending_in_v_is_not_the_id_test() {
   assert youtube.video_id(
       "https://www.youtube.com/watch?sv=nonsense&v=dQw4w9WgXcQ",
@@ -106,13 +98,9 @@ pub fn too_long_to_be_an_id_test() {
   assert youtube.video_id("dQw4w9WgXcQtoolong") == Error(Nil)
 }
 
-/// Eleven characters, but one of them cannot appear in an ID — so this is prose, not a video.
 pub fn eleven_characters_is_not_enough_test() {
   assert youtube.video_id("hello world") == Error(Nil)
 }
-
-// The note. Its shape is inherited from the Script Kit script this replaces, so these pin a
-// decision made elsewhere — notes written before today and after it have to read as one set.
 
 pub fn markdown_is_an_embed_then_a_titled_line_test() {
   assert youtube.markdown(
@@ -123,8 +111,6 @@ pub fn markdown_is_an_embed_then_a_titled_line_test() {
     == "@[youtube](dQw4w9WgXcQ)\n\n- Never Gonna Give You Up | Rick Astley"
 }
 
-/// Brackets in a title are left alone. `@[youtube](…)` carries the ID, not the title, so there is
-/// nothing for them to break.
 pub fn a_title_keeps_its_own_brackets_test() {
   assert youtube.markdown(
       "[Official Video] Never",
@@ -134,8 +120,7 @@ pub fn a_title_keeps_its_own_brackets_test() {
     == "@[youtube](abc_-123XYZ)\n\n- [Official Video] Never | Rick Astley"
 }
 
-/// The title is normalised on its way into the note and the channel is not, as the Script Kit lib
-/// had it — pinned because it is the sort of asymmetry a later reader would tidy away.
+/// The asymmetry is deliberate: it is what the Script Kit lib did.
 pub fn the_title_is_normalised_and_the_channel_is_not_test() {
   assert youtube.markdown(
       "Don\u{2019}t Stop",

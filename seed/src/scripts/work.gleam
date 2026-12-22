@@ -1,8 +1,6 @@
 //// Opens everything you need for a working day.
 ////
-//// The app list is deliberately empty here. This file is a stub shipped by the installer; fill it
-//// in on your own machine. Nothing in ~/.starkit is ever committed back to the Starkit repo, so
-//// the names of your employer's tools stay yours.
+//// A stub: fill in the app list on your own machine.
 
 import starkit.{type Script, Decides, Script}
 

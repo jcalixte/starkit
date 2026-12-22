@@ -1,27 +1,16 @@
-// The shim the Shelf actually executes: `bun run.mjs`. The node: imports below are not a leftover —
-// bun implements them, and keeping them leaves this file runtime-agnostic
-// (docs/adr/0003-run-artefacts-on-bun.md).
+// Why this file exists: Gleam's JavaScript output is a plain ES module, so running entry.mjs
+// directly calls nothing. `gleam run` generates a private caller whose path carries the Gleam
+// version, and re-checks the project on every run. See docs/adr/0003-run-artefacts-on-bun.md.
 //
-// Why this file exists. Gleam's JavaScript output is a plain ES module: entry.mjs ends in
-// `export function main() {...}` and nothing calls it, so running entry.mjs directly loads the
-// module and exits silently. `gleam run` works only by generating a second file to do the calling:
+// The node: imports are implemented by bun, and keep this file runtime-agnostic.
 //
-//     build/dev/javascript/starkit/gleam@@private_main_v1.18.1.mjs
-//
-// That path is marked private and carries the Gleam version in its name, so every upgrade renames
-// it — depending on it would mean `brew upgrade gleam` silently breaking every Script (G7).
-// Shelling out to `gleam run` re-resolves and re-checks the project on every Summon, which costs
-// far more than the latency budget allows. So the Shelf depends on this file instead, and the only
-// assumption left is that entry.mjs exports a function.
-//
-// This file is Shelf-owned: vendored into ~/.starkit and overwritten on every install. The ban on
-// @external applies to Scripts, not to this shim; reaching process.argv is precisely its job.
+// Shelf-owned: vendored into ~/.starkit and overwritten on every install.
 
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";
 
 const here = dirname(fileURLToPath(import.meta.url));
-// Gleam's build layout. Not a documented interface — recorded as a watched tension in DESIGN.md §9.
+// Gleam's build layout: not a documented interface (DESIGN.md §9).
 const entry = join(here, "build", "dev", "javascript", "starkit", "entry.mjs");
 
 const module = await import(entry);
@@ -37,12 +26,9 @@ switch (verb) {
     if (keyword === undefined) {
       fail("run needs a Keyword: run <keyword> [payload]");
     }
-    // Passed through verbatim rather than parsed here: entry.gleam owns the protocol, and a shim
-    // that understood it would be a second place to change.
     const answer = await module.run(keyword, payload ?? "{}");
     console.log(answer);
-    // A Refusal reported twice on purpose: the Shelf reads the answer it already decodes, and the
-    // exit code is for a person running this by hand.
+    // The exit code is for a person running this by hand; the Shelf reads the answer.
     if (JSON.parse(answer).refusal !== undefined) process.exitCode = 1;
     break;
   }

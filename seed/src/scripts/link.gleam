@@ -1,9 +1,7 @@
 //// Turns a URL into `[Title](url)` by reading the page's h1, and pastes it.
 ////
-//// There is no oEmbed for the general web, so the title is found by **scanning** HTML rather than
-//// parsing it — a stand-in for a DOM selector that gets some pages wrong. Those pages are in the
-//// test suite, pinned rather than fixed: fixing them means an HTML parser, which is a dependency
-//// and a decision (SPEC, Ask first).
+//// The title is found by scanning HTML, not parsing it, and gets some pages wrong: those are pinned
+//// in the test suite.
 
 import gleam/fetch
 import gleam/http/request
@@ -48,14 +46,8 @@ fn decide(input: String) -> Promise(List(Effect)) {
   }
 }
 
-/// The URL this Script will fetch, or the sentence saying why it will not.
-///
-/// **https and nothing else.** A title read over cleartext is a title anything between you and the
-/// server can choose, and it is written into a note verbatim and trusted from then on — nothing
-/// downstream can tell a page's own heading from one inserted on the way.
-///
-/// The URL comes back exactly as typed, uppercase scheme and all: `HTTPS://` is judged the same as
-/// `https://`, but what goes into the note is what was copied.
+/// https only: a title read over cleartext can be chosen by anything on the path, and it is written
+/// into a note verbatim.
 pub fn fetchable(input: String) -> Result(String, String) {
   let url = string.trim(input)
 
@@ -68,10 +60,6 @@ pub fn fetchable(input: String) -> Result(String, String) {
   }
 }
 
-/// The scheme, lowercased, when there is one and it is spelled like a scheme.
-///
-/// Letters, digits and `+-.` only, so `hello world://x` has no scheme rather than one named after
-/// the sentence. Something must follow the `://` too: `https://` alone is a scheme and no page.
 fn scheme_of(url: String) -> Result(String, Nil) {
   use #(scheme, rest) <- result.try(string.split_once(url, "://"))
   let scheme = string.lowercase(scheme)
@@ -90,22 +78,11 @@ fn spelled_like_a_scheme(scheme: String) -> Bool {
 
 const scheme_characters = "abcdefghijklmnopqrstuvwxyz0123456789+-."
 
-/// The link a page is written down as.
-///
-/// The URL goes in as it was given, not as the server finally answered it — a redirect is followed
-/// by the runtime and never surfaces here, so a shortened link pastes short.
-///
-/// Brackets in a title are left alone: `[Guide] How to` pastes as `[[Guide] How to](url)`, which
-/// Markdown readers accept while they are balanced and an unbalanced one breaks. A known limit, not
-/// escaped, because a backslash is a cost paid by every title to protect a rare one.
+/// Brackets in a title are not escaped, so an unbalanced one breaks the link: a known limit.
 pub fn markdown(title: String, url: String) -> String {
   "[" <> text.normalise(title) <> "](" <> url <> ")"
 }
 
-/// The text of the page's first h1, cleaned up the way a browser would show it.
-///
-/// Nothing here is a parser: it finds `<h1`, takes what is between that tag and its closer, drops
-/// tags inside, decodes a handful of entities, and squeezes whitespace.
 pub fn title_in(html: String) -> Result(String, Nil) {
   use inside <- result.try(first_h1(html))
 
@@ -115,21 +92,19 @@ pub fn title_in(html: String) -> Result(String, Nil) {
     |> decoded
     |> squeezed
   {
-    // A h1 holding only a logo, or nothing at all — the same news as there being no h1.
+    // A h1 holding only a logo, or nothing at all.
     "" -> Error(Nil)
     title -> Ok(title)
   }
 }
 
-/// What sits between the first `<h1…>` and its `</h1`.
-///
-/// The first, not the best: a page whose masthead is a h1 and whose article title is the second one
-/// pastes the site's name and looks like a success. A known limit, pinned in the tests.
+/// The first h1, not the best: a page whose masthead is a h1 pastes the site's name. A known limit,
+/// pinned in the tests.
 fn first_h1(html: String) -> Result(String, Nil) {
   use #(_, after_name) <- result.try(string.split_once(html, "<h1"))
 
   case ends_the_name(after_name) {
-    // `<h1group` and friends — keep looking, from just past the false start.
+    // `<h1group` and the like: keep looking past the false start.
     False -> first_h1(after_name)
     True -> {
       use #(_attributes, inside) <- result.try(string.split_once(
@@ -142,8 +117,7 @@ fn first_h1(html: String) -> Result(String, Nil) {
   }
 }
 
-/// Whether a tag name has ended, given what follows it. `<h1>`, `<h1 class=…>` and `<h1/>` are the
-/// tag; anything else is a longer name that merely starts the same way.
+/// `<h1>`, `<h1 class=…>` and `<h1/>` are the tag; anything else is a longer name.
 fn ends_the_name(rest: String) -> Bool {
   case string.first(rest) {
     Ok(">") | Ok(" ") | Ok("\n") | Ok("\r") | Ok("\t") | Ok("/") -> True
@@ -151,9 +125,7 @@ fn ends_the_name(rest: String) -> Bool {
   }
 }
 
-/// Every `<…>` removed and everything between them kept, which is what a title with a `<span>`
-/// around half of it needs. An unclosed tag takes the rest of the text with it, on the grounds that
-/// the alternative is pasting markup.
+/// An unclosed tag takes the rest of the text with it.
 fn without_tags(html: String) -> String {
   case string.split_once(html, "<") {
     Error(_) -> html
@@ -165,11 +137,8 @@ fn without_tags(html: String) -> String {
   }
 }
 
-/// The entities a page title actually contains, and no more. Anything else — `&mdash;`, `&eacute;`,
-/// a numeric escape — survives raw and is visible in the note.
-///
-/// **`&amp;` must be decoded last.** Doing it first turns `&amp;lt;` into `&lt;` and then into a
-/// literal `<`, which is a page's escaped text quietly becoming markup.
+/// `&amp;` must be decoded last: first, it would turn `&amp;lt;` into `&lt;` and then into a literal
+/// `<`.
 fn decoded(text: String) -> String {
   text
   |> string.replace("&lt;", "<")
@@ -181,17 +150,14 @@ fn decoded(text: String) -> String {
   |> string.replace("&amp;", "&")
 }
 
-/// The whitespace a browser collapses, collapsed — a title written across three indented lines is
-/// one line on the page and has to be one line in the note.
-///
-/// A literal non-breaking space goes with them: it looks like a space and is not one, so a title
-/// pasted with it is a title you later fail to find by typing a space.
+const non_breaking_space = "\u{00A0}"
+
 fn squeezed(text: String) -> String {
   text
   |> string.replace("\n", " ")
   |> string.replace("\r", " ")
   |> string.replace("\t", " ")
-  |> string.replace("\u{00A0}", " ")
+  |> string.replace(non_breaking_space, " ")
   |> single_spaced
   |> string.trim
 }
@@ -203,19 +169,14 @@ fn single_spaced(text: String) -> String {
   }
 }
 
-/// Ask the page for itself. Every failure arrives as a sentence rather than a code, because the
-/// only place it can be shown is a Notify in the bar.
 fn page_at(url: String) -> Promise(Result(String, String)) {
   case request.to(url) {
-    // Nearly unreachable — `fetchable` has already refused anything without an https scheme. What
-    // is left is a URL with an https scheme and something wrong further along: a space in the host,
-    // a port that is not a number.
+    // Nearly unreachable: `fetchable` has already required an https scheme.
     Error(_) -> promise.resolve(Error("Starkit could not read that as a URL."))
     Ok(asked) -> {
       use sent <- promise.await(fetch.send(asked))
       case sent {
-        // Offline, DNS, TLS, a captive portal, a server refusing a request with no browser behind
-        // it — indistinguishable from here.
+        // Offline, DNS, TLS, a captive portal: indistinguishable from here.
         Error(_) -> promise.resolve(Error("That page is not reachable."))
         Ok(response) -> {
           use read <- promise.await(fetch.read_text_body(response))

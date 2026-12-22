@@ -1,6 +1,3 @@
-//// Normalisation, character for character as the Script Kit lib had it. These pin the seven
-//// replacements for every Script that calls `text.normalise`, not just one.
-
 import text
 
 pub fn curly_single_quotes_become_straight_test() {
@@ -15,8 +12,6 @@ pub fn an_en_dash_becomes_one_hyphen_test() {
   assert text.normalise("a \u{2013} b") == "a - b"
 }
 
-/// Two hyphens, not one. That is what the existing notes contain, and a normaliser that disagreed
-/// with them would split the set it exists to unify.
 pub fn an_em_dash_becomes_two_hyphens_test() {
   assert text.normalise("a \u{2014} b") == "a -- b"
 }

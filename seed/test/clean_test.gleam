@@ -1,14 +1,6 @@
-//// Which applications Clean closes, given what is running.
-////
-//// Kill never asks: an application that should have been kept is closed with whatever was unsaved
-//// in it, with no dialog and no undo. These pass their own keep list rather than reading the
-//// shipped one, which is yours to edit.
-
 import scripts/clean
 import starkit.{Context, Kill, RunningApps, Script}
 
-/// An empty keep list, which is what the seed ships and what the tests below use whenever the
-/// question is about the filter rather than about anyone's preferences.
 const nothing_kept: List(String) = []
 
 pub fn everything_running_is_killed_test() {
@@ -37,8 +29,6 @@ pub fn a_kept_application_that_is_not_running_changes_nothing_test() {
   assert clean.kills(["Safari"], ["Photoshop"]) == [Kill("Safari")]
 }
 
-/// Case is not what a person is thinking about while editing a list of application names, and
-/// getting it wrong here closes the application they wrote down to save.
 pub fn the_keep_list_is_not_case_sensitive_test() {
   assert clean.kills(["Safari"], ["safari"]) == []
 }
@@ -47,9 +37,6 @@ pub fn a_kept_name_written_with_stray_spaces_still_keeps_test() {
   assert clean.kills(["Safari"], [" Safari "]) == []
 }
 
-/// Whole names, not prefixes. `Safari` does not keep `Safari Technology Preview`, and `Chrome` does
-/// not keep `Google Chrome`. Loose matching would be kinder to a typo and would also mean nobody
-/// can predict what a keep list keeps — a bad trade for the one Effect that cannot be undone.
 pub fn a_longer_name_is_a_different_application_test() {
   assert clean.kills(["Safari Technology Preview"], ["Safari"])
     == [Kill("Safari Technology Preview")]
@@ -85,8 +72,6 @@ pub fn anything_typed_after_the_keyword_is_ignored_test() {
     == [Kill("Safari")]
 }
 
-/// The one name the seed ships in the keep list, and the reason it is a preference rather than a
-/// guarantee: killing Finder only makes macOS start it again.
 pub fn the_shipped_keep_list_spares_finder_test() {
   let assert Script(run:, ..) = clean.script()
   assert run("", Context(running_apps: ["Finder", "Safari"]))
