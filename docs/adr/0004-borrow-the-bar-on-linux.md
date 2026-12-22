@@ -9,8 +9,8 @@ Shelved with the port it decides for, before any of it was built: see `DESIGN.md
 On Pond, a niri desktop, the **Shelf** draws no window of its own. niri owns the chord and runs
 `starkit summon`, which pokes the resident **Shelf**. The **Shelf** then runs fuzzel and talks to it
 only through the dmenu contract: **Keywords** go in as lines on stdin, the choice comes back on
-stdout, and the key that ended it comes back as the exit code (`custom-1` → 10 for ⌥↩,
-`custom-2` → 11 for ⌃D). On macOS the **Shelf** keeps its own bar. The **Shelf** is still the
+stdout, and the key that ended it comes back as the exit code (10 from `custom-1` for ⌥↩,
+11 from `custom-2` for ⌃D). On macOS the **Shelf** keeps its own bar. The **Shelf** is still the
 boundary with the machine on both, which is how `CONTEXT.md` now defines it.
 
 The reason is N5 and N6 applied to the **Shelf**'s own code: one UI codebase rather than two. Swift
@@ -19,12 +19,15 @@ second window.
 
 ## Considered options
 
-- **An own GTK layer-shell bar.** It would match the macOS bar key for key. Rejected for the second
-  codebase, not for anything it would do badly.
-- **walker or anyrun, through a plugin.** A richer bar than fuzzel. Rejected because it ties Starkit
-  to one launcher's plugin API, while the dmenu contract is spoken by fuzzel, tofi, rofi-wayland and
-  bemenu alike. With dmenu, changing bars is one line of `starkit.toml`, and only the `custom-N`
-  keys are fuzzel's own.
+### An own GTK layer-shell bar
+
+It would match the macOS bar key for key, and was rejected for the second codebase alone.
+
+### walker or anyrun, through a plugin
+
+Either is a richer bar than fuzzel. Rejected because it ties Starkit to one launcher's plugin API,
+while the dmenu contract is spoken by fuzzel, tofi, rofi-wayland and bemenu alike. With dmenu,
+changing bars is one line of `starkit.toml`, and only the `custom-N` keys are fuzzel's own.
 
 ## Consequences
 

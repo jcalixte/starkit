@@ -20,13 +20,13 @@ FFI, so a **Script** owning the network costs nothing extra.
 
 ## Consequences
 
-This is not BEAM Gleam, and it is not meant to be. No `gleam_erlang`, no actors or OTP, and any
-Erlang-only Hex package is unavailable. Every **Script** written against this decision assumes a
+This is Gleam without the BEAM, by intent: `gleam_erlang`, actors, OTP and every Erlang-only Hex
+package are unavailable. Every **Script** written against this decision assumes a
 JavaScript runtime, so reversing it later means revisiting all of them. That is what makes the
 decision worth writing down; the ~350 ms on its own would not be.
 
-A JavaScript runtime becomes a hard dependency of the **Shelf**. Accepted knowingly: one is already
-on this machine, and the alternative dependency was Erlang/OTP, which is larger.
+A JavaScript runtime becomes a hard dependency of the **Shelf**. That is accepted knowingly: one is
+already on this machine, and the alternative dependency was Erlang/OTP, which is larger.
 
 > Superseded in part by [ADR 0003](./0003-run-artefacts-on-bun.md). This ADR named `node` as that
 > runtime without measuring the choice; 0003 measures it and replaces it with `bun`. The target

@@ -35,13 +35,14 @@ permanently, since no rebuild would ever move the artefact again. Any editor tha
 save without changing a byte reaches it, and the machine this was found on was already in that
 state.
 
-The lesson generalises past the fix. The **Shelf** and Gleam have to mean the same thing by
+The **Shelf** and Gleam have to mean the same thing by
 "changed", and where they differ Gleam wins, because Gleam is the one that decides what gets
 compiled. Hashing asks the same question Gleam asks, in the same way.
 
-Costs, taken knowingly: one file of Starkit's own bookkeeping (`~/.starkit/built.json`), which the
-next successful build rewrites and which failing to read means refusing **Scripts** that would have
-run, the safe direction. Five SHA-256s over about a kilobyte each, per check.
+The costs, taken knowingly, are two. One is a file of Starkit's own bookkeeping
+(`~/.starkit/built.json`), which the next successful build rewrites and which failing to read means
+refusing **Scripts** that would have run, the safe direction. The other is five SHA-256s over about
+a kilobyte each, per check.
 
 An mtime stamp of the last successful build was considered and would have fixed this case too, at
 less state. Hashing was chosen because it eliminates the whole class: a `git checkout`, a restore
@@ -50,8 +51,8 @@ and none of them defeat a hash.
 
 ## Consequences
 
-The guarantee covers **Scripts** you have not touched, not **Scripts** you touched during someone
-else's breakage. Edit `clean.gleam` validly while `youtube.gleam` is broken and Clean refuses too,
+The guarantee covers only **Scripts** you have not touched. One you touched during someone else's
+breakage is outside it. Edit `clean.gleam` validly while `youtube.gleam` is broken and Clean refuses too,
 because it cannot be compiled. This is accepted: it only happens while actively editing, and the
 alternative is running code that is not what is on disk.
 

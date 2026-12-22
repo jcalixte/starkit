@@ -17,8 +17,8 @@ Output is byte-identical on all three and `run.mjs` needs no edit, since its `no
 `node:path` imports resolve under bun and deno alike, so this cost one string in C12 instead of a
 migration.
 
-What matters is that a cold spawn per run fits F5 on bun and does not on node; the three-times
-figure is incidental. Node's 54.9 ms is 2.7× over budget, which is the entire reason T3 exists:
+The result is that a cold spawn per run fits F5 on bun and does not on node; the three-times figure
+is incidental. Node's 54.9 ms is 2.7× over budget, which is the entire reason T3 exists:
 spawn speculatively at **Summon** so the process is warm by the time you press Enter, and pay for it
 with a process lifecycle in C4. On bun that machinery buys about 11 ms.
 
@@ -36,8 +36,8 @@ every test dies.
 
 ### bun with a fallback to node
 
-Rejected, and worth recording. Node's cold-spawn-per-run is 2.7× over F5, so falling back to node
-means running a different design and not a slower version of this one. Supporting both means keeping
+Rejected, because node's cold-spawn-per-run is 2.7× over F5, so falling back to node means running
+a different design and not a slower version of this one. Supporting both means keeping
 all of T3's resident-process machinery alive for a path exercised approximately never, buying bun's
 speed and node's complexity at once, and the divergence stays hidden until the day it fires. A
 missing runtime is what F15 and C10 already handle: red before it is needed, the same treatment
@@ -50,7 +50,7 @@ last paragraph of ADR 0001. Nothing else in that decision changes, because the c
 still JavaScript and every **Script** written against it is unaffected.
 
 N7 takes on a faster-moving runtime. bun ships patch releases weekly where node ships monthly, and
-N7 promises an upgrade is never an event. Measured instead of assumed: 1.3.8 and 1.3.14 spawn within
+N7 promises an upgrade is never an event. This was measured: 1.3.8 and 1.3.14 spawn within
 noise of each other. That is one data point and not a guarantee, and the risk is knowingly accepted
 here.
 
