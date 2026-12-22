@@ -1,6 +1,6 @@
 //// Opens everything you need outside work.
 ////
-//// A stub, like work.gleam — fill in your own app list on your own machine.
+//// A stub, like work.gleam: fill in your own app list on your own machine.
 
 import starkit.{type Script, Decides, Script}
 

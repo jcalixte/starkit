@@ -1,7 +1,7 @@
 //// Turns a URL into `[Title](url)` by reading the page's h1, and pastes it.
 ////
-//// The title is found by scanning HTML, not parsing it, and gets some pages wrong: those are pinned
-//// in the test suite.
+//// The title is found by scanning the HTML without parsing it, and gets some pages wrong: those
+//// are pinned in the test suite.
 
 import gleam/fetch
 import gleam/http/request
@@ -98,7 +98,7 @@ pub fn title_in(html: String) -> Result(String, Nil) {
   }
 }
 
-/// The first h1, not the best: a page whose masthead is a h1 pastes the site's name. A known limit,
+/// Takes the first h1, so a page whose masthead is a h1 pastes the site's name. A known limit,
 /// pinned in the tests.
 fn first_h1(html: String) -> Result(String, Nil) {
   use #(_, after_name) <- result.try(string.split_once(html, "<h1"))

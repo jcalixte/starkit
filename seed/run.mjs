@@ -34,7 +34,7 @@ switch (verb) {
   }
 
   default:
-    fail(`unknown verb ${JSON.stringify(verb ?? "")} — expected describe or run`);
+    fail(`unknown verb ${JSON.stringify(verb ?? "")}: expected describe or run`);
 }
 
 function fail(message) {

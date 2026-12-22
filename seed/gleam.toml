@@ -2,12 +2,12 @@ name = "starkit"
 # Fixed, and not the app's version: nothing reads this field.
 version = "1.0.0"
 
-# JavaScript, not Erlang: see docs/adr/0001-compile-gleam-to-javascript.md in the Starkit repo. No
-# OTP, no actors, no Erlang-only Hex packages.
+# Compiled to JavaScript: see docs/adr/0001-compile-gleam-to-javascript.md in the Starkit repo. OTP,
+# actors and Erlang-only Hex packages are unavailable on this target.
 target = "javascript"
 
-# bun, not node: see docs/adr/0003-run-artefacts-on-bun.md. Only affects `gleam test`; the Shelf
-# spawns bun itself.
+# bun runs the tests: see docs/adr/0003-run-artefacts-on-bun.md. Only affects `gleam test`; the
+# Shelf spawns bun itself.
 [javascript]
 runtime = "bun"
 

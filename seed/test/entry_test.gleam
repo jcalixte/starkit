@@ -34,8 +34,8 @@ pub fn text_that_would_break_the_json_is_escaped_test() {
     == "{\"effects\":[{\"kind\":\"notify\",\"message\":\"she said \\\"go\\\"\\nthen left\"}]}"
 }
 
-/// By field name, not whole: adding a Script to the seed must not fail this, but renaming a field
-/// must.
+/// Compared by field name, so adding a Script to the seed does not fail this but renaming a field
+/// does.
 pub fn a_manifest_carries_the_field_names_the_shelf_reads_test() {
   let manifests = entry.describe()
 

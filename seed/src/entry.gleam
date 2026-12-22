@@ -1,7 +1,7 @@
 //// The entry point the Shelf invokes.
 ////
-////   describe                  → every manifest, as a bare JSON array
-////   run <keyword> <payload>   → a JSON object: the Effects one Script decided on, or a Refusal
+////   describe                  prints every manifest, as a bare JSON array
+////   run <keyword> <payload>   prints a JSON object: one Script's Effects, or a Refusal
 ////
 //// Shelf-owned: vendored into ~/.starkit and overwritten on every install.
 
@@ -39,8 +39,7 @@ pub fn run(keyword: String, payload: String) -> Promise(String) {
   |> promise.map(json.to_string)
 }
 
-/// Pattern-matched, not reached through `script.run`: that is the one field the two constructors
-/// do not share a type for.
+/// Pattern-matched, because `run` is the one field the two constructors do not share a type for.
 fn decide(script: Script, input: String, context: Context) -> Promise(Json) {
   case script {
     Script(run: run, ..) -> promise.resolve(answer(run(input, context)))
@@ -88,7 +87,7 @@ fn manifest(script: Script) -> Json {
   ])
 }
 
-/// Null, not an empty string: `""` is a question with no label.
+/// Null, because `""` is a question with no label.
 fn asks(asking: Asking) -> Json {
   case asking {
     Decides -> json.null()
@@ -128,7 +127,7 @@ fn tagged(kind: String, field: String, value: String) -> Json {
   json.object([#("kind", json.string(kind)), #(field, json.string(value))])
 }
 
-/// `refusal`, not `error`: `error` would collide with Swift's own when the Shelf decodes this.
+/// `refusal`, because `error` would collide with Swift's own when the Shelf decodes this.
 fn refusal(why: String) -> Json {
   json.object([#("refusal", json.string(why))])
 }

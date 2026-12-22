@@ -12,7 +12,7 @@ pub fn script() -> Script {
     needs: [],
     asks: Decides,
     run: fn(_input, _context) {
-      // One starkit.Open per application, in the order you want them opened — the last one ends up
+      // One starkit.Open per application, in the order you want them opened. The last one ends up
       // frontmost. For example:
       //
       //   [starkit.Open("Ghostty"), starkit.Open("Slack")]
