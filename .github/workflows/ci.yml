@@ -12,7 +12,7 @@ permissions:
 jobs:
   # One job: the seed's tests import `registry`, and only the Swift binary can generate that module.
   build:
-    # macos-15, not macos-14: Package.swift declares swift-tools-version 6.0, which the Xcode 15
+    # macos-15, because Package.swift declares swift-tools-version 6.0, which the Xcode 15
     # that macos-14 defaults to cannot read.
     runs-on: macos-15
 
@@ -46,8 +46,8 @@ jobs:
       - name: Install the Toolchain
         run: brew install gleam bun
 
-      # seed/src/registry.gleam is generated, never committed: nothing under seed/ typechecks until
-      # this has run.
+      # seed/src/registry.gleam is generated and never committed, so nothing under seed/ typechecks
+      # until this has run.
       - name: Generate the registry
         env:
           STARKIT_HOME: ${{ github.workspace }}/seed
