@@ -62,7 +62,7 @@ fi
 ./scripts/build.sh "$CONFIGURATION"
 
 # Refused here rather than by Apple after a five-minute round trip.
-# -dvvv, because the Authority lines only appear at verbose=4.
+# -dvvv instead of -dv, because the Authority lines only appear at verbose=4.
 AUTHORITY="$(codesign -dvvv "$APP" 2>&1 | sed -n 's/^Authority=//p' | head -1)"
 case "$AUTHORITY" in
 "Developer ID Application:"*) ;;

@@ -11,8 +11,8 @@ cd "$(dirname "$0")/.."
 
 IDENTITY="${STARKIT_IDENTITY:-}"
 if [ -z "$IDENTITY" ]; then
-	# `find-identity -v`, because it lists only trusted identities, which a Developer
-	# ID is and the self-signed certificate is not.
+	# `find-identity -v` instead of `find-certificate`, because it lists only trusted identities,
+	# which a Developer ID is and the self-signed certificate is not.
 	found="$(security find-identity -v -p codesigning 2>/dev/null |
 		sed -n 's/.*"\(Developer ID Application: [^"]*\)".*/\1/p')"
 	if [ "$(printf '%s' "$found" | grep -c . || true)" -gt 1 ]; then

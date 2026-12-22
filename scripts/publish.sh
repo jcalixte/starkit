@@ -108,8 +108,8 @@ fi
 "$GH" release create "$TAG" "$ZIP" --repo "$REPO" \
 	--title "Starkit $VERSION" --notes-file "$NOTES"
 
-# Hashed from what GitHub serves, because a wrong sha256 fails at
-# `brew install` on someone else's machine.
+# Hashed from what GitHub serves instead of from the file on this disk, because a wrong sha256
+# fails at `brew install` on someone else's machine.
 SERVED="$WORK/served.zip"
 curl -fsSL -o "$SERVED" "https://github.com/$REPO/releases/download/$TAG/Starkit-$VERSION.zip"
 SHA="$(shasum -a 256 "$SERVED" | cut -d' ' -f1)"
