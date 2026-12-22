@@ -1,15 +1,15 @@
-# House IV — Operations × Controls
+# House IV: Operations × Controls
 
-**Cascade:** [I Needs × Functions](./house-1-needs-functions.md) → [II Functions × Components](./house-2-functions-components.md) → [III Components × Operations](./house-3-components-operations.md) → **IV Operations × Controls** · [all four in DESIGN.md](../../DESIGN.md#houses-of-quality)
+**Cascade:** [I Needs × Functions](./house-1-needs-functions.md) > [II Functions × Components](./house-2-functions-components.md) > [III Components × Operations](./house-3-components-operations.md) > **IV Operations × Controls**. All four are in [DESIGN.md](../../DESIGN.md#houses-of-quality).
 
 Process control: the operations against the gates that would catch a regression in one.
 
-[`DESIGN.md` §11](../../DESIGN.md#11-the-deployment-cascade--houses-iii-and-iv) holds the relation
+[`DESIGN.md` §11](../../DESIGN.md#11-the-deployment-cascade-houses-iii-and-iv) holds the relation
 cells this renders. The importance column is [House III](./house-3-components-operations.md)'s
 relative weight.
 
-<!-- Rendered from the tables named above. A house is a rendering, not a source: change the
-     table first, then redraw this. -->
+<!-- Rendered from the tables named above, which are the source: change the table first, then
+     redraw this. -->
 
 ```tikz
 
@@ -364,29 +364,30 @@ relative weight.
 \end{document}
 ```
 
-**CI (50.1 %) and `swift test` (23.7 %) carry three-quarters of the control weight in this system**,
-and the third-ranked control is the `--bench` protocol at 10.3 % — by hand, on one machine, five
-runs of twenty samples, medians quoted. `SPEC.md` argues for that ("latency assertions in CI would
-be flaky and would not be trusted") and §8 records the protocol, so the position is held
-deliberately. The number is new: a tenth of the control weight is a person running a flag.
+CI (50.1 %) and `swift test` (23.7 %) carry three-quarters of the control weight in this system.
+The third-ranked control is the `--bench` protocol at 10.3 %, which is run by hand on one machine as
+five runs of twenty samples, with medians quoted. `SPEC.md` argues for that ("latency assertions in
+CI would be flaky and would not be trusted") and §8 records the protocol, so the position is held
+deliberately. What the house adds is the number: a tenth of the control weight is a person running a
+flag.
 
-**K7, the menu bar going red, is the most automatic control in the system and is not in CI at all**
-— it fires within 200 ms of a save, on the machine, forever. K9 ranks last at 0.5 %, which is right:
+K7, the menu bar going red, is the most automatic control in the system and runs outside CI: it
+fires on the machine within 200 ms of every save. K9 ranks last at 0.5 %, which is right:
 it guards one operation that runs at most once per release.
 
-**And the cascade stops here.** No control in this house reaches C1 or C6, because
+The cascade stops here, and no control in this house reaches C1 or C6, because
 [House III](./house-3-components-operations.md) gave them no operation to be controlled through, and
-[House II](./house-2-functions-components.md) ranked them 1st and 2nd of twelve. G → F → C → O → K
-terminates at `swift build` for the two heaviest components in the design. That sentence is the
-whole reason to draw four houses instead of one.
+[House II](./house-2-functions-components.md) ranked them 1st and 2nd of twelve. For the two
+heaviest components in the design, the chain from G through F, C and O to K terminates at
+`swift build`, and showing that is the reason to draw four houses instead of one.
 
 ---
 
-**Carried from [House III](./house-3-components-operations.md). Nothing carries on from here** —
-**Controls** are the last phase of the cascade, so this basement feeds no further house. Read the
+This house is carried from [House III](./house-3-components-operations.md) and is the last one:
+**Controls** are the final phase of the cascade, so this basement feeds no further house. Read the
 chain backwards from any weight in it and you reach a **Need** in
 [House I](./house-1-needs-functions.md) with a number beside it.
 
-Recompute in order I → II → III → IV. Each house reads the one before it, so redrawing them out of
-order silently mixes generations — the rule is in
+Recompute in the order I, II, III, IV. Each house reads the one before it, so redrawing them out of
+order silently mixes generations. The rule is in
 [`DESIGN.md`](../../DESIGN.md#how-to-keep-this-honest) under "How to keep this honest".

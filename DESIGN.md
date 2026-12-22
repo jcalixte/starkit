@@ -1,10 +1,10 @@
-# Starkit — Design (QFD)
+# Starkit: Design (QFD)
 
 How Starkit delivers what `CONTEXT.md` names. This document owns needs, measurable functions,
-chosen approaches, and the trade-offs taken. It does not define vocabulary, which is `CONTEXT.md`'s
-job, and it does not record hard-to-reverse decisions, which live in `docs/adr/`.
+chosen approaches, and the trade-offs taken. Vocabulary is defined in `CONTEXT.md`, and
+hard-to-reverse decisions are recorded in `docs/adr/`.
 
-Every target below comes from a measurement on the development machine and not an estimate.
+Every target below was measured on the development machine.
 Where a number appears without a source, it is a budget still to be verified.
 
 Strength weights used in matrices: **9** strong, **3** medium, **1** weak, blank none.
@@ -15,10 +15,10 @@ Strength weights used in matrices: **9** strong, **3** medium, **1** weak, blank
 
 Four houses, cascaded, each one's importance column carried down from the one before: **Needs** set
 the weight, **Functions** inherit it, **Components** inherit theirs from the functions, **Operations**
-from the components, and **Controls** from the operations. Nothing in a basement is asserted.
+from the components, and **Controls** from the operations, so every figure in a basement is derived.
 
-The diagrams live in their own files because each carries the TikZ preamble in full — there is no
-project-level one — and 240 lines of LaTeX ahead of §1 would bury the document they describe.
+The diagrams live in their own files because each carries the TikZ preamble in full (there is no
+project-level one), and 240 lines of LaTeX ahead of §1 would bury the document they describe.
 
 | House | Renders | Drawn in | Table behind it |
 | ----- | ------- | -------- | --------------- |
@@ -29,21 +29,22 @@ project-level one — and 240 lines of LaTeX ahead of §1 would bury the documen
 
 Start with [House I](./docs/houses/house-1-needs-functions.md): it is the whole design on one page.
 
-No house draws the perception zone. §3 holds measured function benchmarks and no 0–5 need ratings,
+No house draws the perception zone. §3 holds measured function benchmarks and no 0-5 need ratings,
 and inventing seven of them for Script Kit would be the guess §3 refuses on the record.
 
-**What the four of them found**, in one place, with the detail in §5, §7, §11 and §10:
+What the four of them found, with the detail in §5, §7, §11 and §10:
 
-- **F10 and F2 rank first and second**, which is C6 and C2. §7 had argued that about C6 already.
-- **C1 ranks first among components** at 15.6 % and had never been singled out at all.
-- **C7 is joint-riskiest and 9th by weight.** §7 was ranking by risk and calling it effort.
-- **N4 is weight 8 and has no function.** Footprint is met by trades, not by anything §2 holds.
-- **The cascade stops at `swift build` for C1 and C6** — 29.3 % of the component weight reaches no
-  operation and therefore no control. Deliberate, per `SPEC.md`, and now sized.
+- F10 and F2 rank first and second, which is C6 and C2. §7 had argued that about C6 already.
+- C1 ranks first among components at 15.6 % and had never been singled out at all.
+- C7 is joint-riskiest and 9th by weight. §7 was ranking by risk and calling it effort.
+- N4 is weight 8 and has no function. Footprint is met by trades, and §2 holds nothing that
+  serves it.
+- The cascade stops at `swift build` for C1 and C6, so 29.3 % of the component weight reaches no
+  operation and therefore no control. That is deliberate, per `SPEC.md`, and now sized.
 
 ---
 
-## 1. Needs — the WHATs
+## 1. Needs: the WHATs
 
 One user, so weights are asserted directly instead of derived from segments.
 
@@ -60,7 +61,7 @@ One user, so weights are asserted directly instead of derived from segments.
 N2 outranks N1 deliberately: a launcher that is fast but occasionally absent is worse than one
 that is merely quick, because the absence costs a whole trip to diagnose.
 
-## 2. Functions — the HOWs
+## 2. Functions: the HOWs
 
 ### Summon & match
 
@@ -76,8 +77,8 @@ that is merely quick, because the absence costs a whole trip to diagnose.
 
 | ID  | Function                                | Dir | Target (now)                     |
 | --- | --------------------------------------- | :-: | -------------------------------- |
-| F4  | Bring the **Artefact** up to date, or **Refuse** | ↓ | ≤ 40 ms; measured 23–25 ms    |
-| F5  | Execute the **Artefact**                |  ↓  | ≤ 20 ms; measured 27–29 ms cold, which is the design (T3 dropped) |
+| F4  | Bring the **Artefact** up to date, or **Refuse** | ↓ | ≤ 40 ms; measured 23-25 ms    |
+| F5  | Execute the **Artefact**                |  ↓  | ≤ 20 ms; measured 27-29 ms cold, which is the design (T3 dropped) |
 | F6  | Gather only the declared **Context**    |  ↓  | ≤ 5 ms; measured 0.013 ms, against 463 ms via `osascript` |
 
 ### Act
@@ -92,9 +93,9 @@ that is merely quick, because the absence costs a whole trip to diagnose.
 | --- | --------------------------------------- | :-: | -------------------------------- |
 | F8  | Hold the chord, and be visibly broken when it can't | ↑ | 100 % held; failure shown, never silent |
 | F9  | Be ready after login                    |  ↓  | ≤ 3 s; 734 ms from `env -i`, and ~3 s across a real boot (T7.1) |
-| F10 | Surface breakage at save time, not **Summon** time | ↓ | ≤ 500 ms after save; measured 201–238 ms, and 360 ms against the installed app |
+| F10 | Surface breakage at save time, not **Summon** time | ↓ | ≤ 500 ms after save; measured 201-238 ms, and 360 ms against the installed app |
 | F12 | Report a run that failed at runtime     |  ↑  | message survives the bar closing |
-| F14 | Bound how long a run may hold the bar   |  ↓  | killed at 5 s; measured 5004–5007 ms, spinner shown while running |
+| F14 | Bound how long a run may hold the bar   |  ↓  | killed at 5 s; measured 5004-5007 ms, spinner shown while running |
 | F15 | Follow the **Toolchain** the shell reports, and notice when it moves | ↑ | 0 manual configuration; a missing runtime is red before it is needed |
 
 ### Author
@@ -114,19 +115,19 @@ machine; blanks are where nothing was measured.
 
 | Function                     | Starkit (measured) | Script Kit (measured) |
 | ---------------------------- | ------------------ | --------------------- |
-| F5 execute                   | 27–29 ms           | —                     |
-| F6 gather **Running Apps**   | 0.013–0.020 ms in-process, 4.2–5.7 ms on the first read | 463 ms, `osascript` |
+| F5 execute                   | 27-29 ms           |                       |
+| F6 gather **Running Apps**   | 0.013-0.020 ms in-process, 4.2-5.7 ms on the first read | 463 ms, `osascript` |
 | **Vocabulary** size (N6)     | 12 bespoke names   | 356 injected globals  |
 | On-disk total (N4)           | 3.9 MB             | 1.86 GB               |
-| — the app                    | 492 KB             | 717 MB (Electron)     |
-| — support directory          | 3.4 MB `~/.starkit`, of which 3.3 MB is Gleam's `build/` | 1.1 GB `~/.kit` + 42 MB `~/.kenv` |
-| Idle RSS (N4)                | 86 MB resident, 21 MB phys footprint | — |
-| Idle CPU (N4)                | 0 ms over 300 s, and 0 again over 60 s with C6 watching | — |
+| On disk: the app             | 492 KB             | 717 MB (Electron)     |
+| On disk: support directory   | 3.4 MB `~/.starkit`, of which 3.3 MB is Gleam's `build/` | 1.1 GB `~/.kit` + 42 MB `~/.kenv` |
+| Idle RSS (N4)                | 86 MB resident, 21 MB phys footprint |  |
+| Idle CPU (N4)                | 0 ms over 300 s, and 0 again over 60 s with C6 watching |  |
 
 What this tells us: the `osascript` figure is the single largest latency in the current system and
 disappears entirely by moving **Context** gathering in-process. The 356-to-12 vocabulary ratio is
 what "real simplicity" meant, and it is already banked by the closed vocabularies in `CONTEXT.md`,
-so the design's job on N6 is not to erode it.
+so the design's job on N6 is to preserve it.
 
 Idle cost was measured at T8.2 against the installed bundle launched by `SMAppService` and left
 alone. The two memory figures are both true and answer different questions: 86 MB is what `ps`
@@ -136,16 +137,15 @@ it quit. N4 is about the second. Script Kit's column stays a blank on both rows 
 it means launching it, and it takes ⌃⌘K with a `CGEventTap` that consumes the chord before Carbon
 dispatch (§4 F8), so the measurement would cost the working system it is being compared against.
 
-The CPU figure is a zero, and the reason is structural. 0.47 s of CPU across a 22-minute life, none
-of it in the 300 s window, which is under the 10 ms `ps` resolves to, so what was measured is
-"nothing measurable" and not a small quantity. All of it was spent at launch, because after launch
-nothing in Starkit runs until the chord arrives: no timer, no poll. C6 was the one thing expected to
-change this and it did not. Re-taken at T9.2 with the stream running, the CPU time did not move
-across 60 s and the resident size did not either. An `FSEvents` stream is a subscription: the process
-is told, it does not ask. A polling design would have shown up in this row; this one contains no
-poll.
+The CPU figure is a zero for a structural reason. Starkit used 0.47 s of CPU across a 22-minute
+life, none of it in the 300 s window, which is under the 10 ms `ps` resolves to, so what was measured
+is "nothing measurable". All of it was spent at launch, because Starkit has no timer and no poll,
+and after launch nothing in it runs until the chord arrives. C6 was the one thing expected to change
+this. Re-taken at T9.2 with the stream running, neither the CPU time nor the resident size moved
+across 60 s, because an `FSEvents` stream is a subscription and the system tells the process when
+something has changed. A polling design would have shown up in this row.
 
-## 4. Cascade — Needs → Functions → How → Components
+## 4. Cascade: Needs → Functions → How → Components
 
 Each function sits under the need it serves most; secondary needs are noted inline.
 
@@ -168,8 +168,8 @@ Each function sits under the need it serves most; secondary needs are noted inli
       for both tools, `command -v` so the shell's own answer wins and a version manager's shim
       resolves as a shim. It follows version-manager moves for free. Rejected: caching absolute
       paths at install, which pins whatever was current then. `~/.starkit/starkit.toml` holds an
-      *override* for when the shell lies, not the source of truth, and a wrong path in it goes red
-      at launch and not at the **Summon** that first needs it
+      *override* for when the shell lies, while the shell stays the source of truth, and a wrong
+      path in it goes red at launch, before the **Summon** that first needs it
       - The shell must be interactive, `-ilc` and not `-lc`. Corrected at T1.2 against a
         measurement: a login shell that is not interactive never reads `~/.zshrc`, which is where
         `PATH` is actually set. `~/.bun/bin` is added there on this machine, so `-lc` cannot see
@@ -180,7 +180,7 @@ Each function sits under the need it serves most; secondary needs are noted inli
         would have gone red on every boot, the exact F9 failure, reachable only by testing from an
         empty environment instead of a terminal. Costs 510 ms against 35 ms, once per launch,
         17 % of the 3 s budget. `-ic` was measured at 537 ms, so dropping `.zprofile` buys nothing:
-        the price is reading `~/.zshrc`, not the login half
+        the whole price is reading `~/.zshrc`
       - The registration is macOS's, and it is about a bundle rather than a path. Asked for by
         `install.sh` through the *installed* bundle, for the reason `SPEC.md` records under
         `install.sh`, and read back fresh every time the menu opens, since System Settings can
@@ -189,12 +189,13 @@ Each function sits under the need it serves most; secondary needs are noted inli
         so neither silently unregisters
       - **Component**: C9 LoginItem · C12 Toolchain
   - **F10** Surface breakage at save time, not **Summon** time
-    - **How**: `FSEventStream` on `~/.starkit/src` → regenerate the registry, build, rewrite the
-      **Manifests**, then set the menu bar state. The whole of `src/` and not `src/scripts/`,
-      because an install vendors `starkit.gleam`, `entry.gleam` and `text.gleam` into that same tree
+    - **How**: an `FSEventStream` on `~/.starkit/src` triggers a pass that regenerates the
+      registry, builds, rewrites the **Manifests**, then sets the menu bar state. It watches the
+      whole of `src/`, which is wider than `src/scripts/`, because an install vendors
+      `starkit.gleam`, `entry.gleam` and `text.gleam` into that same tree
       and C5 already treats the first two as shared modules: the **Vocabulary** changing under
       someone's feet has to invalidate their **Artefacts** like a **Script** changing does
-      - Measured at T9.2 at 201–238 ms from save to rebuilt, of which 73–87 ms is Starkit's own
+      - Measured at T9.2 at 201-238 ms from save to rebuilt, of which 73-87 ms is Starkit's own
         work: regenerate, `gleam build`, `describe`, write. A save that does not compile reaches the
         menu bar in 169 ms with the previous list still in the bar, which is F2 and F10 being the same
         mechanism seen from two sides. Two outliers at 594 and 628 ms were recorded under load, and
@@ -209,7 +210,7 @@ Each function sits under the need it serves most; secondary needs are noted inli
         as two rebuilds at zero latency, the second of them wasted
       - Writing the registry is itself a change inside the watched tree, so adding or removing a
         **Script** costs one extra pass. It terminates because the second finds the file already
-        correct and writes nothing, which is convergence and not a path filter, since an editor's
+        correct and writes nothing. Convergence was chosen over a path filter because an editor's
         temporary is a name this code would have to guess at
       - **Component**: C6 Watcher · C10 MenuBarStatus
   - **F4** Bring the **Artefact** up to date, or **Refuse** _(also N1)_
@@ -250,12 +251,12 @@ Each function sits under the need it serves most; secondary needs are noted inli
         and **60.9 ms** to become key, against medians of 7.4 and 13.6. The window server, the
         material and the first activation each charge once, and building the window pays none of
         them. A silent pass through `orderFront` at launch, transparent and off screen, moves the
-        charge to where nothing is waiting: first **Summon** 10.5–12.0 ms and 19.7–23.6 ms across
+        charge to where nothing is waiting: first **Summon** 10.5-12.0 ms and 19.7-23.6 ms across
         three runs, in line with their own medians
       - "On screen" and "ready to type" are two numbers, which is what T0.5 handed forward:
         activation travels through the window server, so `isKeyWindow` is false on the run-loop turn
         that shows the panel. Both are inside the 50 ms now; before the warm pass the second was
-        not, and the gap is not cosmetic, because keys pressed before the panel is key go to the
+        not, and the gap matters, because keys pressed before the panel is key go to the
         application the person came from
       - **Component**: C1 SummonPanel
   - **F2** Know the catalogue without building
@@ -283,8 +284,8 @@ Each function sits under the need it serves most; secondary needs are noted inli
   - **F3** Narrow to a **Script** as you type
     - **How**: prefix match on **Keyword** over ~5 entries; no index worth building
       - Measured at T2.4: 2.0 ms for the keystroke that changes the shape of the bar, 0.1 ms for
-        one that does not. The match itself is not what costs. Resizing the window and drawing a
-        row that was hidden is, and it is paid only when the number of matches changes. Both are
+        one that does not. The match itself is cheap. The cost is in resizing the window and
+        drawing a row that was hidden, and it is paid only when the number of matches changes. Both are
         inside one frame, so the rows are built at launch and reused instead of created per
         keystroke: the same argument as F1, one level down
       - An empty field selects nothing, the same rule F11 already holds. Nothing typed lists the
@@ -303,27 +304,27 @@ Each function sits under the need it serves most; secondary needs are noted inli
     - T3 dropped at T1.4. Its whole justification was that a cold spawn cost 54.9 ms on node,
       2.7× over budget; on bun it is 22.7 ms median, 3 ms over a threshold whose entire purpose is
       imperceptibility, under two frames at 60 Hz, next to **Effects** that launch applications.
-      What it would have bought is ~16 ms. What it would have cost was not only the process
-      lifecycle: a process spawned before a **Keyword** is known cannot be handed one on `argv`, so
+      It would have bought ~16 ms. It would have cost the process lifecycle and more: a process
+      spawned before a **Keyword** is known cannot be handed one on `argv`, so
       feeding it a run means replacing `run.mjs`'s argument reading with a stdin protocol, framing
       and a read loop, in a **Shelf**-owned file vendored into `~/.starkit`, on top of dismissal
       mid-run, a second **Summon**, a child that died while waiting, and a build that landed
       underneath it. §7 named C4 the riskiest component; this is the version with no lifecycle in it
-    - Its conflict with F1 is dissolved rather than resolved. There is no speculative spawn to
-      sequence after the panel, so nothing competes with F1's 50 ms
+    - Its conflict with F1 is gone: with no speculative spawn to sequence after the panel,
+      nothing competes with F1's 50 ms
       - **Component**: C4 Runner
   - **F6** Gather only the declared **Context**
     - **How**: `NSWorkspace.runningApplications` filtered to `.activationPolicy == .regular`,
       in-process. Replaces a 463 ms `osascript` call that also needed Automation permission.
-      Built at T4.2 and measured there at **0.006–0.016 ms** against a 5 ms budget, but only
-      after the first read, which costs 2.8–7.8 ms and is buying the workspace connection rather
+      Built at T4.2 and measured there at **0.006-0.016 ms** against a 5 ms budget, but only
+      after the first read, which costs 2.8-7.8 ms and is buying the workspace connection rather
       than the list. That one is paid at launch, where nothing is waiting, for the same reason C1
       builds its window there. Declaring the **Needs** is what makes it free rather than merely
       cheap: a **Script** with an empty `needs` gathers nothing and measures 0.00 ms, so the cost is
       on the runs that asked for it and on no others. The **Needs** cross the wire under the names
       `entry.gleam` decodes them by, and a name this binary does not know is a **Refusal** naming
-      it, because half a **Context** is not a smaller **Context** but a **Script** deciding about a
-      machine that does not exist
+      it, because with half a **Context** a **Script** would be deciding about a machine that does not
+      exist
       - **Component**: C8 ContextGatherer
   - **F7** Perform each **Effect** in order, restoring focus before **Paste** _(also N5)_
     - **How**: `NSWorkspace.open` / `forceTerminate` need no permission. **Open** measured at
@@ -372,12 +373,12 @@ Each function sits under the need it serves most; secondary needs are noted inli
 - **N3** A new automation is one file and one minute _W:7_
   - **F11** Turn an unmatched **Keyword** into a new **Script**
     - **How**: write `src/scripts/<keyword>.gleam` from a template and open it in `$EDITOR`
-      (Zed). The bar scaffolds, the editor is where all typing happens. Registry generation is a
-      consequence of `src/` changing and not of using the create flow, so a **Script** written
+      (Zed). The bar scaffolds, the editor is where all typing happens. Registry generation
+      follows from `src/` changing, whichever way the file got there, so a **Script** written
       directly in Zed registers itself too; that is the *only* path by which a new **Script**
-      becomes visible, which makes the Watcher load-bearing rather than a convenience. The
+      becomes visible, which makes the Watcher load-bearing. The
       `Create "foo"` row is never the default selection, so Enter on a typo does nothing at all
-      - "Never the default selection" is a type, not a check. The bar's selection became
+      - "Never the default selection" is held by a type. The bar's selection became
         `Int?` at T9.3: with no match there is nothing selected, so ↩ has nothing to act on and the
         offer is reached by a deliberate ↓. Held as an optional instead of as a guard against index
         zero because the alternative puts the offer under the cursor the instant a **Keyword** stops
@@ -385,8 +386,8 @@ Each function sits under the need it serves most; secondary needs are noted inli
         selected does nothing either: the offer sits below the field, and arriving on it by pressing
         *up* is the same accident reached by a different key
       - ⌥↩ takes the offer without a selection, and the row says so in the column where a **Script**
-        lists its **Keywords** — the offer's answer to *what reaches this* is a chord rather than a
-        word, because nothing else does. The rule above survives whole: what is forbidden is the
+        lists its **Keywords**. The offer's answer to *what reaches this* is a chord, since the
+        chord is the only thing that does. The rule above survives whole: what is forbidden is the
         offer being the **default**, and a typo does not end in ⌥. What it removes is the ↓ standing
         between someone who already knows the **Keyword** they are about to write and the editor
         where they will write it. It is the same key F17 gives an existing **Script**, which is why
@@ -395,10 +396,11 @@ Each function sits under the need it serves most; secondary needs are noted inli
       - A row is one of two things, `.script(Manifest)` or `.create(String)`, rather than a
         **Manifest** with a flag on it: a **Manifest** describes a **Script** that exists, and a
         made-up one reaching `run` is the bug the case cannot express
-      - The offer is withheld, never repaired. It appears only for what Gleam would accept as a
-        module name, since the file becomes `import scripts/<keyword>`, so `My Notes` is not offered
-        at all rather than quietly turned into `my_notes`, which would be a **Keyword** nobody can
-        find again. The name shown is derived (`daily_notes` → *Daily notes*), because one field to
+      - The offer is withheld, never repaired. It appears only for what Gleam
+        would accept as a module name, since the file becomes `import scripts/<keyword>`, so
+        `My Notes` is not offered at all. Turning it into `my_notes` unasked would make a
+        **Keyword** nobody can find again. The name shown is derived (`daily_notes` becomes
+        *Daily notes*), because one field to
         fill in is the whole of this function and a wrong guess is one line to change
       - C11 never overwrites. A file can exist while its **Keyword** matches nothing: a **Script**
         that has never compiled is absent from `manifests.json` and therefore absent from the list, so
@@ -412,9 +414,9 @@ Each function sits under the need it serves most; secondary needs are noted inli
       - **Component**: C11 Scaffolder · C6 Watcher
   - **F16** Take a **Script** away without leaving the home row
     - **How**: ⌃D on the selected **Script** asks, ⌃D again moves it to the Trash. C6 notices the
-      file has gone, so this edits `src/scripts/` and nothing else: deleting from the bar and
+      file has gone, so this edits only `src/scripts/`: deleting from the bar and
       deleting in Finder are the same event, which is F11's argument run backwards
-      - The Trash, never `unlink`. This is the only thing in Starkit that destroys something a person
+      - It uses the Trash, never `unlink`. This is the only thing in Starkit that destroys something a person
         wrote, and `~/.starkit` is not a repository, so a **Script** may have existed only there. The
         difference between the two calls is whether a mistake is a mistake or a loss, and `trashItem`
         also puts the undo where someone already knows to look, which no message in a bar can do
@@ -450,8 +452,8 @@ Each function sits under the need it serves most; secondary needs are noted inli
         nothing to do in a field that holds one line, where ⌃D cost F16 the field's forward-delete
       - It refuses instead of creating when the file is not there. A **Keyword** listed with
         nothing behind it is a **Script** that has gone, and writing a template over that answers a
-        question nobody asked — which is the opposite case from the offer, where nothing is listed
-        because nothing was ever written
+        question nobody asked. The offer is the opposite case, where nothing is listed because
+        nothing was ever written
       - **Component**: C11 Scaffolder
   - **F13** Drive the whole bar from the home row _(also N1)_
     - ⌘ chords travel a different road from ⌃ chords, and that is why ⌘V did not work. Everything
@@ -485,7 +487,7 @@ Each function sits under the need it serves most; secondary needs are noted inli
     **Effect** instead of an escape hatch. No function of their own: they are constraints the
     other functions are judged against. Current standing: 0 FFI declarations, 10 bespoke names.
 
-## 5. House I — Needs × Functions
+## 5. House I: Needs × Functions
 
 Transposed against the canonical orientation: functions are rows here, because eighteen markdown
 columns do not fit and [House I](./docs/houses/house-1-needs-functions.md) already draws it the
@@ -515,8 +517,8 @@ strength)`. Rel % is Σ over the house total of 2061, and it is the number House
 | **Σ per need**              |   690   |  675   |  120   |  294   |   84   |   90   |  108   | 2061 |     |       |
 
 **Top engineering priorities.** F10 first (8.6 %) and F2 second (8.3 %), which is C6 and C2, the
-watcher and the catalogue. §7's prose reached the same place by argument — "C6 is the quiet
-load-bearing one" — and the arithmetic did not need telling. F13 third (7.6 %) is the one that
+watcher and the catalogue. §7's prose reached the same place by argument ("C6 is the quiet
+load-bearing one"), and the arithmetic did not need telling. F13 third (7.6 %) is the one that
 would not have been guessed: driving the bar from the home row is worth more than executing an
 **Artefact**, because it is the only function that lands on three needs at once, two of them
 strongly. F16 is last (3.1 %), the newest function in the doc and the least load-bearing, which is
@@ -524,12 +526,12 @@ the right order to have built things in.
 
 **What the need row exposes.** N1 and N2 hold 36 % of the total need weight and take **66 % of the
 house**. The other four needs hold 51 % of the weight and take 19 %. For N5 and N6 that is already
-on the record — §4 says outright they have "no function of their own" — but N4 and N7 are in exactly
+on the record, since §4 says outright they have "no function of their own", but N4 and N7 are in exactly
 the same position and §4 does not say so. N4 is weight 8, the third-heaviest need in the document,
 and 120 of 2061. Nothing in §2 names a footprint. §3 measures one, and the 3.9 MB against 1.86 GB is
-won by T1, T2 and T12 — by trades, not by a function anybody has to hold. See §10.
+won by T1, T2 and T12, which are trades and give nobody a function to hold. See §10.
 
-## 6. Roof — Function × Function
+## 6. Roof: Function × Function
 
 Only the pairs §4 or §9 already argues for. Blank is the overwhelming majority and the honest
 answer: most function pairs in this system do not touch. Symbols follow the houses above.
@@ -545,7 +547,7 @@ answer: most function pairs in this system do not touch. Symbols follow the hous
 | F1 · F6    |   +    | both warm at launch, where nothing is waiting, and for the same stated reason        |
 | F4 · F5    |   +    | a **Stale** **Artefact** **Refuses** instead of running the wrong one                |
 | F4 · F15   |   +    | nothing builds without a resolved `gleam`                                           |
-| F5 · F6    |   +    | `ContextGatherer.warm()` moves the 2.8–7.8 ms first read off the run's clock         |
+| F5 · F6    |   +    | `ContextGatherer.warm()` moves the 2.8-7.8 ms first read off the run's clock         |
 | F5 · F12   |   +    | bun's stack trace reaches the **Refusal**'s `detail` with the **Script**'s own message on top |
 | F5 · F14   |   +    | the 5 s deadline is what bounds a run at all                                        |
 | F5 · F15   |   +    | nothing runs without a resolved `bun`                                               |
@@ -553,20 +555,20 @@ answer: most function pairs in this system do not touch. Symbols follow the hous
 | F1 · F7    |   −    | the bar must activate to be typed into, so **Paste** must hand activation back. 19.4 ms of the 23.1 is that hand-back |
 | F3 · F18   |   −    | a shorthand typed into the same field would sit behind any **Keyword** merely starting with those letters |
 | F13 · F16  |   −    | ⌃D cost the field its `deleteForward:`, and every home-row candidate is a text-editing binding |
-| F9 · F15   |   −    | asking the login shell spends 325–510 ms of a 3 s budget, once per launch            |
+| F9 · F15   |   −    | asking the login shell spends 325-510 ms of a 3 s budget, once per launch            |
 
 **Conflicts that actually shape the design.** Three, and each is handled differently.
 
-- **F1 against F7** is not resolved and cannot be: it is one decision split across C1 and C7, and
+- F1 against F7 is not resolved and cannot be: it is one decision split across C1 and C7, and
   §9 keeps it as a watched tension rather than a fixed bug. The 19.4 ms is the price of the split.
-- **F9 against F15** is paid, knowingly, and is the largest single cost in the system. The
-  alternative — pinning paths in `starkit.toml` — buys 330 ms by trading away the thing N7 exists
+- F9 against F15 is paid, knowingly, and is the largest single cost in the system. The
+  alternative, pinning paths in `starkit.toml`, buys 330 ms by trading away the thing N7 exists
   to get, so it stays a debugging convenience.
-- **F3 against F18** and **F13 against F16** were both resolved inside the function that caused
+- F3 against F18 and F13 against F16 were both resolved inside the function that caused
   them: four match bands, and accepting the loss of `deleteForward:`. Neither needs an ADR.
 
 **F1 against F5 is deliberately blank.** It was the design's sharpest conflict until T1.4 and is
-now dissolved rather than mitigated: with T3 dropped there is no speculative spawn to sequence after
+gone now: with T3 dropped there is no speculative spawn to sequence after
 the panel, so nothing competes with F1's 50 ms. A mark would claim a tension that no longer exists.
 
 ## 7. Components & Function → Component map
@@ -574,11 +576,11 @@ the panel, so nothing competes with F1's 50 ms. A mark would claim a tension tha
 | ID  | Component         | Responsibility                                              | ADR      |
 | --- | ----------------- | ----------------------------------------------------------- | -------- |
 | C1  | SummonPanel       | the bar: show/hide, filtering, key handling                 |          |
-| C2  | Catalogue         | read `manifests.json`, resolve **Keyword** → **Script**      |          |
+| C2  | Catalogue         | read `manifests.json`, resolve a **Keyword** to its **Script** |          |
 | C3  | HotKey            | register ⌃⌘K, report failure to hold it                     |          |
 | C4  | Runner            | spawn/kill `bun`, feed a run, 5 s deadline, collect **Effects** and stderr | ADR-0001, ADR-0003 |
 | C5  | Builder           | `gleam build`, per-**Script** **Stale** check by content hash | ADR-0002 |
-| C6  | Watcher           | `FSEvents` → regenerate registry, build, rewrite **Manifests**   | ADR-0002 |
+| C6  | Watcher           | on `FSEvents`, regenerate registry, build, rewrite **Manifests** | ADR-0002 |
 | C7  | Effector          | perform every **Effect**, focus and clipboard                |          |
 | C8  | ContextGatherer   | gather declared **Context** slices in-process                |          |
 | C9  | LoginItem         | `SMAppService` registration                                 |          |
@@ -616,26 +618,26 @@ component's weight is inherited from the needs and not asserted here. House tota
 | **Rank**                      | 1  | 3  | 12 | 3  | 8  | 2  | 9  | 11 | 9  | 5   | 7   | 6   |
 | **Rel %**                     | 15.6 | 10.8 | 2.9 | 10.8 | 6.4 | 13.7 | 4.4 | 3.8 | 4.4 | 10.3 | 7.3 | 9.6 |
 
-**Where the engineering effort goes — and where the ranking disagrees.** The paragraph this replaces
+**Where the engineering effort goes, and where the ranking disagrees.** The paragraph this replaces
 said C4 and C7 carry the most risk and C6 is the quiet load-bearing one. Computing it confirms half
 of that and contradicts the other half, so both now get said with the axis named.
 
-- **C6 Watcher ranks 2nd (13.7 %)**, which is the confirmation. It was argued for as "the quiet
-  load-bearing one" and it is: five functions touch it, and it owns F10 — the highest-weighted
-  function in the system — outright. If it stops firing, everything still works and silently goes
+- C6 Watcher ranks 2nd (13.7 %), which is the confirmation. It was argued for as "the quiet
+  load-bearing one" and it is: five functions touch it, and it owns F10, the highest-weighted
+  function in the system, outright. If it stops firing, everything still works and silently goes
   **Stale**, which is the worst failure shape in the document because nothing goes red.
-- **C1 SummonPanel ranks 1st (15.6 %)** and was not previously singled out at all. Seven functions
-  touch it, and it holds F13 (156) and F1 (111) alone. §10's last line already knew why —
-  "keyboard navigation is not a detail of the bar; it is most of what using the bar *is*" — and
+- C1 SummonPanel ranks 1st (15.6 %) and was not previously singled out at all. Seven functions
+  touch it, and it holds F13 (156) and F1 (111) alone. §10's last line already knew why
+  ("keyboard navigation is most of what using the bar *is*"), and
   15.6 % is that sentence with a number on it.
-- **C7 Effector ranks 9th of 12 (4.4 %)**, and it is one of the two components §7 called riskiest.
+- C7 Effector ranks 9th of 12 (4.4 %), and it is one of the two components §7 called riskiest.
   Both are true. C7 carries one function, F7, so its *weight* is small; it also carries the only
   permission-gated operation, the activation hand-back, TCC's responsible-process rule and two
   spellings of an application's name, so its *risk* is the highest in the system. **Risk and weight
   are different axes**, and the earlier paragraph was ranking by risk without saying which it meant.
   Effort follows risk here on purpose: a low-weight component that can lose the Accessibility grant
   takes attention a high-weight one that merely draws rows does not.
-- **C3 HotKey ranks last (2.9 %)**, which reads wrong until you notice why: half of F8 does not
+- C3 HotKey ranks last (2.9 %), which reads wrong until you notice why: half of F8 does not
   exist and cannot (§4), so C3 is `RegisterEventHotKey` and a failure report. The component that
   owns the only way into the entire application is the smallest thing in it, and that is the design
   working.
@@ -644,13 +646,13 @@ of that and contradicts the other half, so both now get said with the axis named
 
 | Rank | Function | Target | Measured (T8.1) | Watched on | If we miss it |
 | ---- | -------- | ------ | --------------- | ---------- | ------------- |
-| 1 | F1 bar on screen | ≤ 50 ms from ⌃⌘K | **7.4 ms on screen, 13.6 ms to key**, T2.2's medians; 4.5–14.4 and 9.1–18.6 across T5.4's session, one outlier at 33.3/44.1 | manual feel, then a signpost trace | panel is pre-built; if still slow, drop the blur/material before dropping correctness |
+| 1 | F1 bar on screen | ≤ 50 ms from ⌃⌘K | **7.4 ms on screen, 13.6 ms to key**, T2.2's medians; 4.5-14.4 and 9.1-18.6 across T5.4's session, one outlier at 33.3/44.1 | manual feel, then a signpost trace | panel is pre-built; if still slow, drop the blur/material before dropping correctness |
 | 2 | F8 hold the chord | 100 % | **every launch has taken it**, which is the only number this row can have: a chord eaten upstream is reported to nobody (§4 F8), so what is measurable is registration, and registration has never failed | menu bar turns red on registration failure | fall through to no-op instead of swallowing the chord; never fail silently |
-| 3 | F5 execute | ≤ 20 ms | **27.2–29.3 ms median** (23.2 min, 33.0 p90); **23.1 ms** with the fetch stack out of the registry, which is T1.4's 22.7 recovered | log per-run µs behind a debug flag | nothing to fall back to: cold spawn *is* the design now (T3 dropped). ~8 ms over on a threshold about imperceptibility, 4.7 of it an import graph and not the spawn (below). If it ever matters, T3 is written down and can be built |
-| 4 | F4 build | ≤ 40 ms | **23.0–24.5 ms median** (20.0 min, 27.2 p90; 29–36 ms on a process's first build); **23.9–26.1 ms** for the whole staleness check, so hashing every shared module costs ~1 ms | time each `gleam build` | if it regresses, trust the watcher's build and skip the **Summon**-time re-check |
-| 5 | F9 ready after login | ≤ 3 s | **82 ms to the chord, 734 ms to all five Scripts** (T7.1, from an empty environment). Its three costs here: resolve **325–354 ms**, build **23–25 ms**, `describe` **26–31 ms**. **Across a real boot the listing took ~3 s**, the same sequence against a load average of 62, which is nearly the whole budget, and is tolerable only because the panel is handed the cached **Catalogue** before any of it runs | first ⌃⌘K after a reboot | if `starkit.toml` paths are wrong, go red immediately rather than failing on first run |
-| 6 | F14 run deadline | 5 s | **5004–5007 ms**, so 4–7 ms of overshoot, against a **Script** that loops forever | the deadline itself | none needed; this *is* the fallback |
-| 7 | F6 gather **Context** | ≤ 5 ms | **0.013–0.020 ms** warm median (0.011 min, 0.019 p90); **4.2–5.7 ms** on the first read in a process, which crosses the budget on a busy machine | only if a slice ever needs more than `NSWorkspace` | any slice needing a subprocess must be declared, so the cost stays opt-in |
+| 3 | F5 execute | ≤ 20 ms | **27.2-29.3 ms median** (23.2 min, 33.0 p90); **23.1 ms** with the fetch stack out of the registry, which is T1.4's 22.7 recovered | log per-run µs behind a debug flag | nothing to fall back to: cold spawn *is* the design now (T3 dropped). ~8 ms over on a threshold about imperceptibility, 4.7 of it an import graph (below). If it ever matters, T3 is written down and can be built |
+| 4 | F4 build | ≤ 40 ms | **23.0-24.5 ms median** (20.0 min, 27.2 p90; 29-36 ms on a process's first build); **23.9-26.1 ms** for the whole staleness check, so hashing every shared module costs ~1 ms | time each `gleam build` | if it regresses, trust the watcher's build and skip the **Summon**-time re-check |
+| 5 | F9 ready after login | ≤ 3 s | **82 ms to the chord, 734 ms to all five Scripts** (T7.1, from an empty environment). Its three costs here: resolve **325-354 ms**, build **23-25 ms**, `describe` **26-31 ms**. **Across a real boot the listing took ~3 s**, the same sequence against a load average of 62, which is nearly the whole budget, and is tolerable only because the panel is handed the cached **Catalogue** before any of it runs | first ⌃⌘K after a reboot | if `starkit.toml` paths are wrong, go red immediately rather than failing on first run |
+| 6 | F14 run deadline | 5 s | **5004-5007 ms**, so 4-7 ms of overshoot, against a **Script** that loops forever | the deadline itself | none needed; this *is* the fallback |
+| 7 | F6 gather **Context** | ≤ 5 ms | **0.013-0.020 ms** warm median (0.011 min, 0.019 p90); **4.2-5.7 ms** on the first read in a process, which crosses the budget on a busy machine | only if a slice ever needs more than `NSWorkspace` | any slice needing a subprocess must be declared, so the cost stays opt-in |
 
 How these were taken: `Starkit run <keyword> --bench[=N]`, five runs of 20 samples, release build,
 against the real `~/.starkit`. Ranges are of the *medians* across those runs, because one run's median
@@ -662,21 +664,21 @@ the rest, because cold and warm are different numbers everywhere in this system.
 Three rows are not the flag's to take. F1 starts at a keypress and C1 already prints it on every
 **Summon**, so its numbers are quoted from the slices that pressed the key. F8 is not a duration. F9's
 whole number is a launch, which is why only its parts appear above. Everything is quoted from release
-builds because the difference is not small: the same **Summon** from a debug bundle measured 25.7 ms
+builds because the difference is large: the same **Summon** from a debug bundle measured 25.7 ms
 on screen and 36.4 ms to key against release's 10.8 and 16.4 in one session (T5.5).
 
 Naming both paths in `starkit.toml` deletes C12's cost instead of reducing it: resolve falls from
-325–354 ms to **0.063 ms**, because `resolve` skips the login-shell spawn when nothing is left to ask
-about, and that is the whole of the 120–140 ms launch first seen at T1.2. It stays a debugging
+325-354 ms to **0.063 ms**, because `resolve` skips the login-shell spawn when nothing is left to ask
+about, and that is the whole of the 120-140 ms launch first seen at T1.2. It stays a debugging
 convenience and not the default, because the file holds hard-coded paths, so it buys 330 ms by
 trading away the version manager's shim that F9 exists to resolve *to*.
 
 F14 needed a **Script** that hangs, and got one without a line of new code: the same flag pointed
 at a scratch `STARKIT_HOME` holding `spin`, which recurses forever. Every run came back at the
-deadline with the **Refusal** naming it, 4–7 ms late, since `SIGKILL` follows a semaphore wait and
+deadline with the **Refusal** naming it, 4-7 ms late, since `SIGKILL` follows a semaphore wait and
 the wait is what the overshoot measures.
 
-F5's drift since T1.4 is an import graph and not the spawn. 27–29 ms against 22.7 for what should be
+F5's drift since T1.4 is an import graph and not the spawn. 27-29 ms against 22.7 for what should be
 the same cold `bun`. `registry.gleam` imports every **Script** statically, so `entry.mjs` pulls in
 `youtube` and `link`, and they pull in `gleam_fetch` and `gleam_http`, which means `work` loads the
 whole HTTP stack in order to open four applications. Measured by removing those two from a scratch
@@ -686,17 +688,17 @@ import per **Keyword**, which moves the **Keyword**-to-module mapping out of Gle
 a C4 decision and not a measurement, so it is recorded instead of taken.
 
 F6's cold read can miss its own budget, at 5.7 ms on a busy machine against 4.2 quiet, inside
-C8's known 2.8–7.8 ms range for the first `runningApplications` read, and above the 5 ms this row
+C8's known 2.8-7.8 ms range for the first `runningApplications` read, and above the 5 ms this row
 allows. Nothing needs fixing, because no run pays it: `ContextGatherer.warm()` at launch spends it
-where nobody is waiting, and every read after it is three orders of magnitude cheaper. What the number
-says is that the warm call is load-bearing and not merely tidy: remove it and the first **Clean** of a
+where nobody is waiting, and every read after it is three orders of magnitude cheaper. The number
+says the warm call is load-bearing: remove it and the first **Clean** of a
 session is over budget on a machine under load.
 
-C12's resolve is faster than T1.2 recorded, at 325–354 ms against 510. Same `-ilc` spawn, same
-profile; nothing in Starkit changed, so this is the machine and not the design. It is still the
+C12's resolve is faster than T1.2 recorded, at 325-354 ms against 510. The `-ilc` spawn and the
+profile are the same and nothing in Starkit changed, so the difference comes from the machine. It is still the
 largest single cost in the system and still the reason F9's budget is in seconds.
 
-## 9. Tradeoffs — Got / Paid / ADR
+## 9. Tradeoffs: Got / Paid / ADR
 
 | ID  | Tradeoff | Got | Paid | ADR |
 | --- | -------- | --- | ---- | --- |
@@ -707,9 +709,9 @@ largest single cost in the system and still the reason F9's budget is in seconds
 | T5 | Typed **Manifests** over comment headers | declarations are compile-checked; **Effect** and **Context** can't drift | ~80 lines of Gleam; the registry must be generated | |
 | T6 | Keep pasted text on the clipboard | paste the same result into several places by hand | re-**Summoning** a **Script** **Seeds** from its own output | |
 | T7 | **Kill** over quit | an empty screen, immediately | unsaved work is lost, deliberately | |
-| T8 | ~~Local `install.sh` over Homebrew~~ — **revisited once a Developer ID existed** | bought no notarization, no quarantine, and a stable signature that keeps the Accessibility grant; confirmed at T5.5 across a changed binary and a deleted-and-recopied bundle | cost was that nobody else could install it in one line, and that the grant lasted exactly as long as one machine's certificate. Both were paid until the Apple Developer Program made a Developer ID available: its designated requirement is the same on every machine and across every release, so the grant outlives the certificate that happened to be in one keychain. `setup-signing.sh` stays for anyone building their own copy, which is still the path the README leads with | |
-| T15 | A notarized download, and the app seeding its own home | Gatekeeper opens the app on a machine that has never seen it, with no right-click-open and no `xattr -d`; a cask can name `gleam` and `bun` as dependencies, which a caveat could only ask for | the seeding rule moves out of `install.sh` and into the binary, because a cask drops the `.app` and runs nothing. First launch grew a branch that only ever runs once, and `seed/` is now carried twice — in the repo and in `Contents/Resources` — with `build.sh` the only thing keeping them the same. Apple's queue has no SLA: the first submission took seven hours, which is why the staple is reachable on its own | |
-| T9 | ~~Tree only, no importance matrix~~ — **reversed once the tree had eighteen functions** | bought no grid to keep current, while component priority was argued from need weights rather than computed. That held while the argument was small enough to hold in one head. Both houses are now drawn: F10, F2 and F13 rank by arithmetic instead of by assertion; C1 turns out to be the heaviest component and had never been named; C7 turns out to be 9th by weight and joint-first by risk, which is the sentence §7 was making without saying which axis it meant; and N4, weight 8, turns out to have no function at all | 126 relation cells and 216 more, recomputed whenever a need weight, a function or a component moves, plus two TikZ diagrams that must be redrawn with them — and the diagrams carry the preamble twice, since there is no project-level one. The original T9 was right about the cost and wrong about it being avoidable: the tree hid a missing function behind a need nobody had checked | |
+| T8 | ~~Local `install.sh` over Homebrew~~ (**revisited once a Developer ID existed**) | bought no notarization, no quarantine, and a stable signature that keeps the Accessibility grant; confirmed at T5.5 across a changed binary and a deleted-and-recopied bundle | cost was that nobody else could install it in one line, and that the grant lasted exactly as long as one machine's certificate. Both were paid until the Apple Developer Program made a Developer ID available: its designated requirement is the same on every machine and across every release, so the grant outlives the certificate that happened to be in one keychain. `setup-signing.sh` stays for anyone building their own copy, which is still the path the README leads with | |
+| T15 | A notarized download, and the app seeding its own home | Gatekeeper opens the app on a machine that has never seen it, with no right-click-open and no `xattr -d`; a cask can name `gleam` and `bun` as dependencies, which a caveat could only ask for | the seeding rule moves out of `install.sh` and into the binary, because a cask drops the `.app` and runs nothing. First launch grew a branch that only ever runs once, and `seed/` is now carried twice, in the repo and in `Contents/Resources`, with `build.sh` the only thing keeping them the same. Apple's queue has no SLA: the first submission took seven hours, which is why the staple is reachable on its own | |
+| T9 | ~~Tree only, no importance matrix~~ (**reversed once the tree had eighteen functions**) | bought no grid to keep current, while component priority was argued from need weights rather than computed. That held while the argument was small enough to hold in one head. Both houses are now drawn: F10, F2 and F13 rank by arithmetic instead of by assertion; C1 turns out to be the heaviest component and had never been named; C7 turns out to be 9th by weight and joint-first by risk, which is the sentence §7 was making without saying which axis it meant; and N4, weight 8, turns out to have no function at all | 126 relation cells and 216 more, recomputed whenever a need weight, a function or a component moves, plus two TikZ diagrams that must be redrawn with them, and the diagrams carry the preamble twice, since there is no project-level one. The original T9 was right about the cost and wrong about it being avoidable: the tree hid a missing function behind a need nobody had checked | |
 | T10 | Borrow the **Toolchain**, resolve it every launch | bun and Gleam upgrades are non-events; nothing to configure | ~40 ms per launch for both, and a broken `.zshrc` breaks resolution, though it would break your terminal first | |
 | T12 | bun over node as the runtime | cold spawn 17.6 ms vs 54.9 ms, which puts a run inside F5's budget with no resident process; one self-contained binary, no version-manager shim | a faster-moving runtime under N7; bun ignores `NO_COLOR`, so C4 must strip ANSI from stderr before F12 shows it | |
 | T13 | A **Script** declares its **Input** in a field, over a `Need` variant | the **Vocabulary** keeps **Context** and **Input** apart, since a **Need** is a slice of the machine the **Shelf** gathers, and C8 never has to know one word in that list is not for it | a constructor gained a field, so every **Script** already written on every machine has to be edited once, and `install.sh` cannot do it: the one upgrade this design has no migration for. Taken at T5.1 because five stubs is the cheapest it will ever be | |
@@ -730,7 +732,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
   gets a **Notify**, because the heading is rendered in the browser rather than in the response, and
   that is the shape this will keep meeting. **Trigger to revisit:** a page you actually wanted to
   save coming out wrong, at which point the answer is an HTML parser, which is a dependency and an
-  *Ask first*, not a longer list of special cases.
+  *Ask first*, instead of a longer list of special cases.
 - The **Scripts** now share a module, and therefore a fate (T14). `text.gleam` is one file of
   string replacements the **Shelf** owns and replaces on install, which is what makes the shared
   fate affordable. **Trigger to revisit:** the second function wanting in. A module that accumulates
@@ -741,7 +743,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
 
   **Fired, for two words at once: `Browse(url:)` and `Copy(text:)`.** Both were reached by the same
   route, which is that every word the **Vocabulary** then had could only end a **Script** in an
-  application — an **Open** names one, a **Paste** types into one — while a launcher's other two
+  application (an **Open** names one, a **Paste** types into one), while a launcher's other two
   endings are an address and the clipboard. **Browse** is what `link` and `youtube` had no way to do
   with the URL they already hold, and what `obsidian://` and `mailto:` need; **Copy** is a **Paste**
   for the case where nothing in front is a text field, which was previously either destructive or
@@ -754,7 +756,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
   routes keys only to the *active* application's key window, so a `.nonactivatingPanel` in an
   inactive app never becomes key and can hold no **Keyword** at all. The **Shelf** must therefore
   take activation on **Summon**, which is precisely what makes "restore focus before **Paste**"
-  load-bearing rather than defensive. Measured both ways: without activation the paste costs 2–8 ms
+  load-bearing rather than defensive. Measured both ways: without activation the paste costs 2-8 ms
   and cannot be driven; with it, 23.1 ms and it works. **Trigger to revisit:** anything that
   changes how C1 shows the panel changes what C7 has to undo. They are one decision in two
   components, and the 19.4 ms is the price of the split.
@@ -785,7 +787,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
   to compile against the one type that must not churn. Found at T1.1 for the cost of reading the
   signature, which is three slices earlier than running into it. The JS half is already covered,
   since `run.mjs` awaits whatever `entry.run` hands back and awaiting a plain string costs nothing,
-  so what is open is the Gleam type and not the plumbing. The candidates are not equal: making every
+  so only the Gleam type is open. The candidates are not equal: making every
   `run` return a `Promise` is uniform but puts `gleam/javascript/promise` in front of Clean and
   Work, which pay for a concurrency primitive they never use (N5, N6); a second `Script`
   constructor for the asynchronous kind keeps the simple case simple and costs a word in the
@@ -794,7 +796,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
 
   Settled at T5.2: the second constructor. `Fetching` sits beside `Script` and differs in one
   field, its `run` answering `Promise(List(Effect))`. Asked, as *Ask first* requires. What decided it
-  was not uniformity but who pays: `Script` is untouched, so Work, Personal and Clean say nothing
+  was who pays: `Script` is untouched, so Work, Personal and Clean say nothing
   about promises, and neither does any **Script** already written in `~/.starkit`, which
   `install.sh` never overwrites and no install would migrate. The uniform alternative would have
   broken every one of them on upgrade for the benefit of code that never fetches. What it cost is
@@ -837,7 +839,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
   `panic`s: bun's stack trace reaches the **Refusal**'s `detail` with the **Script**'s own message at
   the top of it.
 
-- `Process.waitUntilExit()` may not be used anywhere. Measured at T1.4: 63–68 ms for
+- `Process.waitUntilExit()` may not be used anywhere. Measured at T1.4: 63-68 ms for
   `/usr/bin/true`, and it pays that even after the pipe has already reached EOF, so it is a polling
   loop and not a wait, larger than three of the seven budget rows on its own. `posix_spawn` +
   `waitpid` is 5.9 ms and `terminationHandler` is free. C5 was written with it and was silently
@@ -872,7 +874,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
   in as many words, that an app which never became active has nothing to take away, so nothing to
   give back. T0.5 showed the opposite: not activating costs the bar its keyboard entirely. The
   activation policy stays `.accessory` for the missing Dock icon, but the panel activates, and
-  **Paste** hands activation back. Corrected where it was written down rather than only here.
+  **Paste** hands activation back. Corrected where it was written down as well as here.
 - "Restore the clipboard" was ambiguous between the **Seed** and the pasted text. Resolved:
   keep the pasted text.
 - Nothing declared an **Input**, though `CONTEXT.md` had said so since before slice 0. "A
@@ -889,58 +891,58 @@ largest single cost in the system and still the reason F9's budget is in seconds
 - F5's first target (≤ 60 ms) was unambitious. Measuring H3 tightened it to ≤ 20 ms; a
   target set before the spike would have shipped 8× slower than necessary and looked green.
 - F13 was missing entirely from the first pass at functions, and F12 and F14 nearly were.
-  Keyboard navigation is not a detail of the bar; it is most of what using the bar *is*.
-- **N4 has no function.** It is weight 8, the third-heaviest need in the document, and §5 gives it
-  120 of 2061 — 5.8 % of a house where it holds 15 % of the weight. Its three cells are all
+  Keyboard navigation is most of what using the bar *is*.
+- N4 has no function. It is weight 8, the third-heaviest need in the document, and §5 gives it
+  120 of 2061, which is 5.8 % of a house where it holds 15 % of the weight. Its three cells are all
   side-effects of decisions taken for other reasons: F5 keeps nothing between runs so the run is
   fast, F9 is a login item, F10's FSEvents happens to be a subscription rather than a poll. §3
-  measures the need thoroughly — 3.9 MB against 1.86 GB, 21 MB phys footprint, 0 measurable idle CPU
-  — and every one of those numbers is won by a *trade* (T1, T2, T12) rather than by anything §2 holds
-  anyone to. So N4 is currently met by luck that happens to be structural. Not resolved by adding a
-  function on the spot, because inventing a target for a need already being met would be the
-  reverse of how every other row here was written. Recorded instead, with the trigger: the first
+  measures the need thoroughly (3.9 MB against 1.86 GB, 21 MB phys footprint, 0 measurable idle
+  CPU), and every one of those numbers is won by a *trade* (T1, T2, T12), with nothing in §2 holding
+  anyone to it. So N4 is currently met by luck that happens to be structural. No function was added
+  on the spot, because inventing a target for a need already being met would be the
+  reverse of how every other row here was written. It is recorded with the trigger: the first
   change that costs idle memory or disk, at which point N4 needs a function with a number, and the
   material to write it is already in §3. The same reading applies more weakly to N7, which at least
   has F15 owning it outright.
-- **§7 was ranking by risk and calling it effort.** "C4 and C7 carry the most risk" is true; it sat
+- §7 was ranking by risk and calling it effort. "C4 and C7 carry the most risk" is true; it sat
   under the heading "where the effort goes" next to no computed weights, so it read as a priority
-  ordering. Computing it puts C7 9th of 12. Resolved by naming both axes in §7 rather than by
-  changing either judgement — risk says where a mistake costs most, weight says where the needs land,
+  ordering. Computing it puts C7 9th of 12. Resolved by naming both axes in §7 and leaving
+  both judgements as they were: risk says where a mistake costs most, weight says where the needs land,
   and C7 is the row where they disagree hardest.
-- **C5's responsibility still said "**Stale** check by mtime."** The mtime rule was replaced by
-  content hashing at T1.4, and §10 has recorded that since — but §7's own table kept the old word,
+- C5's responsibility still said "**Stale** check by mtime." The mtime rule was replaced by
+  content hashing at T1.4, and §10 has recorded that since, but §7's own table kept the old word,
   so the one line describing what C5 does contradicted the ADR anchored beside it in the same row.
   Fixed. It is the same failure mode as F5's stale target caught at T8.1: the summary line went
   stale while the paragraph explaining it stayed correct.
-- **§7 models the Shelf's internals and calls them "Components."** Six of `SPEC.md`'s operations
+- §7 models the Shelf's internals and calls them "Components." Six of `SPEC.md`'s operations
   turned out to have nothing in §7 to relate to: `Starkit icon`, vendoring `seed/` into the bundle,
   `ditto` to `/Applications`, notarize-and-staple, `gleam test` and `gleam format --check`. They act
-  on the bundle, on the vendored **Vocabulary**, and on the **Scripts** — and `README.md` says in its
+  on the bundle, on the vendored **Vocabulary**, and on the **Scripts**, and `README.md` says in its
   third paragraph that "**Scripts** live in `~/.starkit`; this repo is only the **Shelf**", so half of
   what is delivered was never in the component list. Found by needing WHATs for House III. Not fixed
-  by adding rows, because C1–C12 are coherent as they stand and the seeded half is not a set of Swift
+  by adding rows, because C1-C12 are coherent as they stand and the seeded half is not a set of Swift
   components; §11 names the six and says what they act on instead. **Trigger to revisit:** a decision
   that turns on the seeded half's structure, at which point §7 grows a second block rather than
   stretching the first.
-- **The cascade terminates at `swift build` for C1 and C6.** 29.3 % of the component weight — the
-  first- and second-ranked components — reaches no operation in House III beyond the compiler, and
+- The cascade terminates at `swift build` for C1 and C6. 29.3 % of the component weight (the
+  first- and second-ranked components) reaches no operation in House III beyond the compiler, and
   therefore no control in House IV. `SPEC.md` names SummonPanel and Watcher as deliberately untested
   and argues it well, so the *decision* is on the record; what was not was the size, or the
   distinction that matters: C1 fails loudly, because a bar that does not appear is the first thing
   anyone notices, and C6 fails quietly. §11 works out what "quietly" actually means, and it is
-  narrower than §7's "silently goes **Stale**" claims — F4 re-checks at **Summon** and rebuilds what
+  narrower than §7's "silently goes **Stale**" claims, because F4 re-checks at **Summon** and rebuilds what
   the watcher never did, so no **Script** ever runs source it was not built from. What C6's death
   costs is a new **Script** never appearing, F10's early warning, and a **Catalogue** frozen at the
-  last build. Recorded, not fixed, and the fix is not a test: repair already takes one command, while
-  **nothing in the system reports that C6 has stopped**, so every symptom reads as a typo rather than
-  as one dead component. **Trigger to revisit:** the first time a **Script** written into
+  last build. It is recorded and left unfixed, and a test would not be the fix: repair already takes
+  one command, while **nothing in the system reports that C6 has stopped**, so every symptom reads as
+  a typo when the cause is one dead component. **Trigger to revisit:** the first time a **Script** written into
   `src/scripts/` does not turn up in the bar, at which point the answer is a liveness signal in C10.
-- **ADR 0003 anchored nothing.** §7's table named ADR-0001 and ADR-0002 and omitted 0003 entirely,
+- ADR 0003 anchored nothing. §7's table named ADR-0001 and ADR-0002 and omitted 0003 entirely,
   though "run **Artefacts** on bun" is exactly what C4 spawns and C12 resolves. Found by needing an
   ADR row for House II's basement, which is a use the table had not been put to before. Both rows
-  now name it. `README.md`'s documentation list was missing it too, and now is not.
+  now name it. `README.md`'s documentation list was missing it too and now lists it.
 
-## 11. The deployment cascade — Houses III and IV
+## 11. The deployment cascade: Houses III and IV
 
 §5 and §7 stop at components, which is where the classical cascade's first two phases stop. These are
 the other two: what produces or verifies each **Component**, and what would catch a regression in
@@ -951,9 +953,9 @@ Neither list is invented for the house. The **Operations** are `SPEC.md`'s comma
 are `.github/workflows/ci.yml`'s steps plus the two things that check at runtime rather than at push.
 Six things `SPEC.md` lists are deliberately absent from the operations: `Starkit icon`, vendoring
 `seed/` into the bundle, `ditto` to `/Applications`, notarize-and-staple, `gleam test` and
-`gleam format --check`. They act on the bundle, the vendored **Vocabulary** and the **Scripts** — the
-seeded half — and §7 models only the **Shelf**'s internals, so they have no component to relate to.
-That is a gap in §7's coverage of what actually gets built, not in the house; see §10.
+`gleam format --check`. They act on the bundle, the vendored **Vocabulary** and the **Scripts** (the
+seeded half), and §7 models only the **Shelf**'s internals, so they have no component to relate to.
+The gap is in §7's coverage of what actually gets built, and the house only inherits it; see §10.
 
 ### Component → Operation
 
@@ -984,31 +986,31 @@ operations that carry real weight, and they reach C2, C4, C5, C7, C8, C10 and C1
 
 **C1's and C3's and C6's rows are the finding.** They hold `swift build` and, between them, one
 medium cell. That is 32.2 % of the component weight produced by a compiler and verified by nothing.
-`SPEC.md` names HotKey, SummonPanel and Watcher in its *Not tested* list and argues the case — each
-is a thin call into a framework, and a mock would pass while the app was broken — so this is a
+`SPEC.md` names HotKey, SummonPanel and Watcher in its *Not tested* list and argues the case (each
+is a thin call into a framework, and a mock would pass while the app was broken), so this is a
 position held on purpose. What the house adds is the size of it, and one distinction `SPEC.md` does
 not draw: C1 and C3 fail *loudly*, because a bar that does not appear is the first thing anyone
-notices, while **C6 fails quietly**. Same empty row, different consequence.
+notices, while **C6 fails quietly**: the same empty row with a different consequence.
 
-"Quietly" and not "silently", and the difference matters. C6 stopping does not put wrong code on the
+"Quietly" is chosen over "silently" because C6 stopping does not put wrong code on the
 machine: F4 re-checks staleness at **Summon** as a safety net and rebuilds what the watcher never
-did, so an edited **Script** still runs its own source. What C6's death actually costs is narrower —
+did, so an edited **Script** still runs its own source. What C6's death actually costs is narrower,
 and the narrow version is the one to design a control against:
 
-- **A new **Script** never appears.** Registry generation is a consequence of `src/` changing, and
+- A new **Script** never appears. Registry generation is a consequence of `src/` changing, and
   §4 F11 calls it "the *only* path by which a new **Script** becomes visible."
-- **F10 is lost**, so a **Script** that does not compile stops going red at save and waits for a
+- F10 is lost, so a **Script** that does not compile stops going red at save and waits for a
   **Summon** to say so.
-- **F2 lists what was true when C6 last ran**, since `manifests.json` is only rewritten after a
+- F2 lists what was true when C6 last ran, since `manifests.json` is only rewritten after a
   build the watcher started.
 
 Repairing it is already possible and takes one command: `Starkit registry` regenerates the registry
 (`SPEC.md` lists "getting the file back" as a reason that verb is public), `gleam build` in
 `$STARKIT_HOME` rebuilds by hand, `./scripts/install.sh` does the lot and is idempotent, and quitting
 and relaunching recreates the stream. **Diagnosis is what does not exist.** Nothing reports that C6
-has stopped: C10 shows **Script** errors, not watcher health, so every symptom above reads as "I
-must have mistyped something" rather than as one dead component. The missing control is a liveness
-signal, not a test, which is what §10's trigger means.
+has stopped: C10 shows **Script** errors and knows nothing of watcher health, so every symptom above
+reads as "I must have mistyped something" when the cause is one dead component. The missing control
+is a liveness signal, which is what §10's trigger means.
 
 ### Operation → Control
 
@@ -1033,21 +1035,21 @@ Weights are House III's Rel %, so Σ = `Σ(operation Rel % × strength)`.
 control is the `--bench` protocol at 10.3 %, and it is a person: five runs of twenty samples, release
 build, against the real `~/.starkit`, medians quoted because one run's median moved by 2 ms. §8
 records the protocol and `SPEC.md` argues for keeping it out of CI, so this is deliberate. The number
-is what is new — a tenth of the control weight in this system is a manual procedure, and it is the
+is what is new: a tenth of the control weight in this system is a manual procedure, and it is the
 tenth that guards the four performance rows of §8.
 
 **K7 is the most automatic control here and is not in CI.** The menu bar goes red within 200 ms of a
 save, on the machine, forever, and it is the only thing controlling O8: a template with a hole in it
 would turn the bar red as its own welcome (§4, F11). CI cannot be that. K9 ranks last at 0.5 %, which
-is correct — it guards one operation that runs at most once per release.
+is correct, since it guards one operation that runs at most once per release.
 
-**Three operations reach no CI control at all**: O5, O7 and O9. Each has a reason on the record —
+**Three operations reach no CI control at all**: O5, O7 and O9. Each has an unsurprising reason on the record:
 `start-at-login` asks macOS and exits non-zero when the answer disagrees, `--dry-run` is the
-debugging path, `--bench` would be flaky. None is a surprise. What has no reason on the record is
+debugging path, `--bench` would be flaky. What has no reason on the record is
 that **O1's row is the only one C1 and C6 appear in anywhere in Houses III and IV**, so the chain
 G → F → C → O → K terminates at a compiler for the two heaviest components in the design. Recorded in
 §10 rather than fixed here, because fixing it means either testing framework-facing code that
-`SPEC.md` argues should not be tested, or adding a control that is not a test — and the second is the
+`SPEC.md` argues should not be tested, or adding a control that is not a test. The second is the
 more interesting option: something that notices C6 has stopped firing, which is the one failure in
 this system that is silent by construction.
 
@@ -1063,12 +1065,12 @@ this system that is silent by construction.
 
 Starkit on Pond, an Arch-based distribution running the niri compositor, alongside the Mac rather
 than in place of it. The approach taken is the thin one: a **Shelf** with no window of its own, the
-bar borrowed from a dmenu-style launcher and the chord from niri's own key bindings. §1–§11 stay the
+bar borrowed from a dmenu-style launcher and the chord from niri's own key bindings. §1-§11 stay the
 macOS design; this section re-derives only what the second machine changes.
 
 ### Needs
 
-N1–N7 carry over at the weights §1 gives them: none of them names macOS, and nothing about a second
+N1-N7 carry over at the weights §1 gives them: none of them names macOS, and nothing about a second
 machine makes any of them matter more or less. One is added.
 
 | ID  | Need                                                        | Weight | Source |
@@ -1100,11 +1102,11 @@ Pond, per the rule at the top of this document.
 | F12 | Report a run that failed at runtime                             |  ↑  | message survives the bar closing, with no bar to have closed |
 
 **At risk**, because the borrowed bar decides them. Each is a target the How must meet or give up
-on the record, not a reason to abandon the approach:
+on the record, and the approach stands either way:
 
 | ID            | Risk |
 | ------------- | ---- |
-| F3, F18       | The bar matches its way, not Starkit's. A line per **Keyword** keeps `yt`; "typed in full always wins" is not guaranteed |
+| F3, F18       | The bar's matching is its own, outside Starkit's control. A line per **Keyword** keeps `yt`; "typed in full always wins" is not guaranteed |
 | F13           | Bindings are the bar's; ⌃N/⌃P are configurable, so likely met |
 | F11, F16, F17 | Each needs the bar to hand back either its raw text or which key ended it |
 | **Asks**      | **Input** after the **Keyword** survives; a **Seeded** one, arriving selected, likely needs a second prompt |
@@ -1120,7 +1122,7 @@ fails by reaching the wrong application or none.
 
 ### How
 
-**F10, F12 and Notify — where the Shelf speaks with no bar.** The borrowed bar exits once a line is
+**F10, F12 and Notify: where the Shelf speaks with no bar.** The borrowed bar exits once a line is
 picked, so everything said after that point had nowhere to go; under the macOS rule (drop it when
 the bar has gone) every **Notify** on Pond would be lost.
 
@@ -1133,7 +1135,7 @@ the bar has gone) every **Notify** on Pond would be lost.
 **Notify** and **Refusal** share the channel and keep their voices apart by the sender's name:
 `Starkit` for a **Refusal**, the **Script**'s canonical **Keyword** for a **Notify**.
 
-**F19 — one application name on two machines.**
+**F19: one application name on two machines.**
 
 | Candidate | Behaviour | Verdict |
 | --------- | --------- | ------- |
@@ -1143,12 +1145,12 @@ the bar has gone) every **Notify** on Pond would be lost.
 
 The chosen row is C7's own precedent on macOS, where LaunchServices answers to *Calculatrice* and
 *Calculator* alike; on Pond the `.desktop` entries are what answers. The map survives only for a
-deliberate substitution — Safari on one machine, Firefox on the other — which is a choice the person
+deliberate substitution (Safari on one machine, Firefox on the other), which is a choice the person
 makes and not a spelling the **Shelf** should guess. Two entries sharing a `Name=` is a **Refusal**
 naming both, as **Seat** refuses when it cannot tell which screen was meant. The entries are indexed
 once at start and re-indexed on change, because reading them per run would spend F6's 5 ms.
 
-**F3, F11, F13, F16, F17, F18 and Asks — what the borrowed bar must do.**
+**F3, F11, F13, F16, F17, F18 and Asks: what the borrowed bar must do.**
 
 | Candidate | Behaviour | Verdict |
 | --------- | --------- | ------- |
@@ -1163,7 +1165,7 @@ dmenu-speaking bar is one line of `starkit.toml`, the `custom-N` keys being the 
 | -------- | ------------------- |
 | **Input** | Nothing matches `monitor left`, so ↩ hands back the raw text and it splits at the first space |
 | F3, F18 | One line per **Keyword**, canonical ones first; the tie-break is fuzzel's ranking, unmeasured |
-| F11 | Unmatched text whose first word is no **Keyword** → a `--prompt-only` confirmation |
+| F11 | Unmatched text whose first word is no **Keyword** gets a `--prompt-only` confirmation |
 | F17 | `custom-1` on ⌥↩, exit 10 |
 | F16 | `custom-2` on ⌃D, exit 11, then a confirmation naming the files, taken by ⌃D again |
 | **Seed** | A second prompt pre-filled with `--search` |
@@ -1183,29 +1185,29 @@ more upkeep than the scoring would return.
 
 | ID  | Component | Realises |
 | --- | --------- | -------- |
-| P1  | **Resident Shelf** — `starkit serve`, from niri's `spawn-at-startup` | F2, F9, F10 |
-| P2  | **Summon poke** — `starkit summon`, bound in niri; one message over a Unix socket, then exits | F1 |
-| P3  | **Bar adapter** — the dmenu contract and fuzzel's `custom-N` exit codes | F3, F11, F13, F16, F17, F18, **Asks** |
-| P4  | **niri client** — JSON over `$NIRI_SOCKET`, windows and outputs | F6, **Kill**, **Seat** |
-| P5  | **Desktop index** — `.desktop` entries by `Name=` and ID, re-read on inotify | F19, **Open**, **Running Apps** |
-| P6  | **Linux Effector** — `gtk-launch`, `xdg-open`, SIGKILL by pid, `wl-copy`, `wl-copy` + `wtype`, niri output position, transient notification | F7 |
-| P7  | **Linux Watcher** — inotify in place of FSEvents | F10 |
-| P8  | **Packaging** — AUR PKGBUILD, a niri snippet for the chord and startup, `swift build` on Linux in CI | F8, F9 |
+| P1  | **Resident Shelf**: `starkit serve`, from niri's `spawn-at-startup` | F2, F9, F10 |
+| P2  | **Summon poke**: `starkit summon`, bound in niri; one message over a Unix socket, then exits | F1 |
+| P3  | **Bar adapter**: the dmenu contract and fuzzel's `custom-N` exit codes | F3, F11, F13, F16, F17, F18, **Asks** |
+| P4  | **niri client**: JSON over `$NIRI_SOCKET`, windows and outputs | F6, **Kill**, **Seat** |
+| P5  | **Desktop index**: `.desktop` entries by `Name=` and ID, re-read on inotify | F19, **Open**, **Running Apps** |
+| P6  | **Linux Effector**: `gtk-launch`, `xdg-open`, SIGKILL by pid, `wl-copy`, `wl-copy` + `wtype`, niri output position, transient notification | F7 |
+| P7  | **Linux Watcher**: inotify in place of FSEvents | F10 |
+| P8  | **Packaging**: AUR PKGBUILD, a niri snippet for the chord and startup, `swift build` on Linux in CI | F8, F9 |
 
-**Shared, not new:** `StarkitCore`, and from the `Starkit` target Runner, Toolchain, Catalogue,
+**Shared** from the macOS code: `StarkitCore`, and from the `Starkit` target Runner, Toolchain, Catalogue,
 Seeder, Drain, Report and Builder, which import Foundation alone except Builder's CryptoKit, whose
 `SHA256` swift-crypto provides under the same name. They move into a library target both **Shelves**
 link, before any Linux code is written. Scaffolder stays per-platform: it trashes and opens through
 NSWorkspace.
 
-### Roof — conflicts
+### Roof: conflicts
 
 | #  | Conflict | Bites | Status |
 | -- | -------- | ----- | ------ |
-| R1 | F7 **Paste** vs the terminal: ⌘V is universal on macOS; Linux terminals paste on ⌃⇧V, so ⌃V into Ghostty pastes nothing | every **Paste** into a terminal | **resolved**: P4 reads the focused window's `app_id`; ⌃⇧V for a terminal list in `starkit.toml` — default `com.mitchellh.ghostty`, `kitty`, `foot`, `Alacritty`, `org.wezfurlong.wezterm` — ⌃V for everything else. Typing the text with `wtype` was rejected: the glossary rules out "type" for **Paste**, and it is slow for long text |
-| R2 | F1 ≤ 50 ms vs P3 starting fuzzel cold on every **Summon** | every **Summon** | **tension** — measure first; tofi is the fallback behind the same seam |
+| R1 | F7 **Paste** vs the terminal: ⌘V is universal on macOS; Linux terminals paste on ⌃⇧V, so ⌃V into Ghostty pastes nothing | every **Paste** into a terminal | **resolved**: P4 reads the focused window's `app_id`; ⌃⇧V for a terminal list in `starkit.toml` (default `com.mitchellh.ghostty`, `kitty`, `foot`, `Alacritty`, `org.wezfurlong.wezterm`), ⌃V for everything else. Typing the text with `wtype` was rejected: the glossary rules out "type" for **Paste**, and it is slow for long text |
+| R2 | F1 ≤ 50 ms vs P3 starting fuzzel cold on every **Summon** | every **Summon** | **tension**: measure first; tofi is the fallback behind the same seam |
 | R3 | F8 "visibly broken" vs a borrowed chord: an unbound chord does nothing and turns nothing red | fresh install, a niri config edit | **resolved**: P1 looks for a `starkit summon` binding in `~/.config/niri/config.kdl` at start and on change, and sends a transient notification carrying the snippet when there is none |
-| R4 | N8 parity vs the Pond costs: an unselected **Seed**, F16's extra prompt, F18's unguaranteed tie-break | **Asks**, removal, shorthand | **tension, accepted** — the **Script** is unchanged and only the bar's ergonomics differ |
+| R4 | N8 parity vs the Pond costs: an unselected **Seed**, F16's extra prompt, F18's unguaranteed tie-break | **Asks**, removal, shorthand | **tension, accepted**: the **Script** is unchanged and only the bar's ergonomics differ |
 
 F19 against F6 is not a conflict: P5 stays warm inside P1, which is what resolves it.
 
@@ -1217,7 +1219,7 @@ day goes into row 3.
 
 | Rank | Item | Target | Watched | Fallback |
 | :--: | ---- | ------ | ------- | -------- |
-| 1 | fuzzel hands back raw text on no match | it does | by hand on Pond: type `monitor left` into `fuzzel --dmenu`, press ↩ | a last "run as typed" line that always matches, and P3 reads the query from it — one ↓ more |
+| 1 | fuzzel hands back raw text on no match | it does | by hand on Pond: type `monitor left` into `fuzzel --dmenu`, press ↩ | a last "run as typed" line that always matches, and P3 reads the query from it, at the cost of one more ↓ |
 | 2 | F1, chord to bar | ≤ 50 ms | Bench, from the poke arriving to fuzzel's first frame | tofi behind the seam (R2); past that, re-weigh F1 against N2 before building a bar |
 | 3 | `swift build` on Linux | green | P8's Linux CI job, added before any Linux code | fix swift-corelibs-foundation gaps one at a time; `FileManager.trashItem`, which Scaffolder calls, is the known one |
 | 4 | F19 on the seeded **Scripts** | 100 % | a test against a fixture `applications/`, and `clean` dry-run on Pond | the `starkit.toml` map |
@@ -1236,11 +1238,11 @@ day goes into row 3.
 
 ### Tensions being watched
 
-- **R2, a borrowed bar's start-up against F1.** Revisit when budget row 2 misses with tofi as well:
-  that is the condition under which an own bar is reconsidered, and not before.
-- **R4, two bars that differ in ergonomics.** Revisit the day a **Script** needs to know which
+- R2, a borrowed bar's start-up against F1. Revisit when budget row 2 misses with tofi as well:
+  an own bar is reconsidered only on that condition.
+- R4, two bars that differ in ergonomics. Revisit the day a **Script** needs to know which
   machine it runs on; that would be a **Context** slice, and so a **Vocabulary** decision.
-- **Two Shelves, one shared target.** Every change to the shared half now has two consumers and one
+- Two Shelves, one shared target. Every change to the shared half now has two consumers and one
   of them is built on another OS. Revisit if the Linux CI job is red more often than it catches
   something.
 
@@ -1260,20 +1262,20 @@ day goes into row 3.
 
 ## How to keep this honest
 
-- When a new ADR lands → add its components to §7 and re-score affected rows.
-- When a spike or measurement returns numbers → update §3 benchmarks, §8 `Measured`, **and §2's
+- When a new ADR lands, add its components to §7 and re-score affected rows.
+- When a spike or measurement returns numbers, update §3 benchmarks, §8 `Measured`, **and §2's
   `Target (now)`**. §2 was left out of this rule until T8.1 and went stale for it: F5 still read
   "measured 6.7 ms warm", which is the warm-process number from the alternative T3 *rejected*, so the
   one line most people would read first described a design that was never built.
 - Needs change rarely; functions change with each release; matrices are recomputed when either side changes.
-- **A house is a rendering, not a source.** §5, §7 and §11 hold the cells; the four files under
+- A house is a rendering of the tables. §5, §7 and §11 hold the cells; the four files under
   `docs/houses/` hold the same numbers a second time and cannot be recomputed from anything. So the
   order is always tables first, houses after, and never one without the other.
-- **The cascade is a chain, so a change propagates down it.** Each house's importance column *is* the
+- The cascade is a chain, so a change propagates down it. Each house's importance column *is* the
   house above's Rel %. Adding one function to §2 changes 7 cells in §5, up to 12 in §7, one Σ and
-  every Rel % in both — and because House II's Rel % feeds House III's weights, which feed House
-  IV's, it moves every number in all four basements. Four diagrams to redraw for one function. This
-  is what T9 now costs and the reason it was declined for as long as it was. Recompute in order
-  I → II → III → IV; there is no shortcut, and doing it out of order silently mixes generations.
+  every Rel % in both, and because House II's Rel % feeds House III's weights, which feed House
+  IV's, it moves every number in all four basements, so one function means four diagrams to redraw.
+  This is what T9 now costs and the reason it was declined for as long as it was. Recompute in order
+  I, II, III, IV, because doing it out of order silently mixes generations.
 - If a section becomes empty after edits, delete it. An empty section reads as a claim that there
   was nothing to record.
