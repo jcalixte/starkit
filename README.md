@@ -17,7 +17,7 @@ Scripts live in `~/.starkit`.
 A **Script** is one Gleam module in `~/.starkit/src/scripts/`. It turns an **Input** and a
 **Context** into a list of **Effects**.
 
-Five are seeded on install:
+Six are seeded on install:
 
 | Keyword | Does |
 | ------- | ---- |
