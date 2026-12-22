@@ -98,8 +98,8 @@ pub fn title_in(html: String) -> Result(String, Nil) {
   }
 }
 
-/// Takes the first h1, so a page whose masthead is a h1 pastes the site's name. A known limit,
-/// pinned in the tests.
+/// Takes the first h1 and not the best one, so a page whose masthead is a h1 pastes the site's
+/// name. A known limit, pinned in the tests.
 fn first_h1(html: String) -> Result(String, Nil) {
   use #(_, after_name) <- result.try(string.split_once(html, "<h1"))
 

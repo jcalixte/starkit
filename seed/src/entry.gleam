@@ -39,7 +39,8 @@ pub fn run(keyword: String, payload: String) -> Promise(String) {
   |> promise.map(json.to_string)
 }
 
-/// Pattern-matched, because `run` is the one field the two constructors do not share a type for.
+/// Pattern-matched instead of reached through `script.run`, because `run` is the one field the two
+/// constructors do not share a type for.
 fn decide(script: Script, input: String, context: Context) -> Promise(Json) {
   case script {
     Script(run: run, ..) -> promise.resolve(answer(run(input, context)))
