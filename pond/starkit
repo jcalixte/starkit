@@ -1,17 +1,9 @@
 #!/bin/sh
-# The Pond Shelf: runs one Script and performs its Effects on a Wayland desktop. niri binds a key to
-# `starkit run <keyword>` and this script does the rest, with no bar and no resident process. The
-# design, and what it leaves out next to the macOS Shelf, is in DESIGN.md §12.
-#
-#   starkit run <keyword> [input…] [--dry-run]
-#   starkit update
-#
-# With no Input typed, the clipboard is the Input: on Pond this command is the summon path, so the
-# Seed is taken here, unseen.
+# The Pond Shelf. Design, and what it leaves out next to the macOS Shelf: DESIGN.md §12.
 set -u
 
 home="${STARKIT_HOME:-$HOME/.starkit}"
-# Where install-pond.sh found the tools, because the PATH niri passes a key binding may lack them.
+# The PATH niri passes a key binding may lack the tools; install-pond.sh records where they are.
 [ -r "$home/pond.path" ] && PATH="$(cat "$home/pond.path"):$PATH"
 dry=0
 words=""
@@ -23,8 +15,6 @@ usage() {
 	exit 2
 }
 
-# Said to the terminal when there is one. A run started by a key binding has no terminal, so it
-# speaks through a notification that expires.
 say() { # sender, sentence, detail
 	if [ -t 2 ] || [ "$dry" = 1 ]; then
 		printf '%s\n' "$2" >&2
@@ -41,12 +31,11 @@ refuse() { # sentence, [detail]
 	exit 1
 }
 
-# The installer is safe to run again, so updating is running it again, from main on Gitea.
 if [ "${1:-}" = update ]; then
 	[ "$#" = 1 ] || usage
 	installer="${STARKIT_INSTALLER:-https://git.apoena.dev/api/v1/repos/julien/starkit/raw/scripts/install-pond.sh}"
-	# Downloaded whole, so a failed download runs nothing, and exec'd, because the installer
-	# replaces this very file and sh would otherwise read on into the new one.
+	# Not piped, so a failed download runs nothing. exec'd, because the installer replaces this
+	# file and sh would otherwise read on into the new one.
 	script="$(curl -fsSL "$installer")" || refuse "Starkit could not download the installer from $installer."
 	exec bash -c "$script"
 fi
@@ -68,7 +57,7 @@ for argument in "$@"; do
 done
 [ "$count" -ge 1 ] || usage
 
-# A second press while one run is still fetching would paste the note twice, so it is dropped.
+# A second press during a fetch would paste the note twice.
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/starkit.lock"
 flock -n 9 || exit 0
 
@@ -103,7 +92,7 @@ if [ "$dry" = 1 ]; then
 	exit 0
 fi
 
-# Checked before any is performed, so a run either does everything it asked or nothing.
+# Checked before any is performed, so a run does all of its Effects or none.
 unsupported="$(printf '%s' "$answer" | jq -r '[.effects[].kind | select(. != "paste" and . != "notify") | (.[:1] | ascii_upcase) + .[1:]] | unique | join(", ")')"
 [ -n "$unsupported" ] && refuse "\"$keyword\" asked for $unsupported, which Starkit on Linux does not perform yet." \
 	"Only Paste and Notify are performed here; see DESIGN.md §12."
@@ -112,8 +101,7 @@ printf '%s\n' "$effects" | while IFS= read -r effect; do
 	case "$(printf '%s' "$effect" | jq -r .kind)" in
 	paste)
 		printf '%s' "$effect" | jq -j .text | wl-copy
-		# shift+Insert, because Zed's vim mode takes ctrl+V for visual block and leaves shift+Insert
-		# bound to paste in every mode. A terminal wants ctrl+shift+V, which DESIGN.md §12 defers as R1.
+		# Not ctrl+V: Zed's vim mode takes it for visual block. Terminals want ctrl+shift+V (R1).
 		wtype -M shift -k Insert -m shift
 		;;
 	notify)
