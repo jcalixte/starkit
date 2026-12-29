@@ -10,6 +10,8 @@ it: `Starkit icon <dir>.iconset` writes every size, and this is the 256 px one. 
 
 I really like [Script Kit](https://www.scriptkit.com), but I wanted faster, with less features and being able to learn [Gleam](https://gleam.run). Introducing **Starkit** a desktop bar for running your own Gleam scripts. ⌃⌘K summons it.
 
+The guide and reference for writing Scripts are on [starkit.app](https://starkit.app).
+
 Scripts live in `~/.starkit`.
 
 ## What a Script is
@@ -30,12 +32,22 @@ Six are seeded on install:
 
 ## Requirements
 
+On macOS:
+
 - macOS 14 or later
 - `gleam` and `bun` on your `PATH`
 - Xcode Command Line Tools (`xcode-select --install`), only to build it yourself
 - `just` and `gh`, only to cut a release
 
+On Linux, a Wayland desktop. Starkit is built for niri, though any compositor that can bind a key to
+a command works:
+
+- `gleam`, `bun` and `jq`
+- `wl-clipboard`, `wtype` and `libnotify`
+
 ## Install
+
+### macOS
 
 From the tap, which installs a notarized build and needs nothing else run:
 
@@ -47,7 +59,33 @@ Or [download the zip](https://github.com/jcalixte/starkit/releases/latest) and d
 `/Applications`. Either way the app sets `~/.starkit` up the first time it launches: it seeds the
 **Scripts**, builds them, and turns on Start at Login.
 
-## First launch
+### Linux
+
+Linux has no bar. You bind each **Script** to a key in your compositor, and the **Script** takes
+whatever is on the clipboard as its **Input**. Only `link` and `youtube` run there for now, because
+the Linux **Shelf** performs **Paste** and **Notify** but none of the other **Effects**
+([DESIGN.md §12](./DESIGN.md)).
+
+```sh
+git clone https://github.com/jcalixte/starkit && cd starkit
+./scripts/install-pond.sh
+```
+
+The installer seeds `~/.starkit`, builds the **Scripts**, and puts `starkit` in `~/.local/bin`.
+Then bind the keys in `~/.config/niri/config.kdl`:
+
+```kdl
+binds {
+    Mod+Alt+Y { spawn "starkit" "run" "youtube"; }
+    Mod+Alt+L { spawn "starkit" "run" "link"; }
+}
+```
+
+To use one, copy a URL, put the cursor where the note should go, and press the key. Failures show up
+as notifications that expire on their own. To try a **Script** from a terminal first, add
+`--dry-run`: it prints the **Effects** instead of performing them.
+
+## First launch on macOS
 
 Starkit lives in the menu bar, and the icon turns red when something is wrong.
 
@@ -95,6 +133,7 @@ Limits, all of them deliberate:
   from. `clean` kills its whole list or none of it.
 - A Script cannot run another Script, use `@external`, or outlive a 5 s deadline.
 
+<!-- docs:start -->
 ## Documentation
 
 | Document | What it holds |
@@ -109,9 +148,11 @@ Limits, all of them deliberate:
 | [docs/adr/0001-compile-gleam-to-javascript.md](./docs/adr/0001-compile-gleam-to-javascript.md) | Why **Scripts** target JavaScript rather than Erlang |
 | [docs/adr/0002-one-project-with-per-script-staleness.md](./docs/adr/0002-one-project-with-per-script-staleness.md) | Why one project, and how a broken **Script** avoids taking the others down |
 | [docs/adr/0003-run-artefacts-on-bun.md](./docs/adr/0003-run-artefacts-on-bun.md) | Why **Artefacts** run on bun, and why the node fallback was rejected |
+| [docs/adr/0004-borrow-the-bar-on-linux.md](./docs/adr/0004-borrow-the-bar-on-linux.md) | The fuzzel bar once planned for Linux, superseded by the bar-less Pond **Shelf** in `DESIGN.md` §12 |
 
 `SPEC.md`, `DESIGN.md`, `CONTEXT.md` and `tasks/` are the author's own working record, kept current
 because the project is built from them. `SCRIPTING.md` is the one written for you.
+<!-- docs:end -->
 
 ## Licence
 
