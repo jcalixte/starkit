@@ -19,8 +19,8 @@ usage() {
 	exit 2
 }
 
-# Spoken twice on purpose: to a terminal when there is one, and otherwise as a notification that
-# expires, because a run started by a key binding has nowhere else to say anything.
+# Said to the terminal when there is one. A run started by a key binding has no terminal, so it
+# speaks through a notification that expires.
 say() { # sender, sentence, detail
 	if [ -t 2 ] || [ "$dry" = 1 ]; then
 		printf '%s\n' "$2" >&2
@@ -54,7 +54,7 @@ for argument in "$@"; do
 done
 [ "$count" -ge 1 ] || usage
 
-# A second press while one run is still fetching would paste the note twice; it is dropped instead.
+# A second press while one run is still fetching would paste the note twice, so it is dropped.
 exec 9>"${XDG_RUNTIME_DIR:-/tmp}/starkit.lock"
 flock -n 9 || exit 0
 
@@ -98,7 +98,8 @@ printf '%s\n' "$effects" | while IFS= read -r effect; do
 	case "$(printf '%s' "$effect" | jq -r .kind)" in
 	paste)
 		printf '%s' "$effect" | jq -j .text | wl-copy
-		# ctrl+V everywhere: the target is an editor, not a terminal (DESIGN.md §12, R1 deferred).
+		# ctrl+V everywhere, because the target is an editor. A terminal wants ctrl+shift+V, which
+		# DESIGN.md §12 defers as R1.
 		wtype -M ctrl v -m ctrl
 		;;
 	notify)
