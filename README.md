@@ -71,14 +71,15 @@ curl -fsSL https://git.apoena.dev/api/v1/repos/julien/starkit/raw/scripts/instal
 ```
 
 It downloads Starkit into a temporary directory, seeds `~/.starkit`, builds the **Scripts** and puts
-`starkit` in `~/.local/bin`. It then binds `youtube` to Super+Alt+Y and `link` to Super+Alt+L inside
-the `binds` block of `~/.config/niri/config.kdl`, after saving the old file as
-`config.kdl.before-starkit`. If one of those keys is already yours, that binding is skipped and the
-installer prints the line to add with a key of your choice. If niri rejects the edited file, the old
-one is put back. From a clone, `./scripts/install-pond.sh` does the same without the download.
+`starkit` in `~/.local/bin`. It then writes `~/.config/niri/starkit.kdl`, which binds `youtube` to
+Super+Alt+Y and `link` to Super+Alt+L, and adds one `include` line for it at the top of
+`config.kdl`, after saving the old file as `config.kdl.before-starkit`. That needs niri 25.11 or
+later. A key you bind yourself in `config.kdl` wins over Starkit's, and the installer says so when
+one does. If niri rejects the result, both files are put back. From a clone,
+`./scripts/install-pond.sh` does the same without the download.
 
-To update, run `starkit update`. It runs the same installer again, which replaces Starkit's own files
-and leaves your **Scripts** and your niri bindings as they are.
+To update, run `starkit update`. It runs the same installer again, which replaces Starkit's own files,
+rewrites `starkit.kdl`, and leaves your **Scripts** and the rest of your niri config as they are.
 
 To use one, copy a URL, put the cursor where the note should go, and press the key. Failures show up
 as notifications that expire on their own. To try a **Script** from a terminal first, add

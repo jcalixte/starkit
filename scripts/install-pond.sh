@@ -113,43 +113,61 @@ EOF
 
 }
 
-# Adds the two bindings inside the first `binds {` of niri's config. A Script already bound is left
-# alone, and a key already taken is left to you. Backed up first, and put back if niri rejects it.
+# Writes starkit.kdl beside niri's config, all of it, on every run, and includes it from the top of
+# config.kdl, so a key you bind in config.kdl wins over Starkit's. Bindings earlier installers wrote
+# straight into config.kdl are taken out. config.kdl is written through, never replaced, so a
+# symlink into your dotfiles stays one. Both files are put back if niri rejects the result.
 bind_niri() {
 	local config="${NIRI_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl}"
-	local wanted=("Mod+Alt+Y youtube" "Mod+Alt+L link") pair key keyword added=""
-	if [ ! -f "$config" ] || ! grep -Eq '^[[:space:]]*binds[[:space:]]*\{' "$config"; then
-		echo "! No binds block in $config. Add these to niri's bindings yourself:" >&2
+	local own wanted=("Mod+Alt+Y youtube" "Mod+Alt+L link") pair key keyword
+	own="$(dirname "$config")/starkit.kdl"
+	local include="include \"$own\""
+	if [ ! -f "$config" ]; then
+		echo "! No niri config at $config, so no key runs a Script yet." >&2
+		return 0
+	fi
+
+	{
+		echo "// Written by Starkit's installer, which replaces this file on every run."
+		echo "// config.kdl includes it, and a key bound there wins over the same key here."
+		echo "binds {"
 		for pair in "${wanted[@]}"; do
 			read -r key keyword <<<"$pair"
-			echo "    $key { spawn \"$BIN/starkit\" \"run\" \"$keyword\"; }" >&2
+			echo "    $key hotkey-overlay-title=\"Starkit: $keyword\" { spawn \"$BIN/starkit\" \"run\" \"$keyword\"; }"
 		done
-		return 0
+		echo "}"
+	} >"$own.new"
+	{
+		grep -qxF "$include" "$config" || printf '%s\n\n' "$include"
+		grep -vE '^[[:space:]]*[^[:space:]]+ \{ spawn "[^"]*/starkit" "run" "[^"]+"; \}[[:space:]]*$' "$config" || true
+	} >"$config.new"
+
+	if cmp -s "$config.new" "$config" && cmp -s "$own.new" "$own"; then
+		rm -f "$config.new" "$own.new"
+		echo "→ $own is already included in $config"
+	else
+		cp "$config" "$config.before-starkit"
+		[ -f "$own" ] && cp "$own" "$own.before-starkit"
+		cat "$config.new" >"$config"
+		mv "$own.new" "$own"
+		rm -f "$config.new"
+		if command -v niri >/dev/null 2>&1 && ! niri validate -c "$config" >/dev/null 2>&1; then
+			cat "$config.before-starkit" >"$config"
+			if [ -f "$own.before-starkit" ]; then mv "$own.before-starkit" "$own"; else rm -f "$own"; fi
+			echo "! niri rejected $config with Starkit's include, so both files are back as they were." >&2
+			echo "  include needs niri 25.11 or later; \`niri validate\` names the problem." >&2
+			return 0
+		fi
+		rm -f "$own.before-starkit"
+		echo "→ $own written and included from $config (the previous version is $config.before-starkit)"
 	fi
+
 	for pair in "${wanted[@]}"; do
 		read -r key keyword <<<"$pair"
-		if grep -q "starkit\" \"run\" \"$keyword\"" "$config"; then
-			echo "→ $keyword is already bound in $config"
-		elif grep -Eq "^[[:space:]]*${key//+/\\+}[[:space:]{]" "$config"; then
-			echo "! $key is taken in $config, so $keyword is not bound. Pick a free key and add:" >&2
-			echo "    <key> { spawn \"$BIN/starkit\" \"run\" \"$keyword\"; }" >&2
-		else
-			added+="    $key { spawn \"$BIN/starkit\" \"run\" \"$keyword\"; }"$'\n'
+		if grep -Eq "^[[:space:]]*${key//+/\\+}[[:space:]{]" "$config"; then
+			echo "! $key is also bound in $config, which wins, so $keyword has no key until you free it there." >&2
 		fi
 	done
-	[ -n "$added" ] || return 0
-
-	cp "$config" "$config.before-starkit"
-	ADDED="$added" awk '!done && /^[[:space:]]*binds[[:space:]]*\{/ { print; printf "%s", ENVIRON["ADDED"]; done = 1; next } { print }' \
-		"$config.before-starkit" >"$config"
-	if command -v niri >/dev/null 2>&1 && ! niri validate -c "$config" >/dev/null 2>&1; then
-		mv "$config.before-starkit" "$config"
-		echo "! niri rejected the new bindings, so $config is back as it was. Add these yourself:" >&2
-		printf '%s' "$added" >&2
-		return 0
-	fi
-	echo "→ bound in $config (the previous version is $config.before-starkit):"
-	printf '%s' "$added"
 }
 
 main "$@"
