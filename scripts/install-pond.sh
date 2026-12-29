@@ -110,6 +110,7 @@ bind_niri() {
 	local own wanted=("Mod+Alt+Y youtube" "Mod+Alt+L link") pair key keyword
 	own="$(dirname "$config")/starkit.kdl"
 	local include="include \"$own\""
+	local any_include='^[[:space:]]*include([[:space:]]+optional=(true|false))?[[:space:]]+"([^"]*/)?starkit\.kdl"'
 	local inline_binding='^[[:space:]]*[^[:space:]]+ \{ spawn "[^"]*/starkit" "run" "[^"]+"; \}[[:space:]]*$'
 	if [ ! -f "$config" ]; then
 		echo "! No niri config at $config, so no key runs a Script yet." >&2
@@ -127,7 +128,7 @@ bind_niri() {
 		echo "}"
 	} >"$own.new"
 	{
-		grep -qxF "$include" "$config" || printf '%s\n\n' "$include"
+		grep -Eq "$any_include" "$config" || printf '%s\n\n' "$include"
 		grep -vE "$inline_binding" "$config" || true
 	} >"$config.new"
 
