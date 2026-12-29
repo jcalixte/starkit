@@ -1058,15 +1058,15 @@ this system that is silent by construction.
 ## 12. The Pond cascade
 
 Starkit on Pond, an Arch-based distribution running the niri compositor, alongside the Mac rather
-than in place of it. §1–§11 stay the macOS design; this section re-derives only what the second
+than in place of it. §1–§11 stay the macOS design, while this section re-derives what the second
 machine changes.
 
-> **History.** A first version of this section (`406e3fd`) designed a resident Swift **Shelf** that
-> borrowed fuzzel's bar through the dmenu contract ([ADR 0004](./docs/adr/0004-borrow-the-bar-on-linux.md))
-> and niri's chord. It was shelved on 2026-12-20 because only `clean` was wanted on Pond. It was
-> resumed on 2026-12-29, when `link` and `youtube` were wanted for writing notes in Zed. It was then
-> rewritten as the thin design below, because neither **Script** needs a bar, a resident process or
-> any **Context**. The fuzzel design is in git history and is the starting point if a bar is ever
+> **History.** The first version of this section (`406e3fd`) designed a resident Swift **Shelf**
+> that borrowed fuzzel's bar through the dmenu contract ([ADR 0004](./docs/adr/0004-borrow-the-bar-on-linux.md))
+> and niri's chord. Only `clean` was wanted on Pond at the time, so the port was shelved on
+> 2026-12-20. On 2026-12-29 `link` and `youtube` were wanted for writing notes in Zed, and since
+> neither needs a bar, a resident process or any **Context**, the section was rewritten as the thin
+> design below. The fuzzel design stays in git history as the starting point if a bar is ever
 > wanted.
 
 ### Needs
@@ -1089,11 +1089,11 @@ every other **Effect** by name. `clean` stays a zsh script in the dotfiles.
 | Question | Chose | Over | Why |
 | -------- | ----- | ---- | --- |
 | How a **Script** is asked for | a niri binding per **Keyword**, no bar: `Mod+Alt+Y` for `youtube`, `Mod+Alt+L` for `link` | a round trip through Ghostty; fuzzel's bar | the person never leaves Zed. The binding is niri's, not Starkit's (`CONTEXT.md`, **Keyword**) |
-| Where the **Input** comes from | the **Seed**, accepted unseen, when nothing is typed | asking in a bar | with no bar there is nowhere to show it; copying the URL is the step already taken |
-| What the **Shelf** is | `starkit`, a POSIX sh script of about 40 lines | porting the Swift binary; a separate Gleam project | two **Effects** and no resident state do not justify Swift on Linux. A Gleam **Shelf** could not live in the **Scripts**' project without breaking the `@external` ban |
+| Where the **Input** comes from | the **Seed**, accepted unseen, when nothing is typed | asking in a bar | there is no bar to show it in, and the person has just copied the URL anyway |
+| What the **Shelf** is | `starkit`, a POSIX sh script of about 110 lines | porting the Swift binary; a separate Gleam project | two **Effects** and no resident state do not justify Swift on Linux. A Gleam **Shelf** could not live in the **Scripts**' project without breaking the `@external` ban |
 | Where `~/.starkit` comes from | `scripts/install-pond.sh` copies `seed/` and writes `registry.gleam` in sh | syncing `~/.starkit` with the Mac; running from the repo | both **Scripts** are stock and unedited, so there is nothing to sync yet |
 | **Paste** keystroke | always ctrl+V, through `wl-copy` then `wtype` | R1's terminal list, keyed on niri's focused `app_id` | the target is Zed. Run in a terminal without `--dry-run`, it pastes nothing and leaves the note on the clipboard |
-| Feedback while fetching | none, and a `flock` that drops a second press while one runs | a transient "working" notification | the harm is a duplicate note, not the silence. A "working" message would be a third voice beside **Notify** and **Refusal**, and would need a word |
+| Feedback while fetching | none, and a `flock` that drops a second press while one runs | a transient "working" notification | a duplicate note is the harm worth preventing, and a fetch usually returns before the wait is noticed. A "working" message would be a third voice beside **Notify** and **Refusal**, so it would need a word |
 | **Notify** and **Refusal** | `notify-send` with the `transient` hint; sender `Starkit` for a **Refusal**, the canonical **Keyword** for a **Notify** | dropping them as the Mac does once the bar has gone | with no bar, every failure would otherwise be silent |
 
 ### The command
@@ -1126,8 +1126,8 @@ A run, in order:
 | P1  | **`pond/starkit`**: the sh **Shelf** above, installed to `~/.local/bin/starkit` | the run, **Paste**, **Notify**, **Refusal** |
 | P2  | **`scripts/install-pond.sh`**: checks for `gleam`, `bun`, `jq`, `wl-copy`, `wl-paste`, `wtype` and `notify-send`, naming whichever is missing; copies `seed/` to `~/.starkit`, writes `registry.gleam`, runs the first `gleam build`, installs P1, and prints the niri snippet without editing `config.kdl` | setup |
 
-**Shared, unchanged:** `seed/` entirely: the **Vocabulary**, `entry.gleam`, `run.mjs`, and both
-**Scripts**. That is N8.
+Both **Shelves** run everything under `seed/` as it is: the **Vocabulary**, `entry.gleam`,
+`run.mjs` and both **Scripts**. N8 holds because of that.
 
 ### Critical performance budget
 
@@ -1139,17 +1139,17 @@ A run, in order:
 
 ### Tensions being watched
 
-- **Four languages for one API call.** A `youtube` run on Pond crosses sh, Gleam, JavaScript on
-  bun, and the Mac adds Swift. Each was chosen for a reason (ADR 0001, ADR 0003, and §12's
-  simplest-thing rule), but together they are a lot of machinery for "fetch a title, paste a line".
-  This was raised on 2026-12-29 and left open on purpose. Revisit before Starkit grows on either
-  machine, by asking how much of it a single runtime could own.
-- **Two Shelves that differ in what they port.** Pond lacks shorthand **Keywords**, per-**Script**
-  **Staleness**, R1 and the Asks-only **Seed**. Each is recorded above with the condition that
-  brings it back.
-- **The registry is generated twice,** by `Registry.swift` on the Mac and by sh on Pond. Byte
-  identity matters on the Mac (ADR 0002) and not on Pond, so the two may drift harmlessly until
-  `~/.starkit` is synced between machines. That is the day to give it one owner.
+- A `youtube` run on Pond crosses four languages: sh, Gleam, and JavaScript on bun, with Swift on
+  the Mac besides. ADR 0001 and ADR 0003 justify the middle two and this section justifies sh, but
+  together they are a lot of machinery for fetching a title and pasting a line. Raised on
+  2026-12-29 and left open. **Trigger to revisit:** the next time Starkit grows on either machine,
+  ask how much of it one runtime could own.
+- The two **Shelves** port different amounts. Pond has no shorthand **Keywords**, no per-**Script**
+  **Staleness**, no R1, and **Seeds** whether or not a **Script** **Asks**. **Trigger to revisit:**
+  each one has its own condition above.
+- `Registry.swift` writes the registry on the Mac and sh writes it on Pond. Byte identity matters on
+  the Mac (ADR 0002) but not on Pond, so a drift between the two costs nothing today. **Trigger to
+  revisit:** syncing `~/.starkit` between machines, which is when the registry needs one owner.
 
 ---
 
