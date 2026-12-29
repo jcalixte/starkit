@@ -1,7 +1,7 @@
 #!/bin/sh
-# The Pond Shelf: runs one Script and performs its Effects on a Wayland desktop. No bar and no
-# resident process — niri binds a key to `starkit run <keyword>`, and this does the rest. The design,
-# and what it deliberately leaves out next to the macOS Shelf, is DESIGN.md §12.
+# The Pond Shelf: runs one Script and performs its Effects on a Wayland desktop. niri binds a key to
+# `starkit run <keyword>` and this script does the rest, with no bar and no resident process. The
+# design, and what it leaves out next to the macOS Shelf, is in DESIGN.md §12.
 #
 #   starkit run <keyword> [input…] [--dry-run]
 #

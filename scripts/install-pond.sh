@@ -4,7 +4,7 @@
 # bar-less design in DESIGN.md §12.
 #
 # Meant to be run again and again, with install.sh's rule: Shelf-owned files are vendored on every
-# run, and src/scripts/ — the half you write — is only written when a file is absent.
+# run, while src/scripts/, the half you write, is only written when a file is absent.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
