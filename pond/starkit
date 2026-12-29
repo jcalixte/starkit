@@ -4,6 +4,7 @@
 # design, and what it leaves out next to the macOS Shelf, is in DESIGN.md §12.
 #
 #   starkit run <keyword> [input…] [--dry-run]
+#   starkit update
 #
 # With no Input typed, the clipboard is the Input: on Pond this command is the summon path, so the
 # Seed is taken here, unseen.
@@ -18,6 +19,7 @@ count=0
 
 usage() {
 	echo "usage: starkit run <keyword> [input] [--dry-run]" >&2
+	echo "       starkit update" >&2
 	exit 2
 }
 
@@ -38,6 +40,16 @@ refuse() { # sentence, [detail]
 	say Starkit "$1" "${2:-}"
 	exit 1
 }
+
+# The installer is safe to run again, so updating is running it again, from main on Gitea.
+if [ "${1:-}" = update ]; then
+	[ "$#" = 1 ] || usage
+	installer="${STARKIT_INSTALLER:-https://git.apoena.dev/api/v1/repos/julien/starkit/raw/scripts/install-pond.sh}"
+	# Downloaded whole, so a failed download runs nothing, and exec'd, because the installer
+	# replaces this very file and sh would otherwise read on into the new one.
+	script="$(curl -fsSL "$installer")" || refuse "Starkit could not download the installer from $installer."
+	exec bash -c "$script"
+fi
 
 [ "${1:-}" = run ] || usage
 shift

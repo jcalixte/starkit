@@ -1123,7 +1123,7 @@ A run, in order:
 
 | ID  | Component | Realises |
 | --- | --------- | -------- |
-| P1  | **`pond/starkit`**: the sh **Shelf** above, installed to `~/.local/bin/starkit` | the run, **Paste**, **Notify**, **Refusal** |
+| P1  | **`pond/starkit`**: the sh **Shelf** above, installed to `~/.local/bin/starkit`. `starkit update` downloads P2 and `exec`s it | the run, **Paste**, **Notify**, **Refusal**, updating |
 | P2  | **`scripts/install-pond.sh`**: run from a clone, or piped into bash from Gitea's API route, in which case it fetches the repository's tarball first. It checks for `gleam`, `bun`, `jq`, `wl-copy`, `wl-paste`, `wtype` and `notify-send`, naming whichever is missing; copies `seed/` to `~/.starkit`, writes `registry.gleam`, runs the first `gleam build`, installs P1, and records where it found the tools in `~/.starkit/pond.path`, which P1 puts ahead of the PATH niri passes it. It then adds the two bindings, with P1's absolute path, inside the first `binds` block of niri's config: it backs the file up first, skips a **Script** already bound or a key already taken, and restores the backup if `niri validate` fails | setup |
 
 Both **Shelves** run everything under `seed/` as it is: the **Vocabulary**, `entry.gleam`,

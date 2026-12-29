@@ -77,6 +77,9 @@ the `binds` block of `~/.config/niri/config.kdl`, after saving the old file as
 installer prints the line to add with a key of your choice. If niri rejects the edited file, the old
 one is put back. From a clone, `./scripts/install-pond.sh` does the same without the download.
 
+To update, run `starkit update`. It runs the same installer again, which replaces Starkit's own files
+and leaves your **Scripts** and your niri bindings as they are.
+
 To use one, copy a URL, put the cursor where the note should go, and press the key. Failures show up
 as notifications that expire on their own. To try a **Script** from a terminal first, add
 `--dry-run`: it prints the **Effects** instead of performing them.
