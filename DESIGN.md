@@ -1057,206 +1057,99 @@ this system that is silent by construction.
 
 ## 12. The Pond cascade
 
-> **Shelved 2026-12-20.** Of the **Scripts** in use, only `clean` is wanted on the Pond machine:
-> `work` belongs to a work machine and this one is personal, and `monitor` has nothing to do where
-> both screens never move. One **Script** does not pay for a second **Shelf**, so `clean` lives in
-> the dotfiles as a zsh script over `niri msg`. Resume when a second **Script** is wanted on Linux;
-> budget row 1 below is still the first thing to check.
-
 Starkit on Pond, an Arch-based distribution running the niri compositor, alongside the Mac rather
-than in place of it. The approach taken is the thin one: a **Shelf** with no window of its own, the
-bar borrowed from a dmenu-style launcher and the chord from niri's own key bindings. §1-§11 stay the
-macOS design; this section re-derives only what the second machine changes.
+than in place of it. §1–§11 stay the macOS design; this section re-derives only what the second
+machine changes.
+
+> **History.** A first version of this section (`406e3fd`) designed a resident Swift **Shelf** that
+> borrowed fuzzel's bar through the dmenu contract ([ADR 0004](./docs/adr/0004-borrow-the-bar-on-linux.md))
+> and niri's chord. It was shelved on 2026-12-20 because only `clean` was wanted on Pond. It was
+> resumed on 2026-12-29, when `link` and `youtube` were wanted for writing notes in Zed. It was then
+> rewritten as the thin design below, because neither **Script** needs a bar, a resident process or
+> any **Context**. The fuzzel design is in git history and is the starting point if a bar is ever
+> wanted.
 
 ### Needs
 
-N1-N7 carry over at the weights §1 gives them: none of them names macOS, and nothing about a second
-machine makes any of them matter more or less. One is added.
+N1–N7 carry over at the weights §1 gives them. One is added.
 
-| ID  | Need                                                        | Weight | Source |
-| --- | ----------------------------------------------------------- | :----: | ------ |
-| N8  | A **Script** I wrote on one machine runs on the other unchanged |   7    | stated: port to Pond with both machines kept and `~/.starkit` shared |
+| ID  | Need                                                            | Weight | Source |
+| --- | --------------------------------------------------------------- | :----: | ------ |
+| N8  | A **Script** I wrote on one machine runs on the other unchanged |   7    | stated: `link` and `youtube` on Pond, the Mac kept |
 
-N8 sits with N7 because both promise the same thing, that a **Script** already written keeps working,
-and below N1 and N2 because a bar that is slow or absent costs more than a **Script** that needs
-touching once.
+### Scope
 
-### Functions
-
-Every §2 function survives; what moves is who performs it. Targets are budgets until measured on
-Pond, per the rule at the top of this document.
-
-**Unchanged**, re-measured only: F4, F5, F14, F15.
-
-**Re-targeted**, because the macOS wording or measurement does not transfer:
-
-| ID  | On Pond                                                         | Dir | Target (now) |
-| --- | --------------------------------------------------------------- | :-: | ------------ |
-| F1  | Put the bar on screen, listing included                         |  ↓  | ≤ 50 ms from the chord; nothing stays warm between **Summons** |
-| F2  | Know the catalogue without building, from a cold process        |  ↓  | ≤ 5 ms     |
-| F6  | Gather only the declared **Context**, spawning nothing          |  ↓  | ≤ 5 ms; **Running Apps** from niri's IPC socket, not `niri msg` |
-| F7  | Perform each **Effect** in order                                |  ↓  | ≤ 200 ms for **Paste**; focus returns when the bar's surface closes |
-| F8  | Know the chord is bound, and be visibly broken when it isn't    |  ↑  | the **Shelf** cannot see niri's bindings, so the check is indirect |
-| F9  | Be ready after login                                            |  ↓  | ≤ 3 s, from niri's startup list |
-| F10 | Surface breakage at save time                                   |  ↓  | ≤ 500 ms after save, shown somewhere that outlives the bar |
-| F12 | Report a run that failed at runtime                             |  ↑  | message survives the bar closing, with no bar to have closed |
-
-**At risk**, because the borrowed bar decides them. Each is a target the How must meet or give up
-on the record, and the approach stands either way:
-
-| ID            | Risk |
-| ------------- | ---- |
-| F3, F18       | The bar's matching is its own, outside Starkit's control. A line per **Keyword** keeps `yt`; "typed in full always wins" is not guaranteed |
-| F13           | Bindings are the bar's; ⌃N/⌃P are configurable, so likely met |
-| F11, F16, F17 | Each needs the bar to hand back either its raw text or which key ended it |
-| **Asks**      | **Input** after the **Keyword** survives; a **Seeded** one, arriving selected, likely needs a second prompt |
-
-**New**, from N8:
-
-| ID  | Function                                                         | Dir | Target (now) |
-| --- | ---------------------------------------------------------------- | :-: | ------------ |
-| F19 | Resolve an application a **Script** names the same way on both machines |  ↑  | 100 % of seeded **Scripts** unchanged; `Open("Zed")` reaches `dev.zed.Zed` |
-
-F19 is its own row rather than part of F7: F7 is a speed and fails slow, F19 is a correctness and
-fails by reaching the wrong application or none.
+Two **Scripts**, `link` and `youtube`, used from Zed while writing notes. Both are **Fetching**,
+both **Ask** for a URL, neither declares **Context**, and each answers with one **Paste** or one
+**Notify**. The Pond **Shelf** therefore performs **Paste**, **Notify** and **Refusal**, and refuses
+every other **Effect** by name. `clean` stays a zsh script in the dotfiles.
 
 ### How
 
-**F10, F12 and Notify: where the Shelf speaks with no bar.** The borrowed bar exits once a line is
-picked, so everything said after that point had nowhere to go; under the macOS rule (drop it when
-the bar has gone) every **Notify** on Pond would be lost.
+| Question | Chose | Over | Why |
+| -------- | ----- | ---- | --- |
+| How a **Script** is asked for | a niri binding per **Keyword**, no bar: `Mod+Alt+Y` for `youtube`, `Mod+Alt+L` for `link` | a round trip through Ghostty; fuzzel's bar | the person never leaves Zed. The binding is niri's, not Starkit's (`CONTEXT.md`, **Keyword**) |
+| Where the **Input** comes from | the **Seed**, accepted unseen, when nothing is typed | asking in a bar | with no bar there is nowhere to show it; copying the URL is the step already taken |
+| What the **Shelf** is | `starkit`, a POSIX sh script of about 40 lines | porting the Swift binary; a separate Gleam project | two **Effects** and no resident state do not justify Swift on Linux. A Gleam **Shelf** could not live in the **Scripts**' project without breaking the `@external` ban |
+| Where `~/.starkit` comes from | `scripts/install-pond.sh` copies `seed/` and writes `registry.gleam` in sh | syncing `~/.starkit` with the Mac; running from the repo | both **Scripts** are stock and unedited, so there is nothing to sync yet |
+| **Paste** keystroke | always ctrl+V, through `wl-copy` then `wtype` | R1's terminal list, keyed on niri's focused `app_id` | the target is Zed. Run in a terminal without `--dry-run`, it pastes nothing and leaves the note on the clipboard |
+| Feedback while fetching | none, and a `flock` that drops a second press while one runs | a transient "working" notification | the harm is a duplicate note, not the silence. A "working" message would be a third voice beside **Notify** and **Refusal**, and would need a word |
+| **Notify** and **Refusal** | `notify-send` with the `transient` hint; sender `Starkit` for a **Refusal**, the canonical **Keyword** for a **Notify** | dropping them as the Mac does once the bar has gone | with no bar, every failure would otherwise be silent |
 
-| Candidate | Behaviour | Verdict |
-| --------- | --------- | ------- |
-| Transient notification | `notify-send` with the `transient` hint: shown, expires, never enters history | **chosen** |
-| Reopen the bar on the message | the bar comes back with one line | rejected: the bar appears unasked, against **Summon** |
-| Drop it, as macOS does | nothing shown | rejected: `clean` and `monitor` would fail silently |
+### The command
 
-**Notify** and **Refusal** share the channel and keep their voices apart by the sender's name:
-`Starkit` for a **Refusal**, the **Script**'s canonical **Keyword** for a **Notify**.
+```sh
+starkit run <keyword> [input…] [--dry-run]
+```
 
-**F19: one application name on two machines.**
+The Mac CLI's verb and flags, with one deliberate difference: when no **Input** is typed, the Pond
+command **Seeds** from `wl-paste`, because there the command is the summon path. It **Seeds** whether
+or not the **Script** **Asks**, which saves a `describe` per run and is right for both **Scripts**
+in scope. Revisit when a **Script** that **Decides** comes to Pond. Only canonical **Keywords** are
+expected. The niri bindings name them, so the shorthand resolution in `Keyword.resolve` is not
+ported.
 
-| Candidate | Behaviour | Verdict |
-| --------- | --------- | ------- |
-| The **Shelf** resolves display names | **Open** matches a `.desktop` entry's `Name=` case-insensitively, or its full ID; **Running Apps** reports `Name=`, falling back to `app_id`; **Kill** walks the same map backwards | **chosen** |
-| Per-OS names in the **Script** | `Open(mac: "Zed", linux: "dev.zed.Zed")` | rejected: grows the **Vocabulary** (N6) and is the opposite of N8 |
-| A name map in `starkit.toml` | `[apps] Zed = "dev.zed.Zed"` | kept, for substitutions only |
+A run, in order:
 
-The chosen row is C7's own precedent on macOS, where LaunchServices answers to *Calculatrice* and
-*Calculator* alike; on Pond the `.desktop` entries are what answers. The map survives only for a
-deliberate substitution (Safari on one machine, Firefox on the other), which is a choice the person
-makes and not a spelling the **Shelf** should guess. Two entries sharing a `Name=` is a **Refusal**
-naming both, as **Seat** refuses when it cannot tell which screen was meant. The entries are indexed
-once at start and re-indexed on change, because reading them per run would spend F6's 5 ms.
-
-**F3, F11, F13, F16, F17, F18 and Asks: what the borrowed bar must do.**
-
-| Candidate | Behaviour | Verdict |
-| --------- | --------- | ------- |
-| fuzzel, through the dmenu contract | lines on stdin, the choice on stdout, the key in the exit code | **chosen** |
-| walker or anyrun, through a plugin | a richer bar | rejected: binds Starkit to one launcher's plugin API |
-| An own GTK layer-shell bar | the macOS bar, redrawn | rejected: a second UI codebase, option 2 of the port |
-
-The dmenu contract is the only seam between the **Shelf** and the bar it borrows; another
-dmenu-speaking bar is one line of `starkit.toml`, the `custom-N` keys being the fuzzel-specific part.
-
-| Function | On the borrowed bar |
-| -------- | ------------------- |
-| **Input** | Nothing matches `monitor left`, so ↩ hands back the raw text and it splits at the first space |
-| F3, F18 | One line per **Keyword**, canonical ones first; the tie-break is fuzzel's ranking, unmeasured |
-| F11 | Unmatched text whose first word is no **Keyword** gets a `--prompt-only` confirmation |
-| F17 | `custom-1` on ⌥↩, exit 10 |
-| F16 | `custom-2` on ⌃D, exit 11, then a confirmation naming the files, taken by ⌃D again |
-| **Seed** | A second prompt pre-filled with `--search` |
-
-Unverified and load-bearing, so first to check on Pond: that ↩ on no match prints the raw text, and
-what `--search` does. **Input**, F11 and **Seed** all stand on the first.
-
-**Resident or cold.** A **Shelf** started per **Summon** would pay Foundation's start, the `.desktop`
-index and the niri connection inside F1's 50 ms every time, and F10 needs something resident to
-watch the **Scripts** regardless. So the **Shelf** stays resident and the chord only pokes it: the
-macOS shape, with the key handed to niri.
+1. Take the lock in `$XDG_RUNTIME_DIR`, or exit quietly if it is held.
+2. **Input**: the typed words rejoined with spaces, else `wl-paste --no-newline`.
+3. `gleam build` in `~/.starkit`. On failure, a **Refusal** carrying the compiler's first error.
+   Per-**Script** **Staleness** (ADR 0002) is not ported: on Pond a broken project refuses every
+   **Script**, which for two stock **Scripts** is a fair trade.
+4. `timeout 5 bun run.mjs run <keyword> '{"input": …}'`, with the payload built by `jq`.
+5. Decode the reply with `jq`, then perform each **Effect** in order, or report the **Refusal**.
 
 ### Components
 
-Tree only: no Pond houses. Four more TikZ basements to recompute for a cascade this size would cost
-more upkeep than the scoring would return.
-
 | ID  | Component | Realises |
 | --- | --------- | -------- |
-| P1  | **Resident Shelf**: `starkit serve`, from niri's `spawn-at-startup` | F2, F9, F10 |
-| P2  | **Summon poke**: `starkit summon`, bound in niri; one message over a Unix socket, then exits | F1 |
-| P3  | **Bar adapter**: the dmenu contract and fuzzel's `custom-N` exit codes | F3, F11, F13, F16, F17, F18, **Asks** |
-| P4  | **niri client**: JSON over `$NIRI_SOCKET`, windows and outputs | F6, **Kill**, **Seat** |
-| P5  | **Desktop index**: `.desktop` entries by `Name=` and ID, re-read on inotify | F19, **Open**, **Running Apps** |
-| P6  | **Linux Effector**: `gtk-launch`, `xdg-open`, SIGKILL by pid, `wl-copy`, `wl-copy` + `wtype`, niri output position, transient notification | F7 |
-| P7  | **Linux Watcher**: inotify in place of FSEvents | F10 |
-| P8  | **Packaging**: AUR PKGBUILD, a niri snippet for the chord and startup, `swift build` on Linux in CI | F8, F9 |
+| P1  | **`pond/starkit`**: the sh **Shelf** above, installed to `~/.local/bin/starkit` | the run, **Paste**, **Notify**, **Refusal** |
+| P2  | **`scripts/install-pond.sh`**: checks for `gleam`, `bun`, `jq`, `wl-copy`, `wl-paste`, `wtype` and `notify-send`, naming whichever is missing; copies `seed/` to `~/.starkit`, writes `registry.gleam`, runs the first `gleam build`, installs P1, and prints the niri snippet without editing `config.kdl` | setup |
 
-**Shared** from the macOS code: `StarkitCore`, and from the `Starkit` target Runner, Toolchain, Catalogue,
-Seeder, Drain, Report and Builder, which import Foundation alone except Builder's CryptoKit, whose
-`SHA256` swift-crypto provides under the same name. They move into a library target both **Shelves**
-link, before any Linux code is written. Scaffolder stays per-platform: it trashes and opens through
-NSWorkspace.
-
-### Roof: conflicts
-
-| #  | Conflict | Bites | Status |
-| -- | -------- | ----- | ------ |
-| R1 | F7 **Paste** vs the terminal: ⌘V is universal on macOS; Linux terminals paste on ⌃⇧V, so ⌃V into Ghostty pastes nothing | every **Paste** into a terminal | **resolved**: P4 reads the focused window's `app_id`; ⌃⇧V for a terminal list in `starkit.toml` (default `com.mitchellh.ghostty`, `kitty`, `foot`, `Alacritty`, `org.wezfurlong.wezterm`), ⌃V for everything else. Typing the text with `wtype` was rejected: the glossary rules out "type" for **Paste**, and it is slow for long text |
-| R2 | F1 ≤ 50 ms vs P3 starting fuzzel cold on every **Summon** | every **Summon** | **tension**: measure first; tofi is the fallback behind the same seam |
-| R3 | F8 "visibly broken" vs a borrowed chord: an unbound chord does nothing and turns nothing red | fresh install, a niri config edit | **resolved**: P1 looks for a `starkit summon` binding in `~/.config/niri/config.kdl` at start and on change, and sends a transient notification carrying the snippet when there is none |
-| R4 | N8 parity vs the Pond costs: an unselected **Seed**, F16's extra prompt, F18's unguaranteed tie-break | **Asks**, removal, shorthand | **tension, accepted**: the **Script** is unchanged and only the bar's ergonomics differ |
-
-F19 against F6 is not a conflict: P5 stays warm inside P1, which is what resolves it.
+**Shared, unchanged:** `seed/` entirely: the **Vocabulary**, `entry.gleam`, `run.mjs`, and both
+**Scripts**. That is N8.
 
 ### Critical performance budget
 
-Ranked by what a miss would cost the port, not by how often it is felt. The first row is a
-correctness check rather than a speed, and leads because five minutes can sink the design before a
-day goes into row 3.
-
 | Rank | Item | Target | Watched | Fallback |
 | :--: | ---- | ------ | ------- | -------- |
-| 1 | fuzzel hands back raw text on no match | it does | by hand on Pond: type `monitor left` into `fuzzel --dmenu`, press ↩ | a last "run as typed" line that always matches, and P3 reads the query from it, at the cost of one more ↓ |
-| 2 | F1, chord to bar | ≤ 50 ms | Bench, from the poke arriving to fuzzel's first frame | tofi behind the seam (R2); past that, re-weigh F1 against N2 before building a bar |
-| 3 | `swift build` on Linux | green | P8's Linux CI job, added before any Linux code | fix swift-corelibs-foundation gaps one at a time; `FileManager.trashItem`, which Scaffolder calls, is the known one |
-| 4 | F19 on the seeded **Scripts** | 100 % | a test against a fixture `applications/`, and `clean` dry-run on Pond | the `starkit.toml` map |
-| 5 | F7 **Paste** lands, with the right keystroke | ≤ 200 ms | by hand: `link` into Firefox and into Ghostty | a short wait for focus before `wtype`, against 200 ms of which macOS spends 18.9 |
-| 6 | F6 **Context** | ≤ 5 ms | Bench, around the socket read | P1 keeps the window list from niri's event stream instead of asking |
-
-### Tradeoffs
-
-| Chose | Over | Got | Paid |
-| ----- | ---- | --- | ---- |
-| A borrowed bar through the dmenu contract ([ADR 0004](./docs/adr/0004-borrow-the-bar-on-linux.md)) | an own layer-shell bar | no second UI codebase; any dmenu bar swaps in | F18's tie-break, a selected **Seed**, F16 in one prompt |
-| A resident **Shelf** and a poke | one cold process per **Summon** | F1 pays for no start-up; F10, F19 and F6 stay warm | two modes of one binary, and a socket protocol of one message |
-| Display names resolved by the **Shelf** | per-OS names in the **Script** | N8 without growing the **Vocabulary** | a `.desktop` index to keep, and duplicate names become **Refusals** |
-| Transient notifications | dropping what is said after the bar goes | **Notify** and **Refusal** survive the bar | the glossary's reason reworded, from *where* to *never kept* |
-| ⌃⇧V by `app_id` list | typing the text | **Paste** into Ghostty | a list in `starkit.toml` that a new terminal must join |
+| 1 | **Paste** lands in Zed while Super may still be held from the binding | the note, not a Super+Ctrl+V | by hand on Pond, `Mod+Alt+Y` in a Zed buffer | release the modifiers through `wtype` first, or a short wait |
+| 2 | `gleam build` with nothing to do, paid on every run | ≤ 300 ms | `time gleam build` in `~/.starkit` on Pond | skip the build when no file under `src/` is newer than the **Artefact** |
+| 3 | `link` and `youtube` behave as on the Mac | same note, same **Notify** text | `starkit run youtube <url> --dry-run` against the Mac's output | none needed: the **Scripts** are the same files |
 
 ### Tensions being watched
 
-- R2, a borrowed bar's start-up against F1. Revisit when budget row 2 misses with tofi as well:
-  an own bar is reconsidered only on that condition.
-- R4, two bars that differ in ergonomics. Revisit the day a **Script** needs to know which
-  machine it runs on; that would be a **Context** slice, and so a **Vocabulary** decision.
-- Two Shelves, one shared target. Every change to the shared half now has two consumers and one
-  of them is built on another OS. Revisit if the Linux CI job is red more often than it catches
-  something.
-
-### Inconsistencies spotted
-
-- `CONTEXT.md` defined the **Shelf** as a macOS application and **Notify** as never a system
-  notification. Both were true of the one machine and are now worded to hold on two; see its
-  flagged ambiguities.
-- `Scaffolder.swift` trashes through `FileManager.trashItem`, which swift-corelibs-foundation does not
-  implement: F16's "always recoverable" would compile on Linux and fail at run time. The Linux Scaffolder trashes
-  through `gio trash` instead.
-- README's Requirements say macOS 14 and nothing else, and `SPEC.md`'s commands are the macOS
-  bundle's. Both are correct until the Pond **Shelf** ships, and are updated with it rather than
-  ahead of it.
+- **Four languages for one API call.** A `youtube` run on Pond crosses sh, Gleam, JavaScript on
+  bun, and the Mac adds Swift. Each was chosen for a reason (ADR 0001, ADR 0003, and §12's
+  simplest-thing rule), but together they are a lot of machinery for "fetch a title, paste a line".
+  This was raised on 2026-12-29 and left open on purpose. Revisit before Starkit grows on either
+  machine, by asking how much of it a single runtime could own.
+- **Two Shelves that differ in what they port.** Pond lacks shorthand **Keywords**, per-**Script**
+  **Staleness**, R1 and the Asks-only **Seed**. Each is recorded above with the condition that
+  brings it back.
+- **The registry is generated twice,** by `Registry.swift` on the Mac and by sh on Pond. Byte
+  identity matters on the Mac (ADR 0002) and not on Pond, so the two may drift harmlessly until
+  `~/.starkit` is synced between machines. That is the day to give it one owner.
 
 ---
 

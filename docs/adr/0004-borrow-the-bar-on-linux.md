@@ -1,10 +1,12 @@
 ---
-status: proposed, shelved
+status: superseded
 ---
 
 # Borrow the bar on Linux
 
-Shelved with the port it decides for, before any of it was built: see `DESIGN.md` §12.
+Superseded on 2026-12-29, before any of it was built. With only `link` and `youtube` wanted on Pond,
+the **Shelf** there borrows no bar at all: niri bindings run a **Keyword** directly and a sh **Shelf**
+performs the **Effects**. See `DESIGN.md` §12. Kept as the starting point if a bar is ever wanted.
 
 On Pond, a niri desktop, the **Shelf** draws no window of its own. niri owns the chord and runs
 `starkit summon`, which pokes the resident **Shelf**. The **Shelf** then runs fuzzel and talks to it
