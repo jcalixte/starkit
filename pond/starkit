@@ -100,9 +100,9 @@ printf '%s\n' "$effects" | while IFS= read -r effect; do
 	case "$(printf '%s' "$effect" | jq -r .kind)" in
 	paste)
 		printf '%s' "$effect" | jq -j .text | wl-copy
-		# ctrl+V everywhere, because the target is an editor. A terminal wants ctrl+shift+V, which
-		# DESIGN.md §12 defers as R1.
-		wtype -M ctrl v -m ctrl
+		# shift+Insert, because Zed's vim mode takes ctrl+V for visual block and leaves shift+Insert
+		# bound to paste in every mode. A terminal wants ctrl+shift+V, which DESIGN.md §12 defers as R1.
+		wtype -M shift -k Insert -m shift
 		;;
 	notify)
 		say "$keyword" "$(printf '%s' "$effect" | jq -r .message)" ""

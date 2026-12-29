@@ -1092,7 +1092,7 @@ every other **Effect** by name. `clean` stays a zsh script in the dotfiles.
 | Where the **Input** comes from | the **Seed**, accepted unseen, when nothing is typed | asking in a bar | there is no bar to show it in, and the person has just copied the URL anyway |
 | What the **Shelf** is | `starkit`, a POSIX sh script of about 110 lines | porting the Swift binary; a separate Gleam project | two **Effects** and no resident state do not justify Swift on Linux. A Gleam **Shelf** could not live in the **Scripts**' project without breaking the `@external` ban |
 | Where `~/.starkit` comes from | `scripts/install-pond.sh` copies `seed/` and writes `registry.gleam` in sh | syncing `~/.starkit` with the Mac; running from the repo | both **Scripts** are stock and unedited, so there is nothing to sync yet |
-| **Paste** keystroke | always ctrl+V, through `wl-copy` then `wtype` | R1's terminal list, keyed on niri's focused `app_id` | the target is Zed. Run in a terminal without `--dry-run`, it pastes nothing and leaves the note on the clipboard |
+| **Paste** keystroke | always shift+Insert, through `wl-copy` then `wtype` | ctrl+V; R1's terminal list, keyed on niri's focused `app_id` | the target is Zed, used with vim mode, whose keymap takes ctrl+V for visual block in normal mode and for a literal in insert mode. shift+Insert is `editor::Paste` in Zed's base keymap and the vim keymap does not rebind it. Run in a terminal without `--dry-run`, it pastes nothing useful and leaves the note on the clipboard |
 | Feedback while fetching | none, and a `flock` that drops a second press while one runs | a transient "working" notification | a duplicate note is the harm worth preventing, and a fetch usually returns before the wait is noticed. A "working" message would be a third voice beside **Notify** and **Refusal**, so it would need a word |
 | **Notify** and **Refusal** | `notify-send` with the `transient` hint; sender `Starkit` for a **Refusal**, the canonical **Keyword** for a **Notify** | dropping them as the Mac does once the bar has gone | with no bar, every failure would otherwise be silent |
 
@@ -1133,7 +1133,7 @@ Both **Shelves** run everything under `seed/` as it is: the **Vocabulary**, `ent
 
 | Rank | Item | Target | Watched | Fallback |
 | :--: | ---- | ------ | ------- | -------- |
-| 1 | **Paste** lands in Zed while Super may still be held from the binding | the note, not a Super+Ctrl+V | by hand on Pond, `Mod+Alt+Y` in a Zed buffer | release the modifiers through `wtype` first, or a short wait |
+| 1 | **Paste** lands in Zed while Super may still be held from the binding | the note, not a Super+Shift+Insert | by hand on Pond, `Mod+Alt+Y` in a Zed buffer | release the modifiers through `wtype` first, or a short wait |
 | 2 | `gleam build` with nothing to do, paid on every run | ≤ 300 ms | `time gleam build` in `~/.starkit` on Pond | skip the build when no file under `src/` is newer than the **Artefact** |
 | 3 | `link` and `youtube` behave as on the Mac | same note, same **Notify** text | `starkit run youtube <url> --dry-run` against the Mac's output | none needed: the **Scripts** are the same files |
 
