@@ -1,0 +1,108 @@
+#!/bin/sh
+# The Pond Shelf: runs one Script and performs its Effects on a Wayland desktop. No bar and no
+# resident process — niri binds a key to `starkit run <keyword>`, and this does the rest. The design,
+# and what it deliberately leaves out next to the macOS Shelf, is DESIGN.md §12.
+#
+#   starkit run <keyword> [input…] [--dry-run]
+#
+# With no Input typed, the clipboard is the Input: on Pond this command is the summon path, so the
+# Seed is taken here, unseen.
+set -u
+
+home="${STARKIT_HOME:-$HOME/.starkit}"
+dry=0
+words=""
+count=0
+
+usage() {
+	echo "usage: starkit run <keyword> [input] [--dry-run]" >&2
+	exit 2
+}
+
+# Spoken twice on purpose: to a terminal when there is one, and otherwise as a notification that
+# expires, because a run started by a key binding has nowhere else to say anything.
+say() { # sender, sentence, detail
+	if [ -t 2 ] || [ "$dry" = 1 ]; then
+		printf '%s\n' "$2" >&2
+		[ -n "$3" ] && printf '%s\n' "$3" >&2
+	else
+		notify-send --app-name=Starkit --hint=int:transient:1 "$1" "$2${3:+
+$3}"
+	fi
+	return 0
+}
+
+refuse() { # sentence, [detail]
+	say Starkit "$1" "${2:-}"
+	exit 1
+}
+
+[ "${1:-}" = run ] || usage
+shift
+for argument in "$@"; do
+	case "$argument" in
+	--dry-run) dry=1 ;;
+	*)
+		count=$((count + 1))
+		if [ "$count" = 1 ]; then
+			keyword="$argument"
+		else
+			words="${words:+$words }$argument"
+		fi
+		;;
+	esac
+done
+[ "$count" -ge 1 ] || usage
+
+# A second press while one run is still fetching would paste the note twice; it is dropped instead.
+exec 9>"${XDG_RUNTIME_DIR:-/tmp}/starkit.lock"
+flock -n 9 || exit 0
+
+if [ "$count" -ge 2 ]; then
+	input="$words"
+else
+	input="$(wl-paste --no-newline 2>/dev/null || true)"
+fi
+
+if ! built="$(cd "$home" 2>/dev/null && gleam build 2>&1)"; then
+	refuse "Starkit cannot run \"$keyword\": your Scripts do not compile." \
+		"$(printf '%s\n' "$built" | grep -m1 -A4 '^error')"
+fi
+
+payload="$(jq -cn --arg input "$input" '{input: $input}')"
+answer="$(timeout 5 bun "$home/run.mjs" run "$keyword" "$payload" 2>&1)"
+status=$?
+
+[ "$status" = 124 ] && refuse "\"$keyword\" did not finish within 5 s, so Starkit stopped it."
+if ! printf '%s' "$answer" | jq -e 'type == "object"' >/dev/null 2>&1; then
+	refuse "\"$keyword\" crashed before it decided anything." "$(printf '%s' "$answer" | tail -n 5)"
+fi
+
+refusal="$(printf '%s' "$answer" | jq -r '.refusal // empty')"
+[ -n "$refusal" ] && refuse "$refusal"
+
+effects="$(printf '%s' "$answer" | jq -c '.effects[]')"
+
+if [ "$dry" = 1 ]; then
+	printf 'Input: %s\n' "$(jq -cn --arg i "$input" '$i')"
+	printf '%s' "$answer" | jq -r '.effects[] | "\(.kind[:1] | ascii_upcase)\(.kind[1:])(\(.text // .message // .app // .url // .side | @json))"'
+	exit 0
+fi
+
+# Checked before any is performed, so a run either does everything it asked or nothing.
+unsupported="$(printf '%s' "$answer" | jq -r '[.effects[].kind | select(. != "paste" and . != "notify") | (.[:1] | ascii_upcase) + .[1:]] | unique | join(", ")')"
+[ -n "$unsupported" ] && refuse "\"$keyword\" asked for $unsupported, which Starkit on Linux does not perform yet." \
+	"Only Paste and Notify are performed here; see DESIGN.md §12."
+
+printf '%s\n' "$effects" | while IFS= read -r effect; do
+	case "$(printf '%s' "$effect" | jq -r .kind)" in
+	paste)
+		printf '%s' "$effect" | jq -j .text | wl-copy
+		# ctrl+V everywhere: the target is an editor, not a terminal (DESIGN.md §12, R1 deferred).
+		wtype -M ctrl v -m ctrl
+		;;
+	notify)
+		say "$keyword" "$(printf '%s' "$effect" | jq -r .message)" ""
+		;;
+	esac
+done
