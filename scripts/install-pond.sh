@@ -97,19 +97,59 @@ echo "Building the Scripts…"
 mkdir -p "$BIN"
 install -m 755 pond/starkit "$BIN/starkit"
 echo "→ $BIN/starkit"
-case ":$PATH:" in *":$BIN:"*) ;; *) echo "! $BIN is not on your PATH; niri will not find starkit." >&2 ;; esac
 
-cat <<'EOF'
+# niri starts from a display manager with a PATH of its own, which may hold none of these. Their
+# directories as this shell found them, for pond/starkit to put ahead of whatever niri passes it.
+for tool in gleam bun jq wl-copy wtype notify-send; do dirname "$(command -v "$tool")"; done |
+	awk '!seen[$0]++' | paste -sd: >"$STARKIT_HOME/pond.path"
 
-✓ Installed. Bind the Scripts in ~/.config/niri/config.kdl, inside `binds { … }`:
+bind_niri
 
-    Mod+Alt+Y { spawn "starkit" "run" "youtube"; }
-    Mod+Alt+L { spawn "starkit" "run" "link"; }
+cat <<EOF
 
-Then copy a URL, put the cursor where the note goes, and press the key.
-Try it from a terminal first: starkit run youtube https://youtu.be/… --dry-run
+✓ Installed. Copy a URL, put the cursor where the note goes, and press the key.
+Try it from a terminal first: $BIN/starkit run youtube https://youtu.be/… --dry-run
 EOF
 
+}
+
+# Adds the two bindings inside the first `binds {` of niri's config. A Script already bound is left
+# alone, and a key already taken is left to you. Backed up first, and put back if niri rejects it.
+bind_niri() {
+	local config="${NIRI_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl}"
+	local wanted=("Mod+Alt+Y youtube" "Mod+Alt+L link") pair key keyword added=""
+	if [ ! -f "$config" ] || ! grep -Eq '^[[:space:]]*binds[[:space:]]*\{' "$config"; then
+		echo "! No binds block in $config. Add these to niri's bindings yourself:" >&2
+		for pair in "${wanted[@]}"; do
+			read -r key keyword <<<"$pair"
+			echo "    $key { spawn \"$BIN/starkit\" \"run\" \"$keyword\"; }" >&2
+		done
+		return 0
+	fi
+	for pair in "${wanted[@]}"; do
+		read -r key keyword <<<"$pair"
+		if grep -q "starkit\" \"run\" \"$keyword\"" "$config"; then
+			echo "→ $keyword is already bound in $config"
+		elif grep -Eq "^[[:space:]]*${key//+/\\+}[[:space:]{]" "$config"; then
+			echo "! $key is taken in $config, so $keyword is not bound. Pick a free key and add:" >&2
+			echo "    <key> { spawn \"$BIN/starkit\" \"run\" \"$keyword\"; }" >&2
+		else
+			added+="    $key { spawn \"$BIN/starkit\" \"run\" \"$keyword\"; }"$'\n'
+		fi
+	done
+	[ -n "$added" ] || return 0
+
+	cp "$config" "$config.before-starkit"
+	ADDED="$added" awk '!done && /^[[:space:]]*binds[[:space:]]*\{/ { print; printf "%s", ENVIRON["ADDED"]; done = 1; next } { print }' \
+		"$config.before-starkit" >"$config"
+	if command -v niri >/dev/null 2>&1 && ! niri validate -c "$config" >/dev/null 2>&1; then
+		mv "$config.before-starkit" "$config"
+		echo "! niri rejected the new bindings, so $config is back as it was. Add these yourself:" >&2
+		printf '%s' "$added" >&2
+		return 0
+	fi
+	echo "→ bound in $config (the previous version is $config.before-starkit):"
+	printf '%s' "$added"
 }
 
 main "$@"

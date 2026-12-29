@@ -10,6 +10,8 @@
 set -u
 
 home="${STARKIT_HOME:-$HOME/.starkit}"
+# Where install-pond.sh found the tools, because the PATH niri passes a key binding may lack them.
+[ -r "$home/pond.path" ] && PATH="$(cat "$home/pond.path"):$PATH"
 dry=0
 words=""
 count=0
