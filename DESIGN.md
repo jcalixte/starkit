@@ -1124,7 +1124,7 @@ A run, in order:
 | ID  | Component | Realises |
 | --- | --------- | -------- |
 | P1  | **`pond/starkit`**: the sh **Shelf** above, installed to `~/.local/bin/starkit` | the run, **Paste**, **Notify**, **Refusal** |
-| P2  | **`scripts/install-pond.sh`**: checks for `gleam`, `bun`, `jq`, `wl-copy`, `wl-paste`, `wtype` and `notify-send`, naming whichever is missing; copies `seed/` to `~/.starkit`, writes `registry.gleam`, runs the first `gleam build`, installs P1, and prints the niri snippet without editing `config.kdl` | setup |
+| P2  | **`scripts/install-pond.sh`**: run from a clone, or piped into bash from Gitea's API route, in which case it fetches the repository's tarball first. It checks for `gleam`, `bun`, `jq`, `wl-copy`, `wl-paste`, `wtype` and `notify-send`, naming whichever is missing; copies `seed/` to `~/.starkit`, writes `registry.gleam`, runs the first `gleam build`, installs P1, and prints the niri snippet without editing `config.kdl` | setup |
 
 Both **Shelves** run everything under `seed/` as it is: the **Vocabulary**, `entry.gleam`,
 `run.mjs` and both **Scripts**. N8 holds because of that.

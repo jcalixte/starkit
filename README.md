@@ -67,12 +67,12 @@ the Linux **Shelf** performs **Paste** and **Notify** but none of the other **Ef
 ([DESIGN.md §12](./DESIGN.md)).
 
 ```sh
-git clone https://github.com/jcalixte/starkit && cd starkit
-./scripts/install-pond.sh
+curl -fsSL https://git.apoena.dev/api/v1/repos/julien/starkit/raw/scripts/install-pond.sh | bash
 ```
 
-The installer seeds `~/.starkit`, builds the **Scripts**, and puts `starkit` in `~/.local/bin`.
-Then bind the keys in `~/.config/niri/config.kdl`:
+It downloads Starkit into a temporary directory, seeds `~/.starkit`, builds the **Scripts** and puts
+`starkit` in `~/.local/bin`. From a clone, `./scripts/install-pond.sh` does the same without the
+download. Then bind the keys in `~/.config/niri/config.kdl`:
 
 ```kdl
 binds {
