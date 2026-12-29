@@ -141,8 +141,7 @@ keystroke from a **Paste** makes a different act.
 
 **Paste**:
 Replace the selection in whatever application had the keyboard when the person asked for the
-**Script**, which is the one in front before the **Shelf**'s bar appeared where there is a bar, and
-leave the pasted text on the clipboard afterwards so it can be pasted again by hand. The
+**Script** (where there is a bar, the one in front before it appeared), and leave the pasted text on the clipboard afterwards so it can be pasted again by hand. The
 clipboard is deliberately **not** restored: pasting the same result into several places is the
 common case, re-running the **Script** on the same subject is not.
 _Avoid_: type, insert, set selected text
@@ -231,11 +230,11 @@ _Avoid_: processes, open apps
   Starkit and it **Summons** the **Shelf**.
 
   Pond reopened it. Writing in Zed, `youtube` and `link` were wanted on one key each, through
-  niri's own bindings, with no bar at all. Resolved without a new word and without lifting the
-  rule: the binding runs a **Keyword**, it belongs to the machine rather than to Starkit, and it
-  **Summons** nothing, because no bar comes on screen. It changes where the **Input** comes from,
-  which is the **Seed** accepted unseen, and **Paste**'s target, now worded as the application that
-  had the keyboard rather than the one in front of a bar.
+  niri's own bindings, with no bar at all. Resolved without a new word, and the rule still holds:
+  the binding runs a **Keyword** but belongs to the machine, so Starkit still owns one key binding.
+  Pressing it **Summons** nothing, because no bar comes on screen. What changed is where the
+  **Input** comes from, which is now the **Seed** accepted unseen, and the wording of **Paste**'s
+  target, which is the application that had the keyboard.
 - A second name for a **Script** was asked for as a "shortcut", `yt` for `youtube`. Resolved
   *without* a new word: by the definition above it is a **Keyword**, so what was wrong was the
   cardinality rather than the vocabulary, and the invariant moved from "exactly one **Keyword**"
