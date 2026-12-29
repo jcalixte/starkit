@@ -64,11 +64,15 @@ therefore also its file name, and to any number of further **Keywords**, which a
 wins a tie.
 _Avoid_: alias, trigger, shortcut, hotkey. A second **Keyword** is still a **Keyword**, typed
 in the same field, and there are no per-**Script** key bindings; the only key binding in Starkit
-summons the **Shelf**.
+summons the **Shelf**. Where the machine lends key bindings of its own, a person may bind one to run
+a **Keyword** directly, with no bar. That binding is the machine's, as a borrowed bar is, so
+Starkit still owns none.
 
 **Seed**:
 The clipboard text a **Script**'s **Input** starts out holding, selected, so that accepting it
 takes one keystroke and replacing it takes none. Only a **Script** that **Asks** is **Seeded**.
+Where a **Keyword** is run with no bar to show it in, the **Seed** is accepted unseen and becomes
+the **Input** as it stands.
 _Avoid_: default, prefill, autofill
 
 **Asks** / **Decides**:
@@ -136,7 +140,8 @@ _Avoid_: clipboard, pasteboard, yank, stash. And do not call it a silent **Paste
 keystroke from a **Paste** makes a different act.
 
 **Paste**:
-Replace the selection in whatever application was frontmost before the **Shelf** appeared, and
+Replace the selection in whatever application had the keyboard when the person asked for the
+**Script**, which is the one in front before the **Shelf**'s bar appeared where there is a bar, and
 leave the pasted text on the clipboard afterwards so it can be pasted again by hand. The
 clipboard is deliberately **not** restored: pasting the same result into several places is the
 common case, re-running the **Script** on the same subject is not.
@@ -155,8 +160,8 @@ are not mirrored rather than the side one sits on.
 **Notify**:
 Tell the person why a **Script** did nothing, somewhere the **Shelf** can show it that keeps no
 record, because nothing Starkit says is worth keeping. That is its own bar while the bar is still on
-screen and, where the bar is borrowed and has already gone, a notification that expires and leaves
-no history.
+screen and, where the bar is borrowed and has already gone or there was none, a notification that
+expires and leaves no history.
 _Avoid_: warn, alert, toast, notification
 
 ### Around the edges
@@ -224,6 +229,13 @@ _Avoid_: processes, open apps
 - "shortcut" was used for both a typed alias and a per-**Script** global key chord. Resolved:
   only the typed one exists, and it is called a **Keyword**. There is exactly one key chord in
   Starkit and it **Summons** the **Shelf**.
+
+  Pond reopened it. Writing in Zed, `youtube` and `link` were wanted on one key each, through
+  niri's own bindings, with no bar at all. Resolved without a new word and without lifting the
+  rule: the binding runs a **Keyword**, it belongs to the machine rather than to Starkit, and it
+  **Summons** nothing, because no bar comes on screen. It changes where the **Input** comes from,
+  which is the **Seed** accepted unseen, and **Paste**'s target, now worded as the application that
+  had the keyboard rather than the one in front of a bar.
 - A second name for a **Script** was asked for as a "shortcut", `yt` for `youtube`. Resolved
   *without* a new word: by the definition above it is a **Keyword**, so what was wrong was the
   cardinality rather than the vocabulary, and the invariant moved from "exactly one **Keyword**"
