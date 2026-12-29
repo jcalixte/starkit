@@ -5,21 +5,43 @@
 #
 # Meant to be run again and again, with install.sh's rule: Shelf-owned files are vendored on every
 # run, while src/scripts/, the half you write, is only written when a file is absent.
+#
+# Runs from a checkout, or piped with nothing cloned:
+#
+#   curl -fsSL https://git.apoena.dev/api/v1/repos/julien/starkit/raw/scripts/install-pond.sh | bash
+#
+# Piped, it downloads the repository's tarball into a temporary directory and installs from there.
+# Everything happens inside main, which is called on the last line, so a download cut short runs
+# nothing. Both URLs are Gitea's API routes, because git.apoena.dev asks anonymous visitors to
+# sign in for the web routes' raw files and archives.
 set -euo pipefail
 
-cd "$(dirname "$0")/.."
+main() {
 
 STARKIT_HOME="${STARKIT_HOME:-$HOME/.starkit}"
 BIN="${STARKIT_BIN:-$HOME/.local/bin}"
+TARBALL="${STARKIT_TARBALL:-https://git.apoena.dev/api/v1/repos/julien/starkit/archive/main.tar.gz}"
 
 missing=()
-for tool in gleam bun jq wl-copy wl-paste wtype notify-send flock timeout; do
+for tool in gleam bun jq wl-copy wl-paste wtype notify-send flock timeout curl tar; do
 	command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
 done
 if [ "${#missing[@]}" -gt 0 ]; then
 	echo "! Missing on this PATH: ${missing[*]}" >&2
 	echo "  On Arch: pacman -S gleam jq wl-clipboard wtype libnotify, and bun from bun.sh or the AUR." >&2
 	exit 1
+fi
+
+# A checkout when the script sits in one, which is what a pipe never does.
+local self="${BASH_SOURCE[0]:-}"
+if [ -n "$self" ] && [ -f "$(dirname "$self")/../seed/gleam.toml" ]; then
+	cd "$(dirname "$self")/.."
+else
+	source_dir="$(mktemp -d)"
+	trap 'rm -rf "$source_dir"' EXIT
+	echo "Downloading Starkit…"
+	curl -fsSL "$TARBALL" | tar -xz -C "$source_dir" --strip-components=1
+	cd "$source_dir"
 fi
 
 # Seeding.swift's rule, path for path: build/ and the registry are per-home, src/scripts/ is yours.
@@ -87,3 +109,7 @@ cat <<'EOF'
 Then copy a URL, put the cursor where the note goes, and press the key.
 Try it from a terminal first: starkit run youtube https://youtu.be/… --dry-run
 EOF
+
+}
+
+main "$@"
