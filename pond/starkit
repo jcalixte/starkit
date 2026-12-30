@@ -33,7 +33,6 @@ refuse() { # sentence, [detail]
 
 lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
 
-# An Open names an application by its desktop entry id, the id's last dotted part, or its Name.
 desktop_entry() { # application
 	want="$(lower "$1")"
 	dirs="${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
@@ -70,7 +69,6 @@ can_open() { # application
 	window_of "$1" "" >/dev/null || desktop_entry "$1" >/dev/null || command -v "$(lower "$1")" >/dev/null 2>&1
 }
 
-# Brings a window of it forward if niri has one, so an Open never starts a second Ghostty.
 open_app() { # application
 	entry="$(desktop_entry "$1" || true)"
 	if window="$(window_of "$1" "$entry")"; then

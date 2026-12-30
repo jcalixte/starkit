@@ -4,13 +4,9 @@ build/
 *.p12
 *.pem
 .swiftpm/
-# Written by `Starkit registry`, and by C6 on every save, into whichever STARKIT_HOME it was
-# pointed at, which is seed/ when a measurement runs against a scratch install. The one that is used
-# is in ~/.starkit, and install.sh regenerates it there on every run, so nothing vendors this copy.
+# Generated per STARKIT_HOME, which is seed/ when Starkit runs against this checkout.
 seed/src/registry.gleam
 
-# Per home as well, and written by the same scratch runs: `Starkit describe` refreshes the Catalogue's
-# cache, and a build behind it records what it compiled. Both name one machine's Scripts, so neither
-# is seed content (Seeding.verdict would not carry them anyway).
+# Per home as well: the Catalogue's cache and the record of what the last build compiled.
 seed/manifests.json
 seed/built.json

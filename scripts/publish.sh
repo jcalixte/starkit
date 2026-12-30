@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Turns a notarized build into a release people can install: the tag, the GitHub Release, and the
-# cask that `brew install --cask jcalixte/tap/starkit` reads.
-#
 #   ./scripts/publish.sh 0.4.0            build, notarize, tag, release, cask
 #   ./scripts/publish.sh 0.4.0 notes.md   the same, with prose you wrote instead of the generated notes
 #   ./scripts/publish.sh --ship-only 0.4.0 [notes.md]   everything after the zip
@@ -13,8 +10,6 @@
 #
 # --ship-only takes the zip already in build/ and never rebuilds: a rebuild re-signs with a new
 # timestamp, which is a different app from the one the notary ticket was issued against.
-#
-# The tap is a checkout at $STARKIT_TAP, defaulting to the sibling ../homebrew-tap.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -45,8 +40,7 @@ die() {
 WORK="$(mktemp -d -t starkit-publish)"
 trap 'rm -rf "$WORK"' EXIT
 
-# Only the commit types that describe what changed for someone deciding whether to upgrade. Run
-# after the tag exists: the range is measured from it.
+# Run after the tag exists: the range is measured from it.
 generate_notes() {
 	local previous range changed
 	previous="$(git describe --tags --abbrev=0 "$TAG^" 2>/dev/null || true)"

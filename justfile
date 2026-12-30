@@ -3,8 +3,7 @@ tap := env_var_or_default("STARKIT_TAP", justfile_directory() / ".." / "homebrew
 _default:
     @just --list
 
-# The registry is generated and never committed, so the seed does not typecheck until it has been
-# written. install.sh and CI use the same order.
+# The seed does not typecheck until `Starkit registry` has written src/registry.gleam.
 
 # The pure rules, in Swift and in Gleam, then the contract between them.
 test:
@@ -26,8 +25,6 @@ release:
 # Finish a submission Apple accepted after the wait died, without rebuilding.
 staple:
     ./scripts/release.sh --staple-only
-
-# The version has to be committed in Info.plist and pushed first.
 
 # Build, notarize, tag, release, cask: `just publish 0.4.0`.
 publish version notes="":

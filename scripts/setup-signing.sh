@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Creates a self-signed code-signing identity in the login keychain.
-#
 # macOS ties the Accessibility grant to an app's code signature, and an ad-hoc signature changes on
 # every build. A stable identity pins the designated requirement, so the grant survives rebuilds.
 #

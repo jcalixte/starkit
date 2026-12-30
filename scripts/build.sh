@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Signs with a Developer ID Application identity if the keychain holds one, else with the self-signed
-# certificate from setup-signing.sh. STARKIT_IDENTITY overrides both.
-#
 # The identity must not change between builds, or TCC drops the Accessibility grant that Paste
 # needs. After a change, re-ticking the box is not enough: `tccutil reset Accessibility` on the
 # bundle identifier, then grant it again.
@@ -52,7 +49,7 @@ printf 'APPL????' >"$APP/Contents/PkgInfo"
 rsync -a --delete --exclude 'build/' --exclude '.DS_Store' --exclude 'src/registry.gleam' \
 	seed/ "$APP/Contents/Resources/seed/"
 
-# Drawn by the app itself, then packed by iconutil. Before codesign, like the seed.
+# Before codesign, like the seed.
 ICONSET="build/Starkit.iconset"
 rm -rf "$ICONSET"
 "$BINARY" icon "$ICONSET" >/dev/null

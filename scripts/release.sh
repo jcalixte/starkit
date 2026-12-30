@@ -1,6 +1,4 @@
 #!/usr/bin/env bash
-# Signs, notarizes and staples build/Starkit.app, then writes the zip to distribute.
-#
 # Requires a Developer ID Application certificate and notary credentials stored under a keychain
 # profile (STARKIT_NOTARY_PROFILE, default starkit-notary).
 #
@@ -32,7 +30,7 @@ staple_and_verify() {
 	rm -f "$ZIP"
 	ditto -c -k --sequesterRsrc --keepParent "$APP" "$ZIP"
 
-	# `spctl` answers "accepted" from an online check alone; the stapler validation proves the
+	# `spctl` answers "accepted" from an online check alone, but the stapler validation proves the
 	# download also works on a machine that cannot reach Apple.
 	xcrun stapler validate "$APP"
 	spctl -a -vvv --type exec "$APP"

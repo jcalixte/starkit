@@ -61,8 +61,6 @@ jobs:
         working-directory: seed
         run: gleam test
 
-      # The contract between the two halves: puts what `entry.gleam` writes through the decoder the
-      # bar uses.
       - name: Check the two halves still agree
         env:
           STARKIT_HOME: ${{ github.workspace }}/seed

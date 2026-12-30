@@ -1,12 +1,11 @@
 #!/usr/bin/env bash
-# Builds Starkit, installs it into /Applications, seeds $STARKIT_HOME (default ~/.starkit), and
-# launches it. Safe to run again: an install never touches a Script you have edited.
+# Safe to run again: an install never touches a Script you have edited.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
 STARKIT_HOME="${STARKIT_HOME:-$HOME/.starkit}"
-export STARKIT_HOME # The Starkit commands below read it too.
+export STARKIT_HOME
 CONFIGURATION="${1:-release}"
 DEST="/Applications/Starkit.app"
 
@@ -23,7 +22,6 @@ done
 
 ./scripts/build.sh "$CONFIGURATION"
 
-# A running bundle cannot be replaced underneath itself.
 if pgrep -x Starkit >/dev/null 2>&1; then
 	echo "Quitting the running Starkit…"
 	pkill -x Starkit || true
