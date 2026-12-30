@@ -375,11 +375,11 @@ K7, the menu bar going red, is the most automatic control in the system and runs
 fires on the machine within 200 ms of every save. K9 ranks last at 0.5 %, which is right:
 it guards one operation that runs at most once per release.
 
-The cascade stops here, and no control in this house reaches C1 or C6, because
-[House III](./house-3-components-operations.md) gave them no operation to be controlled through, and
-[House II](./house-2-functions-components.md) ranked them 1st and 2nd of twelve. For the two
+The cascade stops here. No control in this house reaches C1 or C6, because
+[House III](./house-3-components-operations.md) gave them no operation to be controlled through, even
+though [House II](./house-2-functions-components.md) ranked them 1st and 2nd of twelve. For the two
 heaviest components in the design, the chain from G through F, C and O to K terminates at
-`swift build`, and showing that is the reason to draw four houses instead of one.
+`swift build`. Showing that is the reason to draw four houses instead of one.
 
 ---
 

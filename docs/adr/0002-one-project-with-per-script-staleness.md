@@ -27,16 +27,15 @@ The guarantee that follows is that a **Script** you have not edited always runs.
 
 ## Content, not mtime (corrected at T1.4)
 
-The first version of this compared mtimes: source newer than artefact meant stale. That is wrong,
-and the first real `Starkit run work` proved it. Gleam's incremental build compares *content*, so
+The first version of this compared mtimes: source newer than artefact meant stale. The first real
+`Starkit run work` proved that wrong. Gleam's incremental build compares *content*, so
 `touch work.gleam && gleam build` correctly recompiles nothing and correctly leaves the artefact's
 mtime where it was, while the mtime rule read that as an edit and refused the **Script**
 permanently, since no rebuild would ever move the artefact again. Any editor that rewrites a file on
 save without changing a byte reaches it, and the machine this was found on was already in that
 state.
 
-The **Shelf** and Gleam have to mean the same thing by
-"changed", and where they differ Gleam wins, because Gleam is the one that decides what gets
+The **Shelf** and Gleam have to mean the same thing by "changed", and where they differ Gleam wins, because Gleam is the one that decides what gets
 compiled. Hashing asks the same question Gleam asks, in the same way.
 
 The costs, taken knowingly, are two. One is a file of Starkit's own bookkeeping

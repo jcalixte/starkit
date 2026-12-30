@@ -13,8 +13,8 @@ F5 gives a run a ≤ 20 ms budget. Measured over 60 cold spawns of `run.mjs` aga
 | deno 2.7.4          | 23.6 ms | 26.9 ms | 29.5 ms |
 | node 24.19.0 (shim) | 41.0 ms | 54.9 ms | 59.1 ms |
 
-Output is byte-identical on all three and `run.mjs` needs no edit, since its `node:url` and
-`node:path` imports resolve under bun and deno alike, so this cost one string in C12 instead of a
+Output is byte-identical on all three. `run.mjs` needs no edit, since its `node:url` and `node:path`
+imports resolve under bun and deno alike, so the switch cost one string in C12 instead of a
 migration.
 
 The result is that a cold spawn per run fits F5 on bun and does not on node; the three-times figure
@@ -51,8 +51,7 @@ still JavaScript and every **Script** written against it is unaffected.
 
 N7 takes on a faster-moving runtime. bun ships patch releases weekly where node ships monthly, and
 N7 promises an upgrade is never an event. This was measured: 1.3.8 and 1.3.14 spawn within
-noise of each other. That is one data point and not a guarantee, and the risk is knowingly accepted
-here.
+noise of each other. One data point is not a guarantee, so the risk is accepted here knowingly.
 
 `gleam.toml` needs `runtime = "bun"` under `[javascript]` so `gleam test` runs gleeunit on the same
 runtime the **Shelf** uses. Verified against the real seed.

@@ -56,9 +56,8 @@ Every one of them is performed by the **Shelf**, in the order you listed them.
 
 Returning `[]` is legitimate: the seeded `work.gleam` is exactly that until you fill it in.
 
-The table above is the whole list, and there is no escape hatch to stand in for a word that is not
-on it. A **Script** that needs a new capability gets a new word in the **Vocabulary**, which is a
-design decision. See *When the Vocabulary is not enough* below.
+The table above is the whole list. A **Script** that needs a capability missing from it gets a new
+word in the **Vocabulary**, which is a design decision. See *When the Vocabulary is not enough* below.
 
 ## What a Script can know
 
@@ -68,7 +67,7 @@ time, because the bar has to know before your code runs.
 **The Input** is the text typed after the **Keyword**. `Asks(for: "YouTube URL")` gets a stage in
 the bar carrying that question, **Seeded** from the clipboard and arriving selected, so accepting
 the clipboard is one keystroke. `Decides` never gets a stage and runs on the first ↩. Either way
-`run` receives a string, and it is `""` when nothing was typed. Typing the **Input** on the
+`run` receives a string: `""` when nothing was typed. Typing the **Input** on the
 **Keyword**'s own line (`youtube <url>`) skips the stage, so an `Asks` **Script** must still handle
 an empty one.
 
@@ -133,17 +132,17 @@ an edit there does not survive one anyway.
 ## What a Script cannot do
 
 - Touch the machine. Filesystem access, process control, shelling out and AppleScript are all
-  unavailable, and **Effects** are the only way to reach it.
-- Use `@external`. Zero FFI is a measured property of the design, and it is what makes
+  unavailable; a **Script** reaches the machine only through **Effects**.
+- Use `@external`. Zero FFI is a measured property of the design: it is what makes
   `starkit.gleam` the whole interface.
 - Run another **Script**, or reach into one. `import scripts/other` is not a supported shape.
 - Outlive 5 seconds. A **Script** still running then is killed and the bar says so. A fetch that
   never returns is what that deadline is for.
 - Write to stdout. `stdout` *is* the protocol: `io.println` lands in front of the JSON reply and
-  earns you `Starkit could not read what "x" answered`. `echo` and `io.println_error` go to stderr
-  and are safe, which is how you print while debugging.
-- Keep anything between runs. Each run gets a fresh `bun` and nothing survives it, which rules out
-  caches and files on the side.
+  earns you `Starkit could not read what "x" answered`. `echo` and `io.println_error` go to stderr,
+  so use them to print while debugging.
+- Keep anything between runs. Each run gets a fresh `bun` that exits with it, which rules out caches
+  and files on the side.
 - Carry configuration outside its **Manifest**. There is no config file and no per-**Script** key
   binding; the only key binding in Starkit **Summons** the bar.
 - Use OTP, actors, or an Erlang-only Hex package. The target is JavaScript and not the BEAM,
@@ -179,14 +178,13 @@ Starkit edit <keyword>     # opens it; refuses rather than writing a template ov
 Starkit delete <keyword>   # moves it and its test suite to the Trash
 ```
 
-Saving is the whole flow after that. The Watcher rewrites `src/registry.gleam` and rebuilds within
+After that, save the file. The Watcher rewrites `src/registry.gleam` and rebuilds within
 about 200 ms, so a new **Script** is in the bar by the next **Summon** and an already-built one is
 never built at **Summon** time. A build that fails turns the menu bar red immediately, naming the
 error, instead of waiting for you to try running something.
 
 There is one project, with freshness tracked per **Script** (`docs/adr/0002` in the Starkit repo):
-a **Script** whose
-**Artefact** was built from the source on disk always runs, even while the project as a whole does
+a **Script** whose **Artefact** was built from the source on disk always runs, even while the project as a whole does
 not compile. A **Script** whose source has changed since its last successful build is **Stale** and
 is **Refused** by name. Breaking `youtube.gleam` does not stop `work` from running.
 
@@ -216,7 +214,7 @@ pub fn a_kept_application_is_spared_test() {
 ```
 
 Use the bare `assert` keyword and not `gleeunit/should`: the existing suites all use it, and a
-function whose name ends in `_test` is the whole registration.
+function is registered by ending its name in `_test`.
 
 `starkit.empty_context()` is there for a **Script** that takes a whole **Context** and declared no
 **Needs**. What is worth testing is the failure that does not look like one: a wrong YouTube ID

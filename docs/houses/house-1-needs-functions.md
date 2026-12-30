@@ -402,21 +402,21 @@ deliver that.
 
 Reading the basement left to right, **F10** (8.6 %) and **F2** (8.3 %) carry the most weight. Their
 components are C6 and C2, the watcher and the catalogue, which rank 2nd and joint-3rd once that
-weight reaches [House II](./house-2-functions-components.md). `DESIGN.md` §7 already said C6 was
-"the quiet load-bearing one", and the arithmetic reaches the same answer on its own.
+weight reaches [House II](./house-2-functions-components.md). `DESIGN.md` §7 had already called C6
+"the quiet load-bearing one" before the arithmetic confirmed it.
 
 **F17** is the cheapest function in the system (difficulty 1: one `open`, on a key pair macOS gave
 away) and still carries 3.9 %. **F7** is the most expensive (difficulty 5: the only permission-gated
 operation, the activation hand-back, TCC's responsible-process rule, two spellings of an
 application's name) and carries 6.6 %. Its component, C7, ranks 9th of 12 in
 [House II](./house-2-functions-components.md) on the same evidence. Effort and weight are different
-axes, and these two rows are where they diverge hardest.
+axes. These two rows are where they diverge most.
 
 ---
 
 This house carries into [House II](./house-2-functions-components.md). The Rel % row of this
 basement *is* House II's importance column, so the weight a **Function** earns here is what the
-**Components** realising it inherit. Everything downstream is this row, multiplied.
+**Components** realising it inherit. Every house downstream multiplies this row.
 
 Recompute in the order I, II, III, IV. Each house reads the one before it, so redrawing them out of
 order silently mixes generations. The rule is in

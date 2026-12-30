@@ -9,7 +9,7 @@ MVP is slices 0-5 plus 7: the five existing **Scripts**, working from the bar, s
 Slice 6 was outside MVP only because those five are seeded at install and need no authoring flow to
 exist. It was taken straight after: **Scripts** are always written in Zed, and the Watcher is the only
 thing that makes a new one visible, so without it every new **Script** cost a manual
-`Starkit registry`. Both have landed: saving is the whole flow, and the bar offers to write the file.
+`Starkit registry`. Both have landed: saving a file registers it, and the bar offers to write a new one.
 
 ## Objective
 
@@ -42,17 +42,17 @@ preferences window and no theme.
 ## Project structure
 
 ```
-starkit/                          # this repo — the Shelf, plus what it seeds
+starkit/                          # this repo: the Shelf, plus what it seeds
 ├── Package.swift                 # SwiftPM executable, no Xcode project
-├── Resources/Info.plist          # LSUIElement: true — menu bar, no Dock icon; icon file for Finder
+├── Resources/Info.plist          # LSUIElement: true (menu bar, no Dock icon); icon file for Finder
 ├── scripts/                      # the shell commands above
 ├── seed/                         # vendored into ~/.starkit by install.sh
-│   ├── gleam.toml                #   Shelf-owned — always overwritten
-│   ├── run.mjs                   #   Shelf-owned — always overwritten
-│   ├── src/starkit.gleam         #   Shelf-owned — always overwritten
-│   ├── src/entry.gleam           #   Shelf-owned — always overwritten
-│   ├── src/scripts/*.gleam       #   yours — seeded once, never overwritten
-│   └── test/starkit_test.gleam   #   Shelf-owned — the gleeunit runner; your suites sit beside it
+│   ├── gleam.toml                #   Shelf-owned, always overwritten
+│   ├── run.mjs                   #   Shelf-owned, always overwritten
+│   ├── src/starkit.gleam         #   Shelf-owned, always overwritten
+│   ├── src/entry.gleam           #   Shelf-owned, always overwritten
+│   ├── src/scripts/*.gleam       #   yours, seeded once and never overwritten
+│   └── test/starkit_test.gleam   #   Shelf-owned: the gleeunit runner; your suites sit beside it
 ├── Sources/Starkit/
 │   ├── main.swift                # GUI, or `run <keyword>` when given arguments
 │   ├── AppDelegate.swift         # wiring
@@ -64,19 +64,19 @@ starkit/                          # this repo — the Shelf, plus what it seeds
 │   ├── Builder.swift             # C5  gleam build, hashing what it built
 │   ├── Effector.swift            # C7  perform the Effects
 │   ├── ContextGatherer.swift     # C8  Running Apps
-│   ├── LoginItem.swift           # C9  SMAppService — lift from cmd-tab verbatim
+│   ├── LoginItem.swift           # C9  SMAppService, lifted from cmd-tab verbatim
 │   ├── MenuBarStatus.swift       # C10 normal / red
 │   ├── Toolchain.swift           # C12 login-shell resolution
 │   ├── Watcher.swift             # C6  FSEvents on src/, and the registry
 │   └── Scaffolder.swift          # C11 write a Script, open Zed
 ├── Sources/StarkitCore/          # everything with tests: SwiftPM cannot link an executable
-│   ├── Staleness.swift           # C5  the Stale rule — pure          into a test target, so
+│   ├── Staleness.swift           # C5  the Stale rule (pure)           into a test target, so
 │   ├── Effect.swift              # C4  the Effect vocabulary and       the split is forced by
-│   │                             #     reading a reply — pure          the tooling. It lands
-│   ├── Keyword.swift             # C2  parsing — pure                  where it belongs anyway:
-│   ├── Registry.swift            # C6  the generated module — pure     this design made the
-│   ├── Scaffold.swift            # C11 the template — pure             risky decisions pure
-│   ├── Manifest.swift            #     what a Script declares — pure
+│   │                             #     reading a reply (pure)          the tooling. It lands
+│   ├── Keyword.swift             # C2  parsing (pure)                  where it belongs anyway:
+│   ├── Registry.swift            # C6  the generated module (pure)     this design made the
+│   ├── Scaffold.swift            # C11 the template (pure)             risky decisions pure
+│   ├── Manifest.swift            #     what a Script declares (pure)
 │   ├── Refusal.swift             #     Starkit declining, in its own
 │   │                             #     voice
 │   └── TerminalColour.swift      #     stripping ANSI from borrowed output
@@ -93,12 +93,12 @@ starkit/                          # this repo — the Shelf, plus what it seeds
 ~/.starkit/                       # your Scripts, plus the vendored Shelf side
 ├── gleam.toml                    # name = "starkit", target = "javascript"
 ├── starkit.toml                  # optional: bun and gleam paths, and the editor ⌥↩ opens; absent by default
-├── run.mjs                       # the shim the Shelf executes — see below
+├── run.mjs                       # the shim the Shelf executes (see below)
 ├── manifests.json                # generated after each successful build
-├── built.json                    # what that build compiled, by hash — ADR 0002's isolation record
+├── built.json                    # what that build compiled, by hash: ADR 0002's isolation record
 ├── src/
-│   ├── starkit.gleam             # the vendored Vocabulary — `import starkit`
-│   ├── text.gleam                # vendored helpers a Script may call — not the Vocabulary
+│   ├── starkit.gleam             # the vendored Vocabulary: `import starkit`
+│   ├── text.gleam                # vendored helpers a Script may call, outside the Vocabulary
 │   ├── entry.gleam               # answers `describe` and `run <name>`
 │   ├── registry.gleam            # generated from src/scripts/
 │   └── scripts/{work,personal,clean,youtube,link}.gleam
@@ -110,10 +110,10 @@ install, so the **Vocabulary** can be upgraded without asking you to merge it by
 
 The **Shelf** runs `bun run.mjs` instead of `gleam run`. Gleam's `entry.mjs` exports `main` without
 calling it, and the file that does the calling is named `gleam@@private_main_v<version>.mjs`, which
-is private and is renamed by every Gleam upgrade, and N7 rules out depending on that. `run.mjs` is
-ours, so the only assumption left is that `entry.mjs` exports a function, and if that stops
-being true the failure is an error at import. This is also why `entry.gleam` need not match the package name: nothing
-resolves it as a package entry point.
+is private and renamed by every Gleam upgrade, so N7 rules out depending on it. `run.mjs` is ours,
+so the only assumption left is that `entry.mjs` exports a function; if that stops being true, the
+import fails. This is also why `entry.gleam` need not match the package name: nothing resolves it as
+a package entry point.
 
 `src/starkit.gleam` holds the **Vocabulary**, so a **Script** reads
 `import starkit.{type Effect, Open, Paste}`. The entry point is `entry.gleam`, which the **Shelf**
@@ -136,9 +136,9 @@ Match `cmd-tab`, which is the house style for this kind of app:
 
 ## Testing strategy
 
-Tests are concentrated where a bug is silent or irreversible, and there are none anywhere else. `cmd-tab` ships 1342
-lines with no tests and that is the right call for framework-facing code; the difference here is
-that this design made the risky decisions pure.
+Tests sit only where a bug would be silent or irreversible. `cmd-tab` ships 1342 lines with no tests,
+which is right for framework-facing code. Starkit differs because its design made the risky
+decisions pure.
 
 **Tested in Gleam, via `gleeunit`:**
 
@@ -171,7 +171,7 @@ that this design made the risky decisions pure.
   with no **Scripts** in it, which looks exactly like the machine F2 exists to keep working.
 
 **Not tested:** HotKey, Effector, SummonPanel, Watcher, LoginItem, ContextGatherer, and C4's process
-half: spawning `bun`, the deadline, draining two pipes. Each is a thin call into a framework, and a
+half: spawning `bun`, the deadline, draining two pipes. Each is a thin call into a framework, so a
 mock would pass while the app was broken. Verified by running it: the deadline against a **Script**
 that spins, F12 against one that `panic`s.
 
@@ -230,7 +230,7 @@ and §8 records where their numbers came from instead.
 
 The seeded `work.gleam` opens nothing, because the repo carries no app lists, so the first two
 criteria are met by filling in your own `~/.starkit/src/scripts/work.gleam`. The seed cannot meet
-them, and that is the boundary on personal content working as intended.
+them: that is the boundary on personal content working as intended.
 
 - `Starkit run work` opens ghostty, Slack, Notion and Zen.
 - `Starkit run work --dry-run` prints four `Open` **Effects** and opens nothing.

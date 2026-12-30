@@ -398,10 +398,10 @@ rather than asserted.
 \end{document}
 ```
 
-The two bottom rows are why this house is drawn: risk and weight rank differently, and §7's prose
+The two bottom rows are why this house is drawn: risk and weight rank differently, but §7's prose
 only ever named the risk ranking. C7 Effector is the joint-riskiest component in the system and
 ranks **9th of 12** by weight, at 4.4 %; C1 SummonPanel ranks **1st** at 15.6 % on a risk of 3. Both
-readings are correct and they answer different questions: risk says where a mistake costs most, and
+readings are correct because they answer different questions: risk says where a mistake costs most,
 weight says where the needs land. Whether anything *checks* a component is the subject of
 [House III](./house-3-components-operations.md), where C1 and C6 come out with an almost empty row.
 

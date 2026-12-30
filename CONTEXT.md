@@ -39,9 +39,8 @@ _Avoid_: open, show, invoke, trigger
 
 **Dismiss**:
 To put the **Shelf**'s bar away without running anything: the chord again, Escape, or a click
-outside it. The
-person **Dismisses**; a **Script** never does, and neither does an **Effect** that happens to
-activate another application while the bar is up.
+outside it. The person **Dismisses**; a **Script** never does, and neither does an **Effect** that
+happens to activate another application while the bar is up.
 _Avoid_: close, cancel, hide. `hide` is AppKit's word for hiding the *application*, which is how
 the keyboard is handed back, and that is one of the things a **Dismissal** does rather than the
 thing itself.
@@ -142,8 +141,8 @@ keystroke from a **Paste** makes a different act.
 **Paste**:
 Replace the selection in whatever application had the keyboard when the person asked for the
 **Script** (where there is a bar, the one in front before it appeared), and leave the pasted text on the clipboard afterwards so it can be pasted again by hand. The
-clipboard is deliberately **not** restored: pasting the same result into several places is the
-common case, re-running the **Script** on the same subject is not.
+clipboard is deliberately **not** restored: pasting the same result into several places is more
+common than re-running the **Script** on the same subject.
 _Avoid_: type, insert, set selected text
 
 **Seat**:
@@ -254,8 +253,7 @@ _Avoid_: processes, open apps
   one killed at the 5 s deadline. It ran, so **Notify** seemed to fit; nothing was decided, so
   **Refusal** did too. Resolved as a **Refusal**, which sharpened the test from "did it run" to "did
   a **Script** get to decide, and whose words are these". A **Notify** is a decision a **Script**
-  made; a stack trace is the runtime's. No new word was needed, and finding that out is what the
-  case was worth.
+  made; a stack trace is the runtime's. No new word was needed.
 - "hide" named two acts at once: putting the bar away, and `NSApp.hide`, which is what returns
   activation to the application the person came from. C1 did both in one method called `hide`, so the
   code could not say which it meant, and **Summon** had no opposite in the glossary at all, while
@@ -265,8 +263,8 @@ _Avoid_: processes, open apps
   **Vocabulary** nothing (N6): no **Script** author ever writes it, for the same reason none of them
   writes **Shelf** or **Artefact**.
 - The reply to a run was briefly called an "envelope", a word from messaging that named the JSON
-  shape rather than anything in the domain. Resolved: it carries **Effects** or a **Refusal**, and
-  those two words are enough; the shape needs no name of its own.
+  shape rather than anything in the domain. Resolved: it carries **Effects** or a **Refusal**, so the
+  shape gets no name of its own.
 - A **Script** was briefly called pure, which is wrong. Youtube and Link from URL fetch over HTTP,
   and the response decides the **Effects**, so the network cannot be a **Context** slice. The line
   is drawn by ownership: a **Script** owns the network and the **Shelf** owns the machine.
