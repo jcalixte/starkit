@@ -13,12 +13,12 @@ BIN="${STARKIT_BIN:-$HOME/.local/bin}"
 TARBALL="${STARKIT_TARBALL:-https://git.apoena.dev/api/v1/repos/julien/starkit/archive/main.tar.gz}"
 
 missing=()
-for tool in gleam bun jq wl-copy wl-paste wtype notify-send flock timeout curl tar; do
+for tool in gleam bun jq wl-copy wl-paste wtype notify-send gio setsid flock timeout curl tar; do
 	command -v "$tool" >/dev/null 2>&1 || missing+=("$tool")
 done
 if [ "${#missing[@]}" -gt 0 ]; then
 	echo "! Missing on this PATH: ${missing[*]}" >&2
-	echo "  On Arch: pacman -S gleam jq wl-clipboard wtype libnotify, and bun from bun.sh or the AUR." >&2
+	echo "  On Arch: pacman -S gleam jq wl-clipboard wtype libnotify glib2 util-linux, and bun from bun.sh or the AUR." >&2
 	exit 1
 fi
 
@@ -89,7 +89,7 @@ install -m 755 pond/starkit "$BIN/starkit"
 echo "→ $BIN/starkit"
 
 # niri, started by a display manager, may pass a PATH holding none of these.
-for tool in gleam bun jq wl-copy wtype notify-send; do dirname "$(command -v "$tool")"; done |
+for tool in gleam bun jq wl-copy wtype notify-send gio; do dirname "$(command -v "$tool")"; done |
 	awk '!seen[$0]++' | paste -sd: >"$STARKIT_HOME/pond.path"
 
 bind_niri
@@ -107,7 +107,7 @@ EOF
 # symlink into dotfiles stays one.
 bind_niri() {
 	local config="${NIRI_CONFIG:-${XDG_CONFIG_HOME:-$HOME/.config}/niri/config.kdl}"
-	local own wanted=("Mod+Alt+Y youtube" "Mod+Alt+L link") pair key keyword
+	local own wanted=("Mod+Alt+Y youtube" "Mod+Alt+L link" "Mod+Alt+P personal") pair key keyword
 	own="$(dirname "$config")/starkit.kdl"
 	local include="include \"$own\""
 	local any_include='^[[:space:]]*include([[:space:]]+optional=(true|false))?[[:space:]]+"([^"]*/)?starkit\.kdl"'

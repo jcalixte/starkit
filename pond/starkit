@@ -31,6 +31,57 @@ refuse() { # sentence, [detail]
 	exit 1
 }
 
+lower() { printf '%s' "$1" | tr '[:upper:]' '[:lower:]'; }
+
+# An Open names an application by its desktop entry id, the id's last dotted part, or its Name.
+desktop_entry() { # application
+	want="$(lower "$1")"
+	dirs="${XDG_DATA_HOME:-$HOME/.local/share}:${XDG_DATA_DIRS:-/usr/local/share:/usr/share}"
+	for pass in id name; do
+		old_ifs="$IFS"
+		IFS=:
+		for dir in $dirs; do
+			IFS="$old_ifs"
+			for file in "$dir"/applications/*.desktop; do
+				[ -f "$file" ] || continue
+				if [ "$pass" = id ]; then
+					id="$(lower "$(basename "$file" .desktop)")"
+					case "$id" in "$want" | *."$want") printf '%s\n' "$file" && return 0 ;; esac
+				elif [ "$(lower "$(grep -m1 '^Name=' "$file" | cut -d= -f2-)")" = "$want" ]; then
+					printf '%s\n' "$file" && return 0
+				fi
+			done
+		done
+		IFS="$old_ifs"
+	done
+	return 1
+}
+
+window_of() { # application, desktop entry
+	command -v niri >/dev/null 2>&1 || return 1
+	niri msg --json windows 2>/dev/null | jq -er --arg app "$(lower "$1")" \
+		--arg entry "$(lower "$(basename "${2:-}" .desktop)")" '
+		[.[] | select((.app_id // "" | ascii_downcase) as $id
+			| [$app, $entry] | any(. != "" and ($id == . or ($id | endswith("." + .)))))]
+		| first | .id // empty'
+}
+
+can_open() { # application
+	window_of "$1" "" >/dev/null || desktop_entry "$1" >/dev/null || command -v "$(lower "$1")" >/dev/null 2>&1
+}
+
+# Brings a window of it forward if niri has one, so an Open never starts a second Ghostty.
+open_app() { # application
+	entry="$(desktop_entry "$1" || true)"
+	if window="$(window_of "$1" "$entry")"; then
+		niri msg action focus-window --id "$window"
+	elif [ -n "$entry" ]; then
+		setsid -f gio launch "$entry" </dev/null >/dev/null 2>&1
+	else
+		setsid -f "$(lower "$1")" </dev/null >/dev/null 2>&1
+	fi
+}
+
 if [ "${1:-}" = update ]; then
 	[ "$#" = 1 ] || usage
 	installer="${STARKIT_INSTALLER:-https://git.apoena.dev/api/v1/repos/julien/starkit/raw/scripts/install-pond.sh}"
@@ -93,9 +144,16 @@ if [ "$dry" = 1 ]; then
 fi
 
 # Checked before any is performed, so a run does all of its Effects or none.
-unsupported="$(printf '%s' "$answer" | jq -r '[.effects[].kind | select(. != "paste" and . != "notify") | (.[:1] | ascii_upcase) + .[1:]] | unique | join(", ")')"
+unsupported="$(printf '%s' "$answer" | jq -r '[.effects[].kind | select(. != "paste" and . != "notify" and . != "open") | (.[:1] | ascii_upcase) + .[1:]] | unique | join(", ")')"
 [ -n "$unsupported" ] && refuse "\"$keyword\" asked for $unsupported, which Starkit on Linux does not perform yet." \
-	"Only Paste and Notify are performed here; see DESIGN.md §12."
+	"Only Paste, Notify and Open are performed here; see DESIGN.md §12."
+unknown=""
+while IFS= read -r app; do
+	[ -z "$app" ] || can_open "$app" || unknown="${unknown:+$unknown, }$app"
+done <<APPS
+$(printf '%s' "$answer" | jq -r '.effects[] | select(.kind == "open") | .app')
+APPS
+[ -n "$unknown" ] && refuse "\"$keyword\" asked to open $unknown, which no window, desktop entry or command here is called."
 
 printf '%s\n' "$effects" | while IFS= read -r effect; do
 	case "$(printf '%s' "$effect" | jq -r .kind)" in
@@ -103,6 +161,9 @@ printf '%s\n' "$effects" | while IFS= read -r effect; do
 		printf '%s' "$effect" | jq -j .text | wl-copy
 		# Not ctrl+V: Zed's vim mode takes it for visual block. Terminals want ctrl+shift+V (R1).
 		wtype -M shift -k Insert -m shift
+		;;
+	open)
+		open_app "$(printf '%s' "$effect" | jq -r .app)"
 		;;
 	notify)
 		say "$keyword" "$(printf '%s' "$effect" | jq -r .message)" ""
