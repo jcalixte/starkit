@@ -43,7 +43,7 @@ On Linux, a Wayland desktop. Starkit is built for niri, though any compositor th
 a command works:
 
 - `gleam`, `bun` and `jq`
-- `wl-clipboard`, `wtype` and `libnotify`
+- `wl-clipboard`, `wtype`, `libnotify` and `glib2` (for `gio`)
 
 ## Install
 
@@ -62,9 +62,11 @@ Or [download the zip](https://github.com/jcalixte/starkit/releases/latest) and d
 ### Linux
 
 Linux has no bar. Each **Script** gets a key of its own in your compositor, and the **Script** takes
-whatever is on the clipboard as its **Input**. Only `link` and `youtube` run there for now, because
-the Linux **Shelf** performs **Paste** and **Notify** but none of the other **Effects**
-([DESIGN.md §12](./DESIGN.md)).
+whatever is on the clipboard as its **Input**. Only `link`, `youtube` and `personal` run there for
+now, because the Linux **Shelf** performs **Paste**, **Notify** and **Open** but none of the other
+**Effects** ([DESIGN.md §12](./DESIGN.md)). On Linux, `Open` names an application by its desktop
+entry, `firefox` or `Firefox` alike, and focuses a window niri already has instead of starting a
+second one.
 
 ```sh
 curl -fsSL https://git.apoena.dev/api/v1/repos/julien/starkit/raw/scripts/install-pond.sh | bash
@@ -72,7 +74,7 @@ curl -fsSL https://git.apoena.dev/api/v1/repos/julien/starkit/raw/scripts/instal
 
 It downloads Starkit into a temporary directory, seeds `~/.starkit`, builds the **Scripts** and puts
 `starkit` in `~/.local/bin`. It then writes `~/.config/niri/starkit.kdl`, which binds `youtube` to
-Super+Alt+Y and `link` to Super+Alt+L, and adds one `include` line for it at the top of
+Super+Alt+Y, `link` to Super+Alt+L and `personal` to Super+Alt+P, and adds one `include` line for it at the top of
 `config.kdl`, after saving the old file as `config.kdl.before-starkit`. That needs niri 25.11 or
 later. A key you bind yourself in `config.kdl` wins over Starkit's, and the installer says so when
 one does. If niri rejects the result, both files are put back. From a clone,

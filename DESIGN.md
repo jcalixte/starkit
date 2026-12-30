@@ -1081,19 +1081,21 @@ N1–N7 carry over at the weights §1 gives them. One is added.
 
 Two **Scripts**, `link` and `youtube`, used from Zed while writing notes. Both are **Fetching**,
 both **Ask** for a URL, neither declares **Context**, and each answers with one **Paste** or one
-**Notify**. The Pond **Shelf** therefore performs **Paste**, **Notify** and **Refusal**, and refuses
-every other **Effect** by name. `clean` stays a zsh script in the dotfiles.
+**Notify**. On 2026-12-30 `personal` joined them, opening Firefox, Ghostty and Paseo, so the Pond
+**Shelf** performs **Paste**, **Notify**, **Open** and **Refusal**, and refuses every other
+**Effect** by name. `clean` stays a zsh script in the dotfiles.
 
 ### How
 
 | Question | Chose | Over | Why |
 | -------- | ----- | ---- | --- |
-| How a **Script** is asked for | a niri binding per **Keyword**, no bar: `Mod+Alt+Y` for `youtube`, `Mod+Alt+L` for `link`, in a `starkit.kdl` the installer owns and `config.kdl` includes | a round trip through Ghostty; fuzzel's bar | the person never leaves Zed. The binding is niri's, not Starkit's (`CONTEXT.md`, **Keyword**) |
+| How a **Script** is asked for | a niri binding per **Keyword**, no bar: `Mod+Alt+Y` for `youtube`, `Mod+Alt+L` for `link`, `Mod+Alt+P` for `personal`, in a `starkit.kdl` the installer owns and `config.kdl` includes | a round trip through Ghostty; fuzzel's bar | the person never leaves Zed. The binding is niri's, not Starkit's (`CONTEXT.md`, **Keyword**) |
 | Where the **Input** comes from | the **Seed**, accepted unseen, when nothing is typed | asking in a bar | there is no bar to show it in, and the person has just copied the URL anyway |
-| What the **Shelf** is | `starkit`, a POSIX sh script of about 110 lines | porting the Swift binary; a separate Gleam project | two **Effects** and no resident state do not justify Swift on Linux. A Gleam **Shelf** could not live in the **Scripts**' project without breaking the `@external` ban |
+| What the **Shelf** is | `starkit`, a POSIX sh script of about 170 lines | porting the Swift binary; a separate Gleam project | three **Effects** and no resident state do not justify Swift on Linux. A Gleam **Shelf** could not live in the **Scripts**' project without breaking the `@external` ban |
 | Where `~/.starkit` comes from | `scripts/install-pond.sh` copies `seed/` and writes `registry.gleam` in sh | syncing `~/.starkit` with the Mac; running from the repo | both **Scripts** are stock and unedited, so there is nothing to sync yet |
 | **Paste** keystroke | always shift+Insert, through `wl-copy` then `wtype` | ctrl+V; R1's terminal list, keyed on niri's focused `app_id` | the target is Zed, used with vim mode, whose keymap takes ctrl+V for visual block in normal mode and for a literal in insert mode. shift+Insert is `editor::Paste` in Zed's base keymap and the vim keymap does not rebind it. Run in a terminal without `--dry-run`, it pastes nothing useful and leaves the note on the clipboard |
 | Feedback while fetching | none, and a `flock` that drops a second press while one runs | a transient "working" notification | a duplicate note is the harm worth preventing, and a fetch usually returns before the wait is noticed. A "working" message would be a third voice beside **Notify** and **Refusal**, so it would need a word |
+| **Open** | focus the first niri window whose `app_id` is the name or the desktop entry's id, or ends in `.` and one of them; else `gio launch` the desktop entry whose id, last dotted part of the id, or `Name` matches, case aside; else the lowercased name as a command. Every **Open** is resolved before any **Effect** runs, and an unresolved one is a **Refusal** | launching every time; `gtk-launch`; parsing `Exec=` | Ghostty is usually open already and launching it again opens a second window. `gio` comes with glib2, which `notify-send` already needs, and `setsid -f` keeps the launched application from belonging to the run |
 | **Notify** and **Refusal** | `notify-send` with the `transient` hint; sender `Starkit` for a **Refusal**, the canonical **Keyword** for a **Notify** | dropping them as the Mac does once the bar has gone | with no bar, every failure would otherwise be silent |
 
 ### The command
@@ -1123,11 +1125,11 @@ A run, in order:
 
 | ID  | Component | Realises |
 | --- | --------- | -------- |
-| P1  | **`pond/starkit`**: the sh **Shelf** above, installed to `~/.local/bin/starkit`. `starkit update` downloads P2 and `exec`s it | the run, **Paste**, **Notify**, **Refusal**, updating |
-| P2  | **`scripts/install-pond.sh`**: run from a clone, or piped into bash from Gitea's API route, in which case it fetches the repository's tarball first. It checks for `gleam`, `bun`, `jq`, `wl-copy`, `wl-paste`, `wtype` and `notify-send`, naming whichever is missing; copies `seed/` to `~/.starkit`, writes `registry.gleam`, runs the first `gleam build`, installs P1, and records where it found the tools in `~/.starkit/pond.path`, which P1 puts ahead of the PATH niri passes it. It then writes `starkit.kdl` beside niri's config, whole, with the two bindings and P1's absolute path, and puts `include` for it at the top of `config.kdl`, so the person's own binds there win on a clash. It removes the inline bindings earlier installers wrote, writes through `config.kdl` rather than replacing it so a dotfiles symlink survives, backs it up first, and puts both files back if `niri validate` fails | setup |
+| P1  | **`pond/starkit`**: the sh **Shelf** above, installed to `~/.local/bin/starkit`. `starkit update` downloads P2 and `exec`s it | the run, **Paste**, **Notify**, **Open**, **Refusal**, updating |
+| P2  | **`scripts/install-pond.sh`**: run from a clone, or piped into bash from Gitea's API route, in which case it fetches the repository's tarball first. It checks for `gleam`, `bun`, `jq`, `wl-copy`, `wl-paste`, `wtype`, `notify-send`, `gio` and `setsid`, naming whichever is missing; copies `seed/` to `~/.starkit`, writes `registry.gleam`, runs the first `gleam build`, installs P1, and records where it found the tools in `~/.starkit/pond.path`, which P1 puts ahead of the PATH niri passes it. It then writes `starkit.kdl` beside niri's config, whole, with the three bindings and P1's absolute path, and puts `include` for it at the top of `config.kdl`, so the person's own binds there win on a clash. It removes the inline bindings earlier installers wrote, writes through `config.kdl` rather than replacing it so a dotfiles symlink survives, backs it up first, and puts both files back if `niri validate` fails | setup |
 
 Both **Shelves** run everything under `seed/` as it is: the **Vocabulary**, `entry.gleam`,
-`run.mjs` and both **Scripts**. N8 holds because of that.
+`run.mjs` and the **Scripts**. N8 holds because of that.
 
 ### Critical performance budget
 

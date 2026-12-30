@@ -46,7 +46,7 @@ Every one of them is performed by the **Shelf**, in the order you listed them.
 
 | Effect | Does | Worth knowing |
 | ------ | ---- | ------------- |
-| `Open(app:)` | Brings an application to the front, launching it if needed | Takes the displayed name or the bundle name: `Calculatrice` or `Calculator` both work |
+| `Open(app:)` | Brings an application to the front, launching it if needed | Takes the displayed name or the bundle name: `Calculatrice` or `Calculator` both work. On Linux, the desktop entry's id or `Name`: `firefox` or `Firefox`; a window niri already has is focused instead |
 | `Browse(url:)` | Hands a URL to whatever registered its scheme | A whole URL, scheme and all: `https://…`, or `obsidian://`, `mailto:`. An application by name is an `Open`, and a string without a scheme is a **Refusal** rather than a guess |
 | `Kill(app:)` | Terminates it immediately | Never asks, so the application gets no chance to save. The same two spellings are accepted |
 | `Copy(text:)` | Puts the text on the clipboard | Types nothing anywhere, so it does not care what was in front. Reach for it when the result is worth keeping and there is nowhere to put it |
