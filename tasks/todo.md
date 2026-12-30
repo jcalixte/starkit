@@ -28,7 +28,7 @@ The tasks are in order. Rationale, dependencies and verification steps are in
 > `youtube.gleam` not compiling the other four **Scripts** are untouched while `youtube` alone
 > **Refuses**, carrying the Gleam error verbatim. Fixing it brings it back with no other step,
 > which is the content-hash rule from T1.4 doing what mtimes could not. The architecture is
-> proven end to end, and everything after this is surface.
+> proven end to end, so everything after this is surface.
 
 ## Phase 3: The bar
 
@@ -114,7 +114,7 @@ The tasks are in order. Rationale, dependencies and verification steps are in
 
 - [x] **T6.1** `link` **Script** + tests, including the pages the `h1` scan gets wrong. It is a
       scan because Gleam's stdlib has no regex and a sixth dependency would buy nothing: the pages
-      that come out wrong are the same either way, since the limit is *not a DOM parser*. Two thirds
+      that come out wrong are the same either way, since neither approach is a DOM parser. Two thirds
       of the 26 cases assert a wrong answer on purpose, so the limit has a recorded shape, and one
       of them is real: `blog.rust-lang.org` serves no `h1` at all. `normalise` also moved out to a
       vendored `text.gleam` here, which is the decision T5.2 left to the second caller: one mapping
@@ -131,12 +131,12 @@ The tasks are in order. Rationale, dependencies and verification steps are in
 ## Phase 7: Boot
 
 - [x] **T7.1** C9 LoginItem: `SMAppService`, lifted from `cmd-tab`, minus the `isEnabled: Bool` it
-      came with. That answers "are we registered", and what a menu needs is "what does macOS say
+      came with. That answers "are we registered", but what a menu needs is "what does macOS say
       now". So the menu is built when it opens and never on a state change, and `install.sh` turns
       it on through the *installed* bundle, since the registration belongs to the bundle and not to
       the running instance. From an empty environment ⌃⌘K is live at 82 ms and all five **Scripts**
-      are listed at 734 ms against F9's 3 s. **The reboot was then taken, and `env -i` was the
-      optimistic version**: launchd spawned it 50 s after boot (those 50 s are the login screen,
+      are listed at 734 ms against F9's 3 s. **The reboot was then taken, and showed `env -i` had
+      been the optimistic version**: launchd spawned it 50 s after boot (those 50 s are the login screen,
       not Starkit) with `PATH` the bare `/usr/bin:/bin:/usr/sbin:/sbin`, and with no `starkit.toml`
       on the machine C12's login-shell probe is the only reason `bun` and `gleam` were found. The
       whole state came out of **one string**: `apply()` writes the item's accessibility description
@@ -144,11 +144,11 @@ The tasks are in order. Rationale, dependencies and verification steps are in
       the **Toolchain** resolved, the build worked and C6 is watching. That matters because a
       launchd-spawned bundle's stderr goes nowhere. `manifests.json`, written last, landed **3 s
       after the spawn** at second resolution against a load average of 62; the chord precedes all of
-      it by construction, and a **Summon** at second 2 would have shown the cached **Catalogue**. **A
+      it by construction, so a **Summon** at second 2 would have shown the cached **Catalogue**. **A
       Script ran 29 s in**, and by hand it felt instant. The evidence is that `built.json` moved
       without `manifests.json`, and `ensureCurrent` is the only path that does that. **One-shot**:
-      the bundle was reinstalled 5 minutes later, and no process a person launched can answer a
-      question about a login
+      the bundle was reinstalled 5 minutes later, and a process a person launches says nothing about
+      a login, so it cannot be re-measured without another reboot
 - [x] **T7.2** Moving the bundle and back does not silently unregister. That holds, measured
       against `sfltool dumpbtm` because our own report is the thing in question: the record follows
       the bundle to `/tmp` and back, and a delete-and-`ditto`, which is what every install does,
@@ -164,7 +164,7 @@ The tasks are in order. Rationale, dependencies and verification steps are in
       applications. F1 starts at a keypress and C1 prints itself, F8 is not a duration, F9's whole
       number is a launch: those three are quoted from the slices that took them. F14 came free: a
       three-line `spin` in a scratch home dies at 5004-5007 ms, and the overshoot is the semaphore
-      wait before `SIGKILL`. **F5 has drifted to 27-29 ms and the spawn is innocent**: `registry.gleam`
+      wait before `SIGKILL`. **F5 has drifted to 27-29 ms because of the imports**: `registry.gleam`
       imports every **Script**, so `work` loads `gleam_fetch` to open four applications, and taking
       the two fetching **Scripts** out of a scratch registry brings back T1.4's number exactly. It
       is left unfixed on purpose, because a lazy import per **Keyword** is a C4 decision. Also
@@ -178,7 +178,7 @@ The tasks are in order. Rationale, dependencies and verification steps are in
       would give back. Script Kit's half stays blank, because measuring it means launching it, and
       its event tap would take ⌃⌘K off the machine being compared
 
-> **Every row carries a number.** Six of the seven budgets are met; F5 is ~8 ms over, of which 4.7 is
+> **Every row carries a number.** Six of the seven budgets are met, while F5 is ~8 ms over, of which 4.7 is
 > `gleam_fetch` loaded by **Scripts** that do not fetch, and the judgement from T1.4 stands: this is
 > a threshold about imperceptibility. T7.1's criterion (a machine restarting and the item being
 > there) was the last thing outstanding, and it has since been taken: F9's row now carries the boot
@@ -207,8 +207,8 @@ The tasks are in order. Rationale, dependencies and verification steps are in
       which measured as two rebuilds, so the coalescing is a 50 ms timer of ours. **201-238 ms save
       to rebuilt**, 73-87 ms of it Starkit's own work; a broken save reaches the menu bar in 169 ms
       with the other **Scripts** still running from the last good build. Adding a **Script** costs
-      one extra pass, because writing the registry is a change inside the watched tree, and it
-      converges rather than being filtered by a name an editor chooses. Idle CPU did not move with
+      one extra pass, because writing the registry is a change inside the watched tree. That pass
+      converges on its own, which beats filtering events by a name an editor chooses. Idle CPU did not move with
       the stream running, which closes the row T8.2 left open
 - [x] **T9.3** C11 Scaffolder: `Create "<keyword>"`, template, open in Zed. **"Never the default
       selection" became a type**: the bar's selection is `Int?`, so with no match there is nothing
@@ -222,8 +222,7 @@ The tasks are in order. Rationale, dependencies and verification steps are in
       F11's "0 registry edits" holds and why the bar and Zed are the same event. It also **never
       overwrites**, since a **Script** that has never compiled is missing from the list while its
       file is right there. The template was checked by letting C6 build the exact bytes it emits:
-      listed 174 ms later, runs, and `gleam format`-clean. **It shipped crashing and that is the
-      lesson**: `Data.write` was given `[.atomic, .withoutOverwriting]`, which Foundation traps on
+      listed 174 ms later, runs, and `gleam format`-clean. **It shipped crashing**: `Data.write` was given `[.atomic, .withoutOverwriting]`, which Foundation traps on
       unconditionally. The trap is a `fatalError`, so the `do/catch` was decoration and every ↩ on
       that row killed the app. `.withoutOverwriting` is the half kept, since clobbering a **Script**
       is the only outcome that loses work. It reached someone because **C11 was the one component
@@ -233,7 +232,7 @@ The tasks are in order. Rationale, dependencies and verification steps are in
       edited file, names an invalid **Keyword**, and C6 lists the result 238 ms later. **Driven by
       hand afterwards**: the offer was taken from the bar, the file appeared, and the **Script** it
       wrote was later deleted from the bar too. ↩ on a typo doing nothing is the one criterion
-      nobody has pressed, and it is the one the `Int?` selection makes unwriteable
+      nobody has pressed, but it is also the one the `Int?` selection makes unwriteable
 
 ## Phase 10: Taking a Script away
 
@@ -261,7 +260,7 @@ The tasks are in order. Rationale, dependencies and verification steps are in
       did not work was a build that had been committed but not installed, which is its own lesson
       about what "shipped" means when the thing under test is a bundle in `/Applications`
 - [x] **T9.8** ⌘V works in the bar, and so do ⌘C, ⌘X, ⌘A and ⌘Z, which were equally dead. **The
-      cause was a dispatch path, with no bug in the key handling**: ⌃N/⌃P/⌃A/⌃E/Escape all arrive
+      cause was a dispatch path**: ⌃N/⌃P/⌃A/⌃E/Escape all arrive
       through `StandardKeyBinding.dict` and the field editor and need no menu, which is T2.5's
       finding, but ⌘ chords are dispatched by AppKit as *menu key equivalents*, so an app with no
       `NSApp.mainMenu` has nothing to dispatch them to. Fixed with a main menu an `LSUIElement` app

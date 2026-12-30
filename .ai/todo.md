@@ -49,8 +49,8 @@ All but 4 done. Marked boxes above.
 **Verified.** The Gleam half only: `gleam format --check src test` clean, and `gleam test` 86 passed
 with no failures. The 4 new `entry_test` cases are among them, and they are what proves the contract
 string in `entry_test.gleam` is character for character what `gleam_json` emits and therefore what
-`EffectTests.everyKind` decodes. Run on node, because this machine has node and no bun; the runtime
-does not touch what `json.to_string` writes.
+`EffectTests.everyKind` decodes. Run on node, because this machine has no bun. That does not weaken the
+check, since the runtime does not touch what `json.to_string` writes.
 
 **Not verified.** Everything in Swift. This machine is Linux with no toolchain, so nothing was
 compiled and `swift test` was not run. The changes were made to read as if they had been. Two

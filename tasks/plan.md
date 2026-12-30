@@ -32,7 +32,7 @@ Gleam side: `starkit.gleam` (**Vocabulary**) precedes everything; `registry.glea
 from `src/scripts/`; `entry.gleam` needs both.
 
 **Critical path:** Vocabulary, entry, gen-registry, build, Toolchain, Builder, Runner, then
-Effector(Open), in that order. That path is slice 1 and it is the whole architecture end to end.
+Effector(Open), in that order. That path is slice 1, which exercises the whole architecture end to end.
 
 ## Risk order
 
@@ -136,7 +136,7 @@ repairing the file brought `youtube` back with no other step, and copying a byte
 **Stale**. Both show the T1.4 correction from mtimes to content hashes at work.
 
 **Checkpoint B: reached.** One **Script** works end to end from a terminal, and the isolation
-guarantee is demonstrated rather than asserted. This proves the architecture; everything after
+guarantee is demonstrated rather than asserted. This proves the architecture, so everything after
 is surface.
 
 ## Phase 3: The bar (slice 2)
@@ -238,14 +238,14 @@ starts, so a **Refusal** from that run has nowhere on screen to land, and F12 as
 survive the bar closing. It is the transient one (cleared by the next run that works), and T5.4 is
 what takes it back into the bar, where a spinner gives the bar a reason to still be there.
 
-Two things handed forward. **T2.5 is smaller than it looks and still worth doing**: ↩ could not be
+Two things are handed forward. **T2.5 is smaller than it looks and still worth doing**: ↩ could not be
 built without handling a key, so it arrives as `insertNewline:` through the field's delegate rather
 than as a keycode, which is F13's shape already. What is left is `moveUp:`/`moveDown:`, the
 selection actually moving, and verifying that ⌃N/⌃P come free. **The
 eight-row cap needs the selection to catch up with it**: past the eighth match the way on is to type,
 which is fine while nothing can select a row that is not shown, and stops being fine at T2.5.
 
-One inconsistency spotted and left alone. F7's target is "≤ 10 ms otherwise", and its own §4 entry
+One inconsistency was spotted and left alone. F7's target is "≤ 10 ms otherwise", and its own §4 entry
 has contradicted that since T1.5 measured **Open** at ~35 ms warm and seconds cold; four warm
 **Opens** at ~440 ms of the 498 confirm it a second way. Moving a budget is a design decision rather
 than bookkeeping, so it is recorded here for T8.1 to settle: either the target moves or the row
@@ -274,7 +274,7 @@ gap: click into another window and it stays on top of your work (`.floating`, on
 until you come back and press Escape. N2 asks for it to be there every time you reach for it, not
 for it to be there when you did not.
 
-The mechanism is the whole task. `hidesOnDeactivate` is the one-line version and it is wrong: at
+Most of the task is the mechanism. `hidesOnDeactivate` is the one-line version, but it is wrong: at
 T5.4 a **Script** runs with the bar up and an **Open** it performs activates another application,
 which is the same loss of focus as a click and must not put the bar away. A mouse-down monitor
 responds to the person instead, so a launch cannot be mistaken for a **Dismissal** and T5.4 needs no
@@ -282,7 +282,7 @@ responds to the person instead, so a launch cannot be mistaken for a **Dismissal
 `NSEvent` monitor needs Accessibility for *keyboard* events and is believed not to for mouse-down.
 "One grant" is a SPEC boundary, so if the monitor does need one, the task is withdrawn.
 
-No new function in `DESIGN.md` §2. Escape and ⌃⌘K put the bar away without one, and a third way to
+`DESIGN.md` §2 gets no new function: Escape and ⌃⌘K already put the bar away, and a third way to
 do the same thing is not a fourteenth thing the design does.
 
 The permission came back the way the task needed it to: the monitor **fired with
@@ -302,15 +302,15 @@ N4 is a promise about. Installing it in `summon` and removing it in `dismiss` is
 is excluded by the window server rather than by hit-testing a frame. The menu bar item is inside
 for the same reason, which a frame test would have got wrong.
 
-Both halves were verified, and the negative one is the half that matters. A click into another window
+Both halves were verified, but the negative one matters more. A click into another window
 **Dismisses** the bar. Another application taking activation with no mouse-down does *not*: driven by
 watching the log for a **Summon** and activating Calculator the moment one appeared, so no hand was
 near the mouse, and the bar was still there over it. That is T5.4's hazard answered before T5.4
 exists, and it is the case a focus-based implementation gets wrong.
 
 **Checkpoint C: reached.** ⌃⌘K **Summons** the bar in 10.7 ms, `wo` narrows to Work, ↩ runs it, and
-↑/↓/⌃N/⌃P move between the five. Three ways to put it away, and one that only looks like a fourth
-and is refused. Starkit is usable for 2 of 5 **Scripts** (Work, Personal), because everything Phase 3 added
+↑/↓/⌃N/⌃P move between the five. It goes away three ways and refuses the one that only looks like a
+fourth. Starkit is usable for 2 of 5 **Scripts** (Work, Personal), because everything Phase 3 added
 changes how you *reach* a **Script** and leaves the number of them alone.
 
 ## Phase 4: Clean (slice 3)
@@ -329,7 +329,7 @@ irreversible. See `SPEC.md` § Testing strategy.
 matters was then confirmed by breaking the code: emptying the untouchable
 list turns four of them red, so the suite is known to catch the bug that has no undo.
 
-**The keep list is an argument, and that is what made the destructive half testable.** It is edited
+**The keep list is an argument, which is what made the destructive half testable.** It is edited
 per machine, so a suite asserting its contents would pass on exactly one computer; `kills` takes it
 instead, the tests pass their own, and what is asserted about the *shipped* **Script** is only what
 must hold everywhere: Starkit survives, and **Running Apps** is declared. The **Script**'s whole body
@@ -368,7 +368,7 @@ table asked for, and no `osascript` was spawned while it ran.
 
 **The one number that misses the budget is the first one.** The first read of
 `runningApplications` in a process costs 2.8-7.8 ms and every read after it costs a hundredth of a
-millisecond, so the cost is in connecting to the workspace and asking it adds almost nothing. Left
+millisecond, so the cost is in connecting to the workspace, while asking it adds almost nothing. Left
 alone, the first Clean of a session would be the single gather that misses F6, on the main thread.
 It is paid at launch instead. That is the same trade C1 makes by building its window there (T2.2), and in
 the same place, which is already spending 510 ms on the **Toolchain** with nobody waiting.
@@ -386,7 +386,7 @@ and blaming the half that is actually ahead: the **Vocabulary** vendored in `~/.
 sharper one: decoding them at *listing* time would empty the bar of every **Script** on a cache
 that names one unknown slice, which is the collapse F2 exists to prevent.
 
-**Where the gather happens was the one open question, and it is the main actor.** `NSWorkspace`'s
+**The one open question was where the gather happens, and the answer is the main actor.** `NSWorkspace`'s
 list is AppKit's own, and `focus.previous` is already read there for a reason that applies twice
 over: both answers should describe the machine as ↩ was pressed, rather than as a `gleam build`
 left it several hundred milliseconds later. The bar path pays 0.01 ms on the main thread for that,
@@ -400,9 +400,8 @@ applied, `Kill` decided, `forceTerminate` performed, Calculator gone, Ghostty, Z
 Starkit still standing. The code and the wire were the real ones, with the list narrowed to one name.
 The full-screen version is left for a person to run.
 
-**The first real Kill matched nothing, and the reason was the machine's language.**
-`localizedName`
-is what an application calls itself *here*, and here that is `Calculatrice`, so `Kill("Calculator")`
+**The first real Kill matched nothing because of the machine's language.**
+`localizedName` is what an application calls itself *here*, and here that is `Calculatrice`, so `Kill("Calculator")`
 found nothing to kill and said so, while `Open("Calculator")` would have launched it, because
 LaunchServices answers to either spelling. One string that opens an application and then cannot close
 it is a seam in the **Vocabulary** as a whole, and it is closed by asking
@@ -435,7 +434,7 @@ needs Accessibility yet" is the half of this checkpoint that Phase 5 already spe
 
 ## Phase 5: Youtube (slice 4)
 
-The hard slice. Everything permission-, timing- and ordering-sensitive lives here.
+This is the hard slice: everything permission-, timing- and ordering-sensitive lives here.
 
 **Taken before Phase 4**, which the dependency column permits without a single edit: T5.1 needs T2.4,
 T5.2 needs T1.1, and the rest need each other. Being the hard slice is the argument for moving it,
@@ -445,7 +444,7 @@ rewrites what they built: ↩ dismisses before running today, and a spinner is a
 moving it spends is Checkpoint D's "nothing needs Accessibility yet", so T5.5 starts mattering to
 every rebuild in Phases 4, 6 and 7 rather than only to the last of them.
 
-**T5.1 spent its decision before its code too, and it was a word the design already used.**
+**T5.1 also spent its decision before its code, on a word the design already used.**
 `CONTEXT.md` has said since before slice 0 that a **Script** which declares an **Input** has it
 **Seeded** and one that declares none never is. But nothing declared anything: `starkit.gleam`
 handed every **Script** a `String` whether it wanted one or not. An **Input** stage that *appears*
@@ -459,13 +458,14 @@ Adding a field is the one change to this type that every **Script** already writ
 for, so **the gap below stopped being hypothetical at T5.1** and its trigger fired exactly as
 written: four of the five **Scripts** in `~/.starkit` were still byte-identical to their stubs and
 were replaced wholesale, and `work.gleam` (the one with a real app list in it) took one line by
-hand. So the answer is not "one `cp`" after all; it is *per file, and you have to know which*. That
+hand. So the answer turned out to be *per file, and you have to know which*, where one `cp` had been
+expected. That
 is cheap at five and would not be at fifty. `~/.starkit/test/youtube_test.gleam` was stale from
 before T5.2 as well and failed the build until the install vendored the current one, which is the
-same lesson from the other side: the **Shelf**-owned half upgrades itself, and only the half that is
+same lesson from the other side: the **Shelf**-owned half upgrades itself, but the half that is
 yours cannot.
 
-**The stage is second, not always.** ↩ on a **Script** that **Asks** with nothing typed after the
+**The stage appears only when the Input is missing.** ↩ on a **Script** that **Asks** with nothing typed after the
 **Keyword** puts its question up, **Seeded** from the clipboard and selected; ↩ again runs it. But
 `youtube <url>` typed on one line still runs on the first ↩, because a question already answered is not
 asked. That path is what ↩ did before the stage existed, so the stage removes nothing. Escape is
@@ -502,7 +502,7 @@ HTTP trades a dependency for the one boundary the design has.
 
 The tests cover only the pure half: the ID and the markdown, 23 cases. The fetch is
 untested on purpose, because a test that reaches YouTube fails on a train, and what it would check is
-oEmbed's behaviour rather than this **Script**'s. Two of those cases are the ones worth having.
+oEmbed's behaviour rather than this **Script**'s. Two of those cases matter most.
 `?sv=nonsense&v=<id>` is what catches a **Script** that searches the query for `v=` as text: `sv=`
 ends in `v=`, so a text search pastes a working link to the wrong video, which is the failure that
 never looks like one. And `hello world` is eleven characters that are not an ID, which is what stops
@@ -528,8 +528,8 @@ video **Notifies**. Three things came out of running it that reading it did not 
 **A seeded Script cannot be upgraded, and that is now load-bearing.** `install.sh`'s rule (vendor the
 **Shelf**'s half, write `src/scripts/` only when absent) is what keeps an employer's app list out of
 this repo, and it also means every stub shipped is frozen on the machine it landed on. So `youtube`
-working in `seed/` does not make it work in `~/.starkit`, whose copy is still the T5.2 stub. It is not
-a bug in the rule and the rule should not change; it is a gap with no answer yet, and it will arrive
+working in `seed/` does not make it work in `~/.starkit`, whose copy is still the T5.2 stub. The rule is
+right and should not change, which leaves a gap with no answer yet, and it will arrive
 again for `clean` at T4.1 and `link` at T6.1. ~~**Trigger:** the first stub a person has actually
 edited, where replacing it is no longer obviously safe.~~ **Fired at T5.1**, and by a harder
 version of it than a **Script** wanting a better implementation: the **Vocabulary** gained a
@@ -565,7 +565,7 @@ clipboard for the ⌘V that repeats it. Four things it settled, none of which th
   there is ↩ again rather than a relaunch. T5.5 therefore has a real first grant to check a rebuild
   against, which is what it was written to check.
 
-It hands one thing to **T5.4**, and it is the same order this task depended on. A spinner is a reason
+It hands one thing to **T5.4**: the same ordering this task depended on. A spinner is a reason
 for the bar to stay, so C1 will no longer have hidden by the time **Effects** are performed. That
 turns C7's hand-back from the second of two into the only one, and the wait above becomes one
 that is actually paid where it used to be skipped. The wait is written for that already, so
@@ -611,7 +611,7 @@ had ever done, and a `previous.activate()` that macOS declined would have put th
 field. It did not, so the hand-back is C7's alone and does not lean on a **Dismissal** having
 happened first (`DESIGN.md` §9).
 
-Two things worth having watched, neither of them asked for. **The Accessibility **Refusal** arrived
+Two things were worth watching, though nobody asked for them. **The Accessibility **Refusal** arrived
 in the bar unprompted** (the test rig runs the executable directly rather than the bundle, so TCC
 treated it as a different process and asked again), and being able to read *"System Settings →
 Privacy & Security → Accessibility"* on screen and press ↩ again, with no relaunch, is the argument
@@ -619,7 +619,7 @@ for **Refusals** in the bar arriving before anyone made it. **T5.5 is untouched 
 re-asked because a raw executable was launched from a shell says nothing about whether the grant
 survives a rebuild, which is what that task has to check against a bundle.
 
-Two costs, both taken deliberately. The field is **locked while a run is in flight**, because narrowing
+Two costs were taken deliberately. The field is **locked while a run is in flight**, because narrowing
 under a spinner would be the bar answering a question nobody asked. A locked field beeps at a
 keystroke, which is macOS saying "not now" in the only voice it has. And a second ↩ during a run is
 ignored rather than queued, because there is one spinner and one line for a message, and a bar that
@@ -632,7 +632,7 @@ to the code hash would have survived that too, so the criterion as written was c
 test needs a bundle that genuinely differs, and `install.sh debug` is one that costs no invented
 edit: the same source and the same certificate through a documented path of the script.
 
-Run that way it is the real thing, and it held. `CDHash` moved from `f23cc16b…` to `00c46078…`, the bundle
+Run that way, it held. `CDHash` moved from `f23cc16b…` to `00c46078…`, the bundle
 at `/Applications` was deleted and re-`ditto`'d rather than copied over, and **no dialog appeared**:
 `Paste — 124 characters into Zed in 14.5 ms`. The mechanism is visible in the designated requirement:
 
@@ -644,7 +644,7 @@ What it *omits* is T0.2's argument arriving four slices later. It names neither 
 path, so the two things every install changes are both outside what TCC matches on. The fragile term
 is the leaf: a second certificate would end the grant, which is why `setup-signing.sh` refuses to
 regenerate one that exists, and why `build.sh`'s ad-hoc fallback prints a warning rather than
-signing quietly. Neither was written for this task; both are what it was checking.
+signing silently. Neither was written for this task, but both are what it was checking.
 
 **The false alarm at T5.4 is worth keeping**, because it will happen again. Running
 `/Applications/Starkit.app/Contents/MacOS/Starkit` from a shell re-prompted for Accessibility on a
@@ -656,8 +656,8 @@ the debug CLI permanently: `Starkit run youtube <url>` from a terminal can only 
 *terminal* holds the grant, and that is a property of the path rather than a bug in it.
 
 One measurement fell out of the debug bundle, and it belongs to T8.1: **25.7 ms on
-screen and 36.4 ms to key**, against release's 10.8 and 16.4 in the same session. Inside F1 either
-way, and the reason F1's numbers are quoted from release builds.
+screen and 36.4 ms to key**, against release's 10.8 and 16.4 in the same session. Both are inside F1,
+and the gap is why F1's numbers are quoted from release builds.
 
 **Checkpoint E: reached.** 4 of 5 **Scripts**, and the only permission-gated path in the system
 works and stays working across a rebuild, a re-signing and a delete-and-reinstall of the bundle.
@@ -672,7 +672,7 @@ works and stays working across a rebuild, a re-signing and a delete-and-reinstal
 The known-wrong pages are recorded, as the limit of a scan standing in for a DOM selector, and
 left unfixed. Fixing them means an HTML parser, which is a **Vocabulary** decision (`Ask first`).
 
-**T6.1 spent two decisions the earlier slices left it, and neither was the one the table names.**
+**T6.1 spent two decisions the earlier slices left it, neither of them the one the table names.**
 
 The first was `normalise`. T5.2 wrote it into `youtube.gleam` with a comment saying the decision
 belonged to the second caller rather than the first, and `link` is that caller, since SPEC asks for
@@ -682,18 +682,18 @@ is the interface between a **Script** and the **Shelf**, and `normalise` crosses
 touches no machine. The alternative was a copy in each **Script**, which keeps isolation total and
 puts two versions of a mapping whose entire purpose is that every note agrees. An em dash becoming
 two hyphens in one file and one hyphen in the other is the exact split it exists to prevent, and
-nothing would have caught it. What it costs is the isolation itself, and that is a real loss:
+nothing would have caught it. What it costs is the isolation itself, which is a real loss:
 T1.6's property was that a **Script** which does not compile takes only itself down, and every
-**Script** importing `text.gleam` now shares its fate. Affordable for a module nobody edits and the
-installer replaces wholesale; recorded as T14 so the next shared module has to argue for itself.
+**Script** importing `text.gleam` now shares its fate. That is affordable for a module nobody edits and the
+installer replaces wholesale. Recorded as T14 so the next shared module has to argue for itself.
 
 The second was the regexp, which SPEC, this plan and `todo.md` all named three times. Gleam's
 stdlib has none, so the word was a sixth dependency resolved on every install in exchange for three
 calls to `string.split_once`. The pages that come out wrong are identical either way, because
-what the scan lacks is a DOM parser, and a regexp would lack it too. Scanned instead, the same technique
-`youtube` already uses to read six URL shapes, and the docs corrected to say so.
+what the scan lacks is a DOM parser, and a regexp would lack it too. It is scanned instead, with the same technique
+`youtube` already uses to read six URL shapes, and the docs were corrected to say so.
 
-**The suite is 26 cases and two thirds of it is the limit.** Sixteen say what a browser would say:
+**The suite is 26 cases, two thirds of them about the limit.** Sixteen say what a browser would say:
 tags inside the heading dropped and their text kept, whitespace collapsed, six entities decoded, and
 `&amp;` decoded last because doing it first turns `&amp;lt;` into a literal `<` and makes
 markup out of a page's escaped text. Six assert the wrong answer on purpose: the first `h1` wins
@@ -710,12 +710,12 @@ saying so. Two real pages are worth keeping. MDN's `h1` is
 `[<h1>-<h6> HTML section heading elements](…)` with the tag stripped, the entities decoded and the en dash
 normalised, which is the whole pipeline proved on one page nobody wrote a fixture for. And
 `blog.rust-lang.org` serves no `h1` at all, so a real, current, popular page lands on the
-**Notify**. So the known limit is real, and the one place it will be felt is a site that
-renders its heading in the browser rather than in the response.
+**Notify**. So the known limit is real, and it will be felt on sites that render their
+heading in the browser rather than in the response.
 
-`http://example.com` still pastes, which is T6.2's job and not a gap here.
+`http://example.com` still pastes here; refusing it is T6.2's job.
 
-**T6.2 is a refusal with a reason, and the reason is worth writing down.** This **Script**'s entire
+**T6.2 is a refusal with a reason worth writing down.** This **Script**'s entire
 output is a page's own heading, written into a note verbatim and trusted from then on; over
 cleartext that heading is whatever anything between you and the server decided it should be, and
 nothing downstream can tell the difference, because nobody re-reads a note against its source. So
@@ -783,10 +783,10 @@ says.
 
 **The budget was answered before the criterion was.** From an empty environment (`env -i`, which is
 the nearest thing to what launchd hands a login item) ⌃⌘K is live at **82 ms** and all five
-**Scripts** are listed at **734 ms**, against F9's 3 s. That is not the criterion, which is a machine
-restarting and the item being there.
+**Scripts** are listed at **734 ms**, against F9's 3 s. The criterion is still a machine restarting
+and the item being there.
 
-**Then the machine was restarted, and `env -i` turns out to have been the optimistic version.** Boot
+**Then the machine was restarted, which showed `env -i` had been the optimistic version.** Boot
 at 12:44:23, Starkit spawned at 12:45:13 (the 50 s between them belongs to the login screen),
 with `PPID 1`, `state = running` under `com.apple.runningboard`, and `PATH` set to the
 bare `/usr/bin:/bin:/usr/sbin:/sbin`. There is no `starkit.toml` on this machine, so C12's login-shell
@@ -827,12 +827,12 @@ person launched. What is written down here is what that boot said while it was s
 T8.2 fills the one blank in the competitive assessment: Script Kit's idle RSS was never measured
 because it wasn't running. Starkit's should not be a blank too.
 
-**Four of the seven rows are the flag's; three were never going to be.** `--bench` repeats what a
+**Four of the seven rows are the flag's, and the other three cannot be.** `--bench` repeats what a
 process can repeat (F4, F5, F6, and the resolve and `describe` that F9's launch is mostly made of),
 and it performs no **Effects**, because twenty iterations of `work` would otherwise open eighty
 applications. F1 starts at a keypress and C1 already prints itself on every **Summon**, so its numbers
 come from the slices that pressed the key; asking for ⌃⌘K from a CLI would have succeeded and proved
-nothing, since Carbon does not arbitrate (T2.1). F8 is not a duration. F9's whole number is a launch.
+nothing, since Carbon does not arbitrate (T2.1). F8 is not a duration, and F9's whole number is a launch.
 
 **F14 came free, which is the argument for putting the flag on the debug CLI rather than in a
 harness.** A **Script** that hangs is `spin`, three lines of Gleam in a scratch `STARKIT_HOME`, and
@@ -846,14 +846,14 @@ from 4.2 to 5.7 ms, which crosses its own 5 ms budget. So what is recorded in §
 medians rather than whichever run read best. F6's overrun needs nothing done: `warm()` at launch pays
 that read where nobody is waiting, and this measurement is what shows the warming is needed.
 
-**F5 has drifted ~5 ms since T1.4, and it is not the spawn.** 27-29 ms against 22.7 for the same cold
+**F5 has drifted ~5 ms since T1.4, and the cause is the imports.** 27-29 ms against 22.7 for the same cold
 `bun`, so the difference was hunted down: `registry.gleam` imports every **Script**
 statically, `youtube` and `link` import `gleam_fetch` and `gleam_http`, and therefore `work` loads the
 whole HTTP stack in order to open four applications. Confirmed by taking those two out of a scratch
 registry (F5 falls to 23.1 ms, `describe` from 26.4 to 22.7), which makes ~4.7 ms of every run
-modules the run cannot use, growing with each **Script** that fetches. **Not fixed here.** A lazy
-import per **Keyword** moves the **Keyword**-to-module mapping out of Gleam and into the vendored
-shim, which is a C4 decision and not a measurement.
+modules the run cannot use, growing with each **Script** that fetches. **It is not fixed here**,
+because a lazy import per **Keyword** moves the **Keyword**-to-module mapping out of Gleam and into
+the vendored shim, and that is a C4 decision rather than a measurement.
 
 **Two parked numbers settled and one target withdrawn.** The `starkit.toml` override removes
 C12's cost entirely: resolve goes from 324-354 ms to **0.063 ms**, since the spawn is skipped
@@ -865,7 +865,7 @@ The third, the **Paste** hand-back wait, needed no new measurement: T0.5's 23.1 
 waiting and T5.4's 18.9 ms total are the same wait with the hand-back already done, which is what that
 note predicted.
 
-**T8.2 is a zero, and the zero is the point.** 0.47 s of CPU across a 22-minute life, none of it in a
+**T8.2 measured zero.** 0.47 s of CPU across a 22-minute life, none of it in a
 300 s window (below what `ps` resolves), because after launch nothing runs until the chord arrives.
 Memory is two figures on purpose: 86 MB resident, most of it AppKit pages shared with every
 application on the machine, and 21 MB phys footprint, which is the part that is Starkit's alone. N4 is
@@ -932,8 +932,8 @@ five still running from the last good build, and fixing it brought it back. The 
 Zed actually uses was simulated directly, because that shape is what produced the double rebuild.
 
 **T8.2's open row is closed.** Idle CPU did not move across 60 s with the stream running, and neither
-did RSS. The subscription costs nothing because it is a subscription; the poll that would have shown up
-there is not in this design.
+did RSS. The subscription costs nothing while idle, because this design has no poll that would have shown
+up there.
 
 **"Never the default selection" turned out to be a type.** The bar's selection is `Int?` now: with no
 match there is nothing selected, ↩ has nothing to act on, and the offer is reached by a deliberate ↓.
@@ -968,7 +968,7 @@ a file appearing in the real `~/.starkit` was listed **360 ms** later and removi
 with the registry returning to five imports. Slower than the scratch home's 201-238 ms over a larger
 tree, and 72 % of F10's budget, which makes it the row to watch as **Scripts** accumulate.
 
-**It crashed on the first ↩, and the reason it reached anyone is the interesting part.**
+**It crashed on the first ↩.**
 `Data.write(to:options:)` was given `[.atomic, .withoutOverwriting]`, and Foundation traps on that
 combination unconditionally (*"withoutOverwriting is not supported with atomic"*, a `fatalError` rather
 than a thrown error), so the `do/catch` around it was decoration and **every** press of that row killed
@@ -1036,7 +1036,7 @@ the missing module, which is the failure this cannot prevent without reading eve
 existed only there. It also puts the undo somewhere a person already knows to look, which no message in
 a bar can do.
 
-**⌘V never worked in the bar, and the reason is a dispatch path rather than a bug in anything.**
+**⌘V never worked in the bar because of how AppKit dispatches ⌘ chords.**
 ⌃N, ⌃P, ⌃A, ⌃E and Escape all arrive through `StandardKeyBinding.dict` and the field editor, needing no
 menu, which is T2.5's finding. The ⌘ chords do not: AppKit dispatches them as *menu key
 equivalents*, so an application with no `NSApp.mainMenu` has no target for them, and ⌘V, ⌘C, ⌘X, ⌘A and
@@ -1045,7 +1045,7 @@ draws, which is also why nobody thought to build one: nothing about the bar look
 
 **T5.1 is why it went unnoticed for six phases.** An **Input** arrives **Seeded** from the clipboard and
 selected, so the exact case ⌘V serves had already happened before anyone could reach for it. That good
-default hid the absence of the general mechanism, and pasting anything *other* than the **Seed** was
+default hid the missing mechanism, while pasting anything *other* than the **Seed** was
 impossible.
 
 **Proved before shipping, for once, in a throwaway harness rather than by asking.** The same menu built
@@ -1064,7 +1064,7 @@ the ban holds, because it was written to stop a **Keyword** being called somethi
 forbid a second one; and the field is `other_keywords`, in the **Vocabulary**'s own word. It was named
 `aliases` for about twenty minutes first, which is exactly the drift `CONTEXT.md` exists to catch.
 
-**Matching is four bands, and the ordering is the whole feature.** Canonical **Keyword** exactly, another
+**Matching is four bands, in a fixed order.** Canonical **Keyword** exactly, another
 exactly, canonical by prefix, another by prefix, in that order, because two letters is the fastest thing to type here,
 and without an ordering `yt` would sit behind any **Script** whose name merely begins with those letters.
 A **Keyword** typed in full still wins outright, so no name added later can shadow one that already
@@ -1101,7 +1101,7 @@ now says it too. One name for one thing is the argument of `CONTEXT.md`, applied
 
 ## Deferred
 
-Nothing. Slice 6 is built, and F16 was added on top of it.
+Nothing is deferred. Slice 6 is built, and F16 was added on top of it.
 
 ## What would change the plan
 
