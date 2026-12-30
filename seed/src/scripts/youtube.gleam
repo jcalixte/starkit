@@ -31,7 +31,6 @@ pub fn script() -> Script {
 const id_characters =
   "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_"
 
-/// YouTube IDs are always eleven characters.
 const id_length = 11
 
 const path_markers = ["youtu.be/", "/shorts/", "/embed/", "/live/", "/v/"]

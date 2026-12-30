@@ -1,6 +1,3 @@
-//// Only the pure half is tested. The last section pins pages `link` gets wrong, as they behave and
-//// not as they should.
-
 import scripts/link
 
 pub fn a_plain_h1_test() {

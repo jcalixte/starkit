@@ -37,7 +37,6 @@ fn is_spared(app: String, keep: List(String)) -> Bool {
   |> list.any(same_application(_, app))
 }
 
-/// Whole names only: prefix or substring matching would make a keep list unpredictable.
 fn same_application(one: String, other: String) -> Bool {
   normalise(one) == normalise(other)
 }

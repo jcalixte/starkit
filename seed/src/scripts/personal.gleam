@@ -11,9 +11,6 @@ pub fn script() -> Script {
     other_keywords: [],
     needs: [],
     asks: Decides,
-    run: fn(_input, _context) {
-      // See work.gleam for the shape.
-      []
-    },
+    run: fn(_input, _context) { [] },
   )
 }

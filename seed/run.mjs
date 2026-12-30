@@ -1,8 +1,5 @@
-// Why this file exists: Gleam's JavaScript output is a plain ES module, so running entry.mjs
-// directly calls nothing. `gleam run` generates a private caller whose path carries the Gleam
-// version, and re-checks the project on every run. See docs/adr/0003-run-artefacts-on-bun.md.
-//
-// The node: imports are implemented by bun, and keep this file runtime-agnostic.
+// Gleam's JavaScript output is a plain ES module, so running entry.mjs directly calls nothing,
+// while `gleam run` re-checks the project on every run. See docs/adr/0003-run-artefacts-on-bun.md.
 //
 // Shelf-owned: vendored into ~/.starkit and overwritten on every install.
 
