@@ -261,8 +261,7 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         narrow()
     }
 
-    /// A global monitor sees only clicks on their way to another application. Installed only while
-    /// the bar is up.
+    /// A global monitor sees only clicks on their way to another application.
     private func watchForClicksElsewhere() {
         guard clicksElsewhere == nil else { return }
         clicksElsewhere = NSEvent.addGlobalMonitorForEvents(
@@ -405,7 +404,6 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
         guard shown > 0 else { return }
 
         guard let selected else {
-            // ↓ enters the list at the top; ↑ does not.
             guard step > 0 else { return }
             self.selected = 0
             list.select(0)
@@ -483,7 +481,7 @@ final class SummonPanel: NSObject, NSTextFieldDelegate {
             selected = nil
         } else {
             choices = matches.map(Choice.script)
-            // Nothing typed selects nothing: the first row is whatever sorts first, which is `clean`.
+            // Nothing typed selects nothing: the first row is whatever sorts first.
             selected = keyword.isEmpty ? nil : 0
         }
 

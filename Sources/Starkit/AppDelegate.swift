@@ -102,8 +102,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             report("Toolchain: bun \(toolchain.bun.path), gleam \(toolchain.gleam.path)")
 
             if patient {
-                // Off the main actor: a build behind a seeded or upgraded home may resolve the
-                // dependency tree.
                 patientBuild(toolchain: toolchain, home: home, listing: cached)
                 return
             }

@@ -18,7 +18,7 @@ public enum Registry {
         lines += ["import starkit", "", "/// Every Script the Shelf knows about.", "pub fn all() -> List(starkit.Script) {"]
 
         if sorted.isEmpty {
-            // Gleam cannot infer the element type of a bare `[]`; the annotation has to go on a
+            // Gleam cannot infer the element type of a bare `[]`, so the annotation has to go on a
             // binding.
             lines += ["  let scripts: List(starkit.Script) = []", "  scripts"]
         } else {

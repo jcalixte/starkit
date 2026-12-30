@@ -9,8 +9,8 @@ struct Builder {
     /// A change to the contents of any one of these invalidates every **Artefact**.
     static let sharedModules = ["starkit.gleam", "entry.gleam", "registry.gleam"]
 
-    /// Two minutes: the slowest legitimate build is behind a seeded home, which resolves the
-    /// dependency tree over the network.
+    /// The slowest legitimate build is behind a seeded home, which resolves the dependency tree
+    /// over the network.
     static let deadline: DispatchTimeInterval = .seconds(120)
 
     func build() throws(Refusal) {

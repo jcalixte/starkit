@@ -218,8 +218,6 @@ private func seed() -> Int32 {
     }
 }
 
-/// Prints the state macOS reports after the request, and exits 1 when it differs from what was
-/// asked.
 private func startAtLogin(_ words: [String]) -> Int32 {
     var wanted: Bool?
     switch words.first {

@@ -8,7 +8,7 @@ public struct Manifest: Equatable, Sendable, Codable {
     /// listing. `Need.all` refuses it later.
     public let needs: [String]
 
-    /// The question this **Script** asks; `nil` if it asks none.
+    /// The question this **Script** asks.
     public let asks: String?
 
     public let otherKeywords: [String]
