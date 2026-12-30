@@ -29,15 +29,15 @@ project-level one), and 240 lines of LaTeX ahead of §1 would bury the document 
 
 Start with [House I](./docs/houses/house-1-needs-functions.md): it is the whole design on one page.
 
-No house draws the perception zone. §3 holds measured function benchmarks and no 0-5 need ratings,
-and inventing seven of them for Script Kit would be the guess §3 refuses on the record.
+No house draws the perception zone. §3 holds measured function benchmarks but no 0-5 need ratings,
+so inventing seven of them for Script Kit would be the guess §3 refuses on the record.
 
 What the four of them found, with the detail in §5, §7, §11 and §10:
 
 - F10 and F2 rank first and second, which is C6 and C2. §7 had argued that about C6 already.
 - C1 ranks first among components at 15.6 % and had never been singled out at all.
 - C7 is joint-riskiest and 9th by weight. §7 was ranking by risk and calling it effort.
-- N4 is weight 8 and has no function. Footprint is met by trades, and §2 holds nothing that
+- N4 is weight 8 and has no function. Footprint is met by trades: §2 holds no function that
   serves it.
 - The cascade stops at `swift build` for C1 and C6, so 29.3 % of the component weight reaches no
   operation and therefore no control. That is deliberate, per `SPEC.md`, and now sized.
@@ -126,21 +126,21 @@ machine; blanks are where nothing was measured.
 
 What this tells us: the `osascript` figure is the single largest latency in the current system and
 disappears entirely by moving **Context** gathering in-process. The 356-to-12 vocabulary ratio is
-what "real simplicity" meant, and it is already banked by the closed vocabularies in `CONTEXT.md`,
+what "real simplicity" meant. It is already banked by the closed vocabularies in `CONTEXT.md`,
 so the design's job on N6 is to preserve it.
 
 Idle cost was measured at T8.2 against the installed bundle launched by `SMAppService` and left
 alone. The two memory figures are both true and answer different questions: 86 MB is what `ps`
 reports resident, most of it AppKit and CoreGraphics pages shared with every other application on the
-machine, and 21 MB is the phys footprint, the part that is Starkit's alone and would be returned if
+machine, while 21 MB is the phys footprint, the part that is Starkit's alone and would be returned if
 it quit. N4 is about the second. Script Kit's column stays a blank on both rows on purpose: measuring
 it means launching it, and it takes ⌃⌘K with a `CGEventTap` that consumes the chord before Carbon
 dispatch (§4 F8), so the measurement would cost the working system it is being compared against.
 
 The CPU figure is a zero for a structural reason. Starkit used 0.47 s of CPU across a 22-minute
 life, none of it in the 300 s window, which is under the 10 ms `ps` resolves to, so what was measured
-is "nothing measurable". All of it was spent at launch, because Starkit has no timer and no poll,
-and after launch nothing in it runs until the chord arrives. C6 was the one thing expected to change
+is "nothing measurable". All of it was spent at launch, because Starkit has no timer and no poll:
+after launch nothing in it runs until the chord arrives. C6 was the one thing expected to change
 this. Re-taken at T9.2 with the stream running, neither the CPU time nor the resident size moved
 across 60 s, because an `FSEvents` stream is a subscription and the system tells the process when
 something has changed. A polling design would have shown up in this row.
@@ -153,13 +153,13 @@ Each function sits under the need it serves most; secondary needs are noted inli
   - **F8** Hold the chord, be visibly broken when it can't
     - **How**: `RegisterEventHotKey`, which needs no permission and cannot be silently disabled,
       unlike the `CGEventTap` in `cmd-tab`, which only needed a tap because it *intercepts* ⌘⇥
-      - The second half of this function does not exist, and cannot. Measured at T2.1: Carbon
+      - The second half of this function cannot exist. Measured at T2.1: Carbon
         does not arbitrate between applications. Two processes both asking for ⌃⌘K are both given
-        it, each told nothing about the other, and a `CGEventTap`, which is how Script Kit
+        it, each told nothing about the other. A `CGEventTap`, which is how Script Kit
         listens, sees the key before hotkey dispatch and can consume it, so the chord never
         arrives and macOS reports that to nobody. Registration succeeds either way. "Be visibly
-        broken when it can't" therefore covers only the failures that are ours to see; a chord
-        eaten upstream is visible in one place only, which is the bar not coming up. Paying
+        broken when it can't" therefore covers only the failures that are ours to see. A chord
+        eaten upstream shows only as the bar not coming up. Paying
         Accessibility for a tap of our own buys nothing, since an earlier tap still consumes first
       - **Component**: C3 HotKey · C10 MenuBarStatus
   - **F9** Be ready after login _(also N4)_
@@ -168,13 +168,13 @@ Each function sits under the need it serves most; secondary needs are noted inli
       for both tools, `command -v` so the shell's own answer wins and a version manager's shim
       resolves as a shim. It follows version-manager moves for free. Rejected: caching absolute
       paths at install, which pins whatever was current then. `~/.starkit/starkit.toml` holds an
-      *override* for when the shell lies, while the shell stays the source of truth, and a wrong
+      *override* for when the shell lies, while the shell stays the source of truth. A wrong
       path in it goes red at launch, before the **Summon** that first needs it
       - The shell must be interactive, `-ilc` and not `-lc`. Corrected at T1.2 against a
         measurement: a login shell that is not interactive never reads `~/.zshrc`, which is where
         `PATH` is actually set. `~/.bun/bin` is added there on this machine, so `-lc` cannot see
         `bun` from a clean environment at all. The earlier 16.4/22.4 ms figure was taken with `-lc`
-        from a terminal, which hands down a `PATH` that already contains the answer, and it was
+        from a terminal, which hands down a `PATH` that already contains the answer. It was also
         validated against node, whose `.vite-plus` shim does sit in the login `PATH`. Both facts
         hid the failure. Under `SMAppService` there is no inherited `PATH` to fall back on, so it
         would have gone red on every boot, the exact F9 failure, reachable only by testing from an
@@ -198,10 +198,10 @@ Each function sits under the need it serves most; secondary needs are noted inli
       - Measured at T9.2 at 201-238 ms from save to rebuilt, of which 73-87 ms is Starkit's own
         work: regenerate, `gleam build`, `describe`, write. A save that does not compile reaches the
         menu bar in 169 ms with the previous list still in the bar, which is F2 and F10 being the same
-        mechanism seen from two sides. Two outliers at 594 and 628 ms were recorded under load, and
-        the excess in both was delivery and not work. 360 ms against the installed bundle and the
+        mechanism seen from two sides. Two outliers at 594 and 628 ms were recorded under load, where
+        the excess was delivery rather than work. 360 ms against the installed bundle and the
         real `~/.starkit` is the number that counts and the one to watch: it is the same work
-        over a larger tree, and it is 72 % of the budget
+        over a larger tree, at 72 % of the budget
       - FSEvents' own latency window cannot be used for the coalescing. Set to 100 ms it delivered
         the first event of a quiet period up to 509 ms late, though `NoDefer` is documented to prevent
         exactly that, which spent F10's entire budget before Starkit had been told anything. So the
@@ -249,14 +249,14 @@ Each function sits under the need it serves most; secondary needs are noted inli
       - Building it at launch was not enough for that. Measured at T2.2 over 24 **Summons**:
         with the window pre-built but never shown, the first ⌃⌘K still cost **25.3 ms** to appear
         and **60.9 ms** to become key, against medians of 7.4 and 13.6. The window server, the
-        material and the first activation each charge once, and building the window pays none of
+        material and the first activation each charge once, but building the window pays none of
         them. A silent pass through `orderFront` at launch, transparent and off screen, moves the
         charge to where nothing is waiting: first **Summon** 10.5-12.0 ms and 19.7-23.6 ms across
         three runs, in line with their own medians
       - "On screen" and "ready to type" are two numbers, which is what T0.5 handed forward:
         activation travels through the window server, so `isKeyWindow` is false on the run-loop turn
-        that shows the panel. Both are inside the 50 ms now; before the warm pass the second was
-        not, and the gap matters, because keys pressed before the panel is key go to the
+        that shows the panel. Both are inside the 50 ms now, though before the warm pass the second was
+        not. The gap matters because keys pressed before the panel is key go to the
         application the person came from
       - **Component**: C1 SummonPanel
   - **F2** Know the catalogue without building
@@ -268,13 +268,13 @@ Each function sits under the need it serves most; secondary needs are noted inli
       its canonical **Keyword**, in four bands: canonical exactly, another exactly, canonical by
       prefix, another by prefix
       - The bands exist so a shorthand cannot cost you a **Keyword**. Two letters is the fastest
-        thing to type in this bar, and without an ordering `yt` would sit behind any **Script** whose
+        thing to type in this bar, but without an ordering `yt` would sit behind any **Script** whose
         name merely starts with those letters. A **Keyword** typed in full still wins outright, and
         the canonical one wins a tie, so nothing that worked before can be shadowed by a name added
         afterwards
-      - A new field on the `Script` constructor is something nothing can migrate for you, and this is
-        the second time this design has spent that (T5.1 was the first, for `asks`), because Gleam
-        has no default field values, so every **Script** gains a line or the project stops compiling.
+      - Gleam has no default field values, so a new field on the `Script` constructor is something
+        nothing can migrate for you: every **Script** gains a line or the project stops compiling.
+        This is the second time this design has spent that (T5.1 was the first, for `asks`).
         It is also the only place it could go: `SPEC.md` forbids per-**Script** configuration outside
         its **Manifest**, which rules out a config file, and `starkit.toml` is the **Toolchain**'s
       - It is not a new word. `CONTEXT.md` bans "alias" and asserted one **Keyword** per
@@ -309,7 +309,7 @@ Each function sits under the need it serves most; secondary needs are noted inli
       feeding it a run means replacing `run.mjs`'s argument reading with a stdin protocol, framing
       and a read loop, in a **Shelf**-owned file vendored into `~/.starkit`, on top of dismissal
       mid-run, a second **Summon**, a child that died while waiting, and a build that landed
-      underneath it. §7 named C4 the riskiest component; this is the version with no lifecycle in it
+      underneath it. §7 named C4 the riskiest component. This is the version with no lifecycle in it
     - Its conflict with F1 is gone: with no speculative spawn to sequence after the panel,
       nothing competes with F1's 50 ms
       - **Component**: C4 Runner
@@ -320,9 +320,9 @@ Each function sits under the need it serves most; secondary needs are noted inli
       after the first read, which costs 2.8-7.8 ms and is buying the workspace connection rather
       than the list. That one is paid at launch, where nothing is waiting, for the same reason C1
       builds its window there. Declaring the **Needs** is what makes it free rather than merely
-      cheap: a **Script** with an empty `needs` gathers nothing and measures 0.00 ms, so the cost is
-      on the runs that asked for it and on no others. The **Needs** cross the wire under the names
-      `entry.gleam` decodes them by, and a name this binary does not know is a **Refusal** naming
+      cheap: a **Script** with an empty `needs` gathers nothing and measures 0.00 ms, so only the
+      runs that asked for it pay. The **Needs** cross the wire under the names
+      `entry.gleam` decodes them by. A name this binary does not know is a **Refusal** naming
       it, because with half a **Context** a **Script** would be deciding about a machine that does not
       exist
       - **Component**: C8 ContextGatherer
@@ -341,9 +341,9 @@ Each function sits under the need it serves most; secondary needs are noted inli
       the one thing needing Accessibility. Pasted text stays on the clipboard by design. Measured
       at T0.5: 23.1 ms for the whole **Paste**, of which 19.4 ms is waiting for the app to report
       itself active again. Awaited via `didActivateApplicationNotification` instead of polled,
-      because polling would block the run loop that notification has to arrive on; the deadline
-      behind it exists for the case where it never fires. Multi-byte text arrives intact, so it is
-      not a second problem to solve, and the Accessibility grant reaches a process already
+      because polling would block the run loop that notification has to arrive on. The deadline
+      behind it covers the case where it never fires. Multi-byte text arrives intact, so it is
+      not a second problem to solve. The Accessibility grant reaches a process already
       running, unlike the event tap in `cmd-tab`, where something restarts after it is given. Built
       at T5.3, where "the previously frontmost app" became something sampled as it happens and
       pinned when the **Shelf** activates, because at **Paste** time the answer is Starkit; where
@@ -361,8 +361,8 @@ Each function sits under the need it serves most; secondary needs are noted inli
       - "≤ 10 ms otherwise" is withdrawn (T8.1). It had contradicted the ~35 ms warm above since
         T1.5, and the target is what was wrong: it was written imagining an **Effect** is a function
         call, when an **Open** is a request that LaunchServices start or raise an application and
-        returns once the launch is under way. That cost is macOS's and the application's, and a
-        budget over something Starkit does not control cannot be met or missed, which is why the
+        returns once the launch is under way. That cost is macOS's and the application's, so a
+        budget over it can be neither met nor missed. That is why the
         four warm **Opens** at ~440 ms of T2.4's 498 were a scheduling problem, answered by moving the
         whole ↩ path off the main thread, and never a latency to shave. What remains Starkit's here is
         performing them in order and holding the **Kill** guarantee, neither of which is a duration.
@@ -373,11 +373,11 @@ Each function sits under the need it serves most; secondary needs are noted inli
 - **N3** A new automation is one file and one minute _W:7_
   - **F11** Turn an unmatched **Keyword** into a new **Script**
     - **How**: write `src/scripts/<keyword>.gleam` from a template and open it in `$EDITOR`
-      (Zed). The bar scaffolds, the editor is where all typing happens. Registry generation
+      (Zed). The bar only scaffolds: the editor is where all typing happens. Registry generation
       follows from `src/` changing, whichever way the file got there, so a **Script** written
-      directly in Zed registers itself too; that is the *only* path by which a new **Script**
+      directly in Zed registers itself too. That is the *only* path by which a new **Script**
       becomes visible, which makes the Watcher load-bearing. The
-      `Create "foo"` row is never the default selection, so Enter on a typo does nothing at all
+      `Create "foo"` row is never the default selection, so Enter on a typo does nothing
       - "Never the default selection" is held by a type. The bar's selection became
         `Int?` at T9.3: with no match there is nothing selected, so ↩ has nothing to act on and the
         offer is reached by a deliberate ↓. Held as an optional instead of as a guard against index
@@ -409,7 +409,7 @@ Each function sits under the need it serves most; secondary needs are noted inli
       - The template has to compile on arrival, because C6 builds it within 200 ms of it landing
         and a template with a hole in it would turn the menu bar red as its own welcome. Verified by
         writing exactly the bytes `Scaffold` emits into a watched home: listed 174 ms later, and it
-        runs. It is `gleam format`-clean for the reason the registry is, which is that the editor
+        runs. It is `gleam format`-clean for the same reason as the registry: the editor
         about to open it may format on save
       - **Component**: C11 Scaffolder · C6 Watcher
   - **F16** Take a **Script** away without leaving the home row
@@ -418,7 +418,7 @@ Each function sits under the need it serves most; secondary needs are noted inli
       deleting in Finder are the same event, which is F11's argument run backwards
       - It uses the Trash, never `unlink`. This is the only thing in Starkit that destroys something a person
         wrote, and `~/.starkit` is not a repository, so a **Script** may have existed only there. The
-        difference between the two calls is whether a mistake is a mistake or a loss, and `trashItem`
+        difference between the two calls is whether a mistake is a mistake or a loss. `trashItem`
         also puts the undo where someone already knows to look, which no message in a bar can do
       - Two presses, and the question names the files. The first ⌃D replaces the list with
         *Delete “Youtube”? ⌃D again moves youtube.gleam and youtube_test.gleam to the Trash. Escape
@@ -456,14 +456,14 @@ Each function sits under the need it serves most; secondary needs are noted inli
         nothing was ever written
       - **Component**: C11 Scaffolder
   - **F13** Drive the whole bar from the home row _(also N1)_
-    - ⌘ chords travel a different road from ⌃ chords, and that is why ⌘V did not work. Everything
+    - ⌘V did not work because ⌘ chords travel a different road from ⌃ chords. Everything
       above arrives through `StandardKeyBinding.dict` and the field editor, which needs no menu.
       ⌘V, ⌘C, ⌘X, ⌘A and ⌘Z are dispatched by AppKit as *menu key equivalents*, so with no
       `NSApp.mainMenu` there was nothing to dispatch them to and all five were dead in the one field
-      Starkit has. Fixed by building a main menu an `LSUIElement` application never draws, which is
-      invisible, and is the reason the gap was invisible too. It survived this long because of T5.1:
+      Starkit has. Fixed by building a main menu an `LSUIElement` application never draws. That menu is
+      invisible, which is also why the gap was. It survived this long because of T5.1:
       an **Input** arrives **Seeded** from the clipboard and selected, so the case ⌘V exists for had
-      already happened, and pasting anything *else* was simply impossible
+      already happened, and pasting anything *else* was impossible
     - **How**: handle Cocoa action selectors (`moveUp:`, `moveDown:`, `insertNewline:`,
       `cancelOperation:`) instead of keycodes, inheriting ⌃N/⌃P, the arrows, ⌃A/⌃E/⌃K and any
       future `DefaultKeyBinding.dict` for free
@@ -472,11 +472,11 @@ Each function sits under the need it serves most; secondary needs are noted inli
 - **N7** Upgrading bun or Gleam never breaks it _W:7_
   - **F15** Follow the **Toolchain** the shell reports, and notice when it moves
     - **How**: ask the login shell at each launch. Nothing is pinned, so a bun or Gleam upgrade is
-      not an event, and this was verified instead of assumed: 1.3.8 and 1.3.14 spawn within noise of
-      each other. Measured 510 ms per launch at T1.2, resolving `~/.bun/bin/bun`, which is the real
-      binary, since bun has no version-manager shim, so unlike node there is no indirection to pay
+      not an event. This was verified instead of assumed: 1.3.8 and 1.3.14 spawn within noise of
+      each other. Measured 510 ms per launch at T1.2, resolving `~/.bun/bin/bun`, the real
+      binary: bun has no version-manager shim, so unlike node there is no indirection to pay
       for and no shim-versus-binary choice to get wrong. That `~/.bun/bin` is reachable only through
-      `~/.zshrc` is what forced the interactive shell and the cost with it; the argument is under
+      `~/.zshrc` is what forced the interactive shell and the cost with it. The argument is under
       F9. Rejected: caching the absolute path, which pins a version `bun upgrade` will move
       underneath it; and a hardcoded `PATH` list, which would have missed `~/.bun` entirely, the
       same blind spot `-lc` had, arrived at from the other direction
@@ -528,13 +528,13 @@ the right order to have built things in.
 house**. The other four needs hold 51 % of the weight and take 19 %. For N5 and N6 that is already
 on the record, since §4 says outright they have "no function of their own", but N4 and N7 are in exactly
 the same position and §4 does not say so. N4 is weight 8, the third-heaviest need in the document,
-and 120 of 2061. Nothing in §2 names a footprint. §3 measures one, and the 3.9 MB against 1.86 GB is
-won by T1, T2 and T12, which are trades and give nobody a function to hold. See §10.
+yet takes 120 of 2061. Nothing in §2 names a footprint. §3 measures one, but the 3.9 MB against 1.86 GB is
+won by T1, T2 and T12, trades that give nobody a function to hold. See §10.
 
 ## 6. Roof: Function × Function
 
-Only the pairs §4 or §9 already argues for. Blank is the overwhelming majority and the honest
-answer: most function pairs in this system do not touch. Symbols follow the houses above.
+Only the pairs §4 or §9 already argues for. Most cells are blank, because most function pairs in
+this system do not touch. Symbols follow the houses above.
 
 | Pair       |  Sym  | What backs it                                                                       |
 | ---------- | :---: | ----------------------------------------------------------------------------------- |
@@ -630,15 +630,15 @@ of that and contradicts the other half, so both now get said with the axis named
   touch it, and it holds F13 (156) and F1 (111) alone. §10's last line already knew why
   ("keyboard navigation is most of what using the bar *is*"), and
   15.6 % is that sentence with a number on it.
-- C7 Effector ranks 9th of 12 (4.4 %), and it is one of the two components §7 called riskiest.
-  Both are true. C7 carries one function, F7, so its *weight* is small; it also carries the only
+- C7 Effector ranks 9th of 12 (4.4 %), yet it is one of the two components §7 called riskiest.
+  Both are true. C7 carries one function, F7, so its *weight* is small. It also carries the only
   permission-gated operation, the activation hand-back, TCC's responsible-process rule and two
   spellings of an application's name, so its *risk* is the highest in the system. **Risk and weight
   are different axes**, and the earlier paragraph was ranking by risk without saying which it meant.
   Effort follows risk here on purpose: a low-weight component that can lose the Accessibility grant
   takes attention a high-weight one that merely draws rows does not.
-- C3 HotKey ranks last (2.9 %), which reads wrong until you notice why: half of F8 does not
-  exist and cannot (§4), so C3 is `RegisterEventHotKey` and a failure report. The component that
+- C3 HotKey ranks last (2.9 %), which reads wrong until you notice why: half of F8 cannot
+  exist (§4), so C3 is `RegisterEventHotKey` and a failure report. The component that
   owns the only way into the entire application is the smallest thing in it, and that is the design
   working.
 
@@ -678,8 +678,8 @@ at a scratch `STARKIT_HOME` holding `spin`, which recurses forever. Every run ca
 deadline with the **Refusal** naming it, 4-7 ms late, since `SIGKILL` follows a semaphore wait and
 the wait is what the overshoot measures.
 
-F5's drift since T1.4 is an import graph and not the spawn. 27-29 ms against 22.7 for what should be
-the same cold `bun`. `registry.gleam` imports every **Script** statically, so `entry.mjs` pulls in
+F5's drift since T1.4, 27-29 ms against 22.7 for what should be the same cold `bun`, comes from an
+import graph and not the spawn. `registry.gleam` imports every **Script** statically, so `entry.mjs` pulls in
 `youtube` and `link`, and they pull in `gleam_fetch` and `gleam_http`, which means `work` loads the
 whole HTTP stack in order to open four applications. Measured by removing those two from a scratch
 registry: F5 falls to 23.1 ms and `describe` from 26.4 to 22.7. So ~4.7 ms of every run is modules
@@ -724,7 +724,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
   **Script** that genuinely must choose among options computed at run time, at which point the
   outbound channel becomes bidirectional instead of being replaced.
 - Editing a **Script** while another is broken blocks it (T2). **Trigger:** it actually
-  costs you a morning; the fix is per-**Script** projects, and it is not free.
+  costs you a morning. The fix is per-**Script** projects, which are not free.
 - `link` reads HTML with a scan and not a parser (T6.1). It takes the first `h1`, which is
   the masthead on some sites, is in a comment or a script template on others, and is spelled `<H1>`
   on a few. Every one of those is in `link_test.gleam` asserting the wrong answer, so the limit is a
@@ -742,20 +742,20 @@ largest single cost in the system and still the reason F9's budget is in seconds
   **Script** wanting the same missing **Effect**.
 
   **Fired, for two words at once: `Browse(url:)` and `Copy(text:)`.** Both were reached by the same
-  route, which is that every word the **Vocabulary** then had could only end a **Script** in an
+  route: every word the **Vocabulary** then had could only end a **Script** in an
   application (an **Open** names one, a **Paste** types into one), while a launcher's other two
   endings are an address and the clipboard. **Browse** is what `link` and `youtube` had no way to do
-  with the URL they already hold, and what `obsidian://` and `mailto:` need; **Copy** is a **Paste**
+  with the URL they already hold, and what `obsidian://` and `mailto:` need. **Copy** is a **Paste**
   for the case where nothing in front is a text field, which was previously either destructive or
   unavailable. Neither word costs a permission: **Browse** is LaunchServices, which C7 already asks
   about every **Open**, and **Copy** is the clipboard write **Paste** already performs, which is
-  exactly why it needs no Accessibility grant where **Paste** does. **Trigger to revisit:** a
+  why it needs no Accessibility grant where **Paste** does. **Trigger to revisit:** a
   **Script** wanting to open a URL in a *named* browser rather than the default one, which is
   neither word and would be a third.
 - C1 and C7 are coupled through activation (T0.5). The bar has to be typed into, and macOS
   routes keys only to the *active* application's key window, so a `.nonactivatingPanel` in an
   inactive app never becomes key and can hold no **Keyword** at all. The **Shelf** must therefore
-  take activation on **Summon**, which is precisely what makes "restore focus before **Paste**"
+  take activation on **Summon**, which is what makes "restore focus before **Paste**"
   load-bearing rather than defensive. Measured both ways: without activation the paste costs 2-8 ms
   and cannot be driven; with it, 23.1 ms and it works. **Trigger to revisit:** anything that
   changes how C1 shows the panel changes what C7 has to undo. They are one decision in two
@@ -776,7 +776,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
 - Any application with an event tap can take ⌃⌘K, and Starkit cannot tell. Measured at T2.1
   against Script Kit: its `uiohook` tap consumes the key before Carbon dispatch, so Starkit's
   handler never runs and its registration still reports success. Left alone instead of worked
-  around, because the detection does not exist, and the two things that look like it (our own tap,
+  around, because the detection does not exist: the two things that look like it (our own tap,
   `CGGetEventTapList`) cost a permission or produce false alarms on any machine with a text
   expander on it. **Trigger to revisit:** the chord going dead against something worth keeping
   installed, at which point the answer is a configurable chord and not a cleverer detector.
@@ -789,7 +789,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
   since `run.mjs` awaits whatever `entry.run` hands back and awaiting a plain string costs nothing,
   so only the Gleam type is open. The candidates are not equal: making every
   `run` return a `Promise` is uniform but puts `gleam/javascript/promise` in front of Clean and
-  Work, which pay for a concurrency primitive they never use (N5, N6); a second `Script`
+  Work, which pay for a concurrency primitive they never use (N5, N6). A second `Script`
   constructor for the asynchronous kind keeps the simple case simple and costs a word in the
   **Vocabulary** (N6 again, and *Ask first*). **Trigger to revisit:** T5.2, which is the first
   **Script** that fetches, so decide it there with a real one in hand rather than now on a guess.
@@ -800,11 +800,11 @@ largest single cost in the system and still the reason F9's budget is in seconds
   about promises, and neither does any **Script** already written in `~/.starkit`, which
   `install.sh` never overwrites and no install would migrate. The uniform alternative would have
   broken every one of them on upgrade for the benefit of code that never fetches. What it cost is
-  one branch in `entry.gleam`, which had to be pattern-matched instead of reached through
-  `script.run`, that being the one field the two constructors do not share a type for, which is the
-  same fact seen from the other side. `entry.run` now returns `Promise(String)` in all cases,
+  one branch in `entry.gleam`, which has to pattern-match instead of reaching through
+  `script.run`, because `run` is the one field the two constructors do not share a type for.
+  `entry.run` now returns `Promise(String)` in all cases,
   because Gleam cannot answer a `String` down one branch and a `Promise` down another, and
-  `run.mjs` has awaited it since T0.3 for exactly this.
+  `run.mjs` has awaited it since T0.3 for this.
 - The **Shelf** reads Gleam's build output path directly. `build/dev/javascript/<pkg>/<mod>.mjs`
   is an internal layout and not a documented interface, and F5 depends on it. Mitigation: when a
   build succeeds but the expected **Artefact** is absent, go red with that specific message
@@ -815,7 +815,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
   `export`s `main`, so nothing calls it and `node entry.mjs` exits silently. `gleam run` works by
   generating a second file named `gleam@@private_main_v1.18.1.mjs`: marked private, and carrying
   the Gleam version in its name, so every upgrade renames it. Depending on that would have put a
-  `brew upgrade gleam` between the user and all five **Scripts**, which is exactly what N7 forbids.
+  `brew upgrade gleam` between the user and all five **Scripts**, which is what N7 forbids.
   Shelling out to `gleam run` avoids the path but re-resolves the project on every **Summon**, far
   outside the F5 budget. Resolved with `run.mjs`, a shim we own and vendor: it depends only on
   `entry.mjs` exporting a function, and a rename would break it loudly at import rather than
@@ -833,7 +833,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
   against F5's 20 ms. Its one differentiator is unreachable from this architecture. A node fallback
   was considered and rejected; [ADR 0003](./docs/adr/0003-run-artefacts-on-bun.md) records why.
 
-  T3 was settled at T1.4 and dropped; see F5 and the T3 row. Verified in passing: `gleam test`
+  T3 was settled at T1.4 and dropped (see F5 and the T3 row). Verified in passing: `gleam test`
   runs gleeunit under `runtime = "bun"` with no extra configuration, and a throwing **Script** still
   exits 1 with stderr intact, so F12 holds. Confirmed again at T1.4 against a **Script** that
   `panic`s: bun's stack trace reaches the **Refusal**'s `detail` with the **Script**'s own message at
@@ -868,7 +868,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
   **Scripts** **Stale**. Under content hashing that cannot happen at all. The comparison is still
   worth keeping, since it keeps the mtimes honest for anything else reading them, but it is no
   longer load-bearing, and C5's doc comment no longer claims it is.
-- "Shortcut" meant two mechanisms. Resolved to **Keyword** only; the sole key chord
+- "Shortcut" meant two mechanisms. Resolved to **Keyword** only. The one key chord
   **Summons** the **Shelf**.
 - The **Shelf** was assumed able to hold the keyboard without activating. `main.swift` said so
   in as many words, that an app which never became active has nothing to take away, so nothing to
@@ -888,7 +888,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
 - Comment headers were recommended, then reversed. The argument was that a broken **Script**
   must stay listed, but measurement showed a broken module fails the whole build either way, so
   the fallback was needed regardless and typed **Manifests** became free.
-- F5's first target (≤ 60 ms) was unambitious. Measuring H3 tightened it to ≤ 20 ms; a
+- F5's first target (≤ 60 ms) was unambitious. Measuring H3 tightened it to ≤ 20 ms. A
   target set before the spike would have shipped 8× slower than necessary and looked green.
 - F13 was missing entirely from the first pass at functions, and F12 and F14 nearly were.
   Keyboard navigation is most of what using the bar *is*.
@@ -904,7 +904,7 @@ largest single cost in the system and still the reason F9's budget is in seconds
   change that costs idle memory or disk, at which point N4 needs a function with a number, and the
   material to write it is already in §3. The same reading applies more weakly to N7, which at least
   has F15 owning it outright.
-- §7 was ranking by risk and calling it effort. "C4 and C7 carry the most risk" is true; it sat
+- §7 was ranking by risk and calling it effort. "C4 and C7 carry the most risk" is true, but it sat
   under the heading "where the effort goes" next to no computed weights, so it read as a priority
   ordering. Computing it puts C7 9th of 12. Resolved by naming both axes in §7 and leaving
   both judgements as they were: risk says where a mistake costs most, weight says where the needs land,
@@ -927,18 +927,18 @@ largest single cost in the system and still the reason F9's budget is in seconds
 - The cascade terminates at `swift build` for C1 and C6. 29.3 % of the component weight (the
   first- and second-ranked components) reaches no operation in House III beyond the compiler, and
   therefore no control in House IV. `SPEC.md` names SummonPanel and Watcher as deliberately untested
-  and argues it well, so the *decision* is on the record; what was not was the size, or the
+  and argues it well, so the *decision* is on the record. What was not on the record was the size, or the
   distinction that matters: C1 fails loudly, because a bar that does not appear is the first thing
-  anyone notices, and C6 fails quietly. §11 works out what "quietly" actually means, and it is
-  narrower than §7's "silently goes **Stale**" claims, because F4 re-checks at **Summon** and rebuilds what
+  anyone notices, and C6 fails quietly. §11 works out what "quietly" means, which is
+  narrower than what §7's "silently goes **Stale**" claims, because F4 re-checks at **Summon** and rebuilds what
   the watcher never did, so no **Script** ever runs source it was not built from. What C6's death
   costs is a new **Script** never appearing, F10's early warning, and a **Catalogue** frozen at the
-  last build. It is recorded and left unfixed, and a test would not be the fix: repair already takes
+  last build. It is recorded and left unfixed. A test would not be the fix: repair already takes
   one command, while **nothing in the system reports that C6 has stopped**, so every symptom reads as
   a typo when the cause is one dead component. **Trigger to revisit:** the first time a **Script** written into
   `src/scripts/` does not turn up in the bar, at which point the answer is a liveness signal in C10.
 - ADR 0003 anchored nothing. §7's table named ADR-0001 and ADR-0002 and omitted 0003 entirely,
-  though "run **Artefacts** on bun" is exactly what C4 spawns and C12 resolves. Found by needing an
+  though "run **Artefacts** on bun" is what C4 spawns and C12 resolves. Found by needing an
   ADR row for House II's basement, which is a use the table had not been put to before. Both rows
   now name it. `README.md`'s documentation list was missing it too and now lists it.
 
@@ -955,7 +955,7 @@ Six things `SPEC.md` lists are deliberately absent from the operations: `Starkit
 `seed/` into the bundle, `ditto` to `/Applications`, notarize-and-staple, `gleam test` and
 `gleam format --check`. They act on the bundle, the vendored **Vocabulary** and the **Scripts** (the
 seeded half), and §7 models only the **Shelf**'s internals, so they have no component to relate to.
-The gap is in §7's coverage of what actually gets built, and the house only inherits it; see §10.
+The gap is in §7's coverage of what gets built, and the house only inherits it (see §10).
 
 ### Component → Operation
 
@@ -980,7 +980,7 @@ Weights are House II's Rel %, so Σ = `Σ(component Rel % × strength)`.
 | **Rel %**             |   48.4   |   2.1   |     2.2     |      4.8       |   2.1    |     15.9      |    5.9     |  3.5   |   14.8   |
 
 **O1 at 48.4 % is a degenerate first place.** It produces all twelve components, so it was always
-going to carry half the house, and it says nothing about where to spend effort. Read the ranking
+going to carry half the house and says nothing about where to spend effort. Read the ranking
 below it instead: **`swift test` (15.9 %) and `run --bench` (14.8 %)** are the two verification
 operations that carry real weight, and they reach C2, C4, C5, C7, C8, C10 and C12.
 
@@ -994,7 +994,7 @@ notices, while **C6 fails quietly**: the same empty row with a different consequ
 
 "Quietly" is chosen over "silently" because C6 stopping does not put wrong code on the
 machine: F4 re-checks staleness at **Summon** as a safety net and rebuilds what the watcher never
-did, so an edited **Script** still runs its own source. What C6's death actually costs is narrower,
+did, so an edited **Script** still runs its own source. What C6's death costs is narrower,
 and the narrow version is the one to design a control against:
 
 - A new **Script** never appears. Registry generation is a consequence of `src/` changing, and
@@ -1032,14 +1032,14 @@ Weights are House III's Rel %, so Σ = `Σ(operation Rel % × strength)`.
 | **Rel %**                  | 50.1  |    1.5    |    2.3    |      3.9      |     3.3     |     23.7      |  2.9   |   10.3   |    0.5    |   1.5    |
 
 **CI and `swift test` carry 73.8 % of the control weight**, which is a healthy shape. The third
-control is the `--bench` protocol at 10.3 %, and it is a person: five runs of twenty samples, release
+control, the `--bench` protocol at 10.3 %, is a person: five runs of twenty samples, release
 build, against the real `~/.starkit`, medians quoted because one run's median moved by 2 ms. §8
 records the protocol and `SPEC.md` argues for keeping it out of CI, so this is deliberate. The number
 is what is new: a tenth of the control weight in this system is a manual procedure, and it is the
 tenth that guards the four performance rows of §8.
 
-**K7 is the most automatic control here and is not in CI.** The menu bar goes red within 200 ms of a
-save, on the machine, forever, and it is the only thing controlling O8: a template with a hole in it
+**K7 is the most automatic control here and is not in CI.** The menu bar goes red within 200 ms of any
+save, on the machine itself. It is the only thing controlling O8: a template with a hole in it
 would turn the bar red as its own welcome (§4, F11). CI cannot be that. K9 ranks last at 0.5 %, which
 is correct, since it guards one operation that runs at most once per release.
 
@@ -1168,7 +1168,7 @@ Both **Shelves** run everything under `seed/` as it is: the **Vocabulary**, `ent
   order is always tables first, houses after, and never one without the other.
 - The cascade is a chain, so a change propagates down it. Each house's importance column *is* the
   house above's Rel %. Adding one function to §2 changes 7 cells in §5, up to 12 in §7, one Σ and
-  every Rel % in both, and because House II's Rel % feeds House III's weights, which feed House
+  every Rel % in both. Because House II's Rel % feeds House III's weights, which feed House
   IV's, it moves every number in all four basements, so one function means four diagrams to redraw.
   This is what T9 now costs and the reason it was declined for as long as it was. Recompute in order
   I, II, III, IV, because doing it out of order silently mixes generations.
